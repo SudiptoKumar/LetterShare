@@ -21,9 +21,10 @@ A community for letters: publish, comment, react, save favourites, chat in real 
 
 <img src=".github/assets/screenshot-desktop.png" alt="LetterShare desktop screenshot" width="820" />
 
-| Phone |
-| :---: |
-| <img src=".github/assets/screenshot-phone.png" alt="LetterShare phone screenshot" width="300" /> |
+<div align="center">
+<img src=".github/assets/screenshot-phone.png" alt="LetterShare phone screenshot" width="300" />
+</div>
+
 
 </div>
 
@@ -158,10 +159,9 @@ Create a Firestore database and enable Firebase Storage. Deploy or copy the rule
 
 The application also expects a Firestore composite index for the `comments` collection using:
 
-| Field | Order |
-|---|---|
-| `letterId` | Ascending |
-| `createdAt` | Ascending |
+- **`letterId`** — Ascending
+- **`createdAt`** — Ascending
+
 
 ### 5. Admin account
 
@@ -169,18 +169,17 @@ The current implementation identifies the administrator by the email address `ad
 
 ## Environment Variables and Secrets
 
-| Variable | Used by | Required |
-|---|---|---|
-| `NEXT_PUBLIC_FIREBASE_API_KEY` | Firebase client | Yes |
-| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | Firebase client | Yes |
-| `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | Firebase client | Yes |
-| `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` | Firebase client | Yes |
-| `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` | Firebase client | Yes |
-| `NEXT_PUBLIC_FIREBASE_APP_ID` | Firebase client | Yes |
-| `FIREBASE_PROJECT_ID` | Firebase Admin SDK | Yes for server verification flow |
-| `FIREBASE_CLIENT_EMAIL` | Firebase Admin SDK | Yes for server verification flow |
-| `FIREBASE_PRIVATE_KEY` | Firebase Admin SDK | Yes for server verification flow |
-| `NEXT_PUBLIC_USE_FIREBASE_EMULATORS` | Emulator support in `lib/firebase-init.ts` | Optional |
+- **`NEXT_PUBLIC_FIREBASE_API_KEY`** — Firebase client · Yes
+- **`NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`** — Firebase client · Yes
+- **`NEXT_PUBLIC_FIREBASE_PROJECT_ID`** — Firebase client · Yes
+- **`NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`** — Firebase client · Yes
+- **`NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`** — Firebase client · Yes
+- **`NEXT_PUBLIC_FIREBASE_APP_ID`** — Firebase client · Yes
+- **`FIREBASE_PROJECT_ID`** — Firebase Admin SDK · Yes for server verification flow
+- **`FIREBASE_CLIENT_EMAIL`** — Firebase Admin SDK · Yes for server verification flow
+- **`FIREBASE_PRIVATE_KEY`** — Firebase Admin SDK · Yes for server verification flow
+- **`NEXT_PUBLIC_USE_FIREBASE_EMULATORS`** — Emulator support in `lib/firebase-init.ts` · Optional
+
 
 Do not commit `.env.local` or other environment files containing server credentials.
 
@@ -211,26 +210,25 @@ The configured Next.js build intentionally ignores TypeScript and ESLint build f
 
 ## Main Routes
 
-| Route | Purpose |
-|---|---|
-| `/` | Landing page and authentication-aware routing |
-| `/login` | Login with email/password or Google |
-| `/register` | Account registration |
-| `/feed` | Letter feed |
-| `/letters/[id]` | Letter details, comments, reactions, and related actions |
-| `/saved` | Saved letters |
-| `/profile` | User profile |
-| `/settings` | User settings |
-| `/notifications` | Notifications UI |
-| `/chat` | Real-time chat |
-| `/messages` | Conversation list |
-| `/messages/[conversationId]` | Individual conversation |
-| `/admin` | Admin dashboard |
-| `/auth-diagnostics` | Firebase authentication diagnostics |
-| `/verify-email` | Email verification UI |
-| `/verify-email/error` | Verification error UI |
-| `/api/auth/action-handler` | Firebase action-code redirect handler |
-| `/api/verify-email` | Email-verification redirect route |
+- **`/`** — Landing page and authentication-aware routing
+- **`/login`** — Login with email/password or Google
+- **`/register`** — Account registration
+- **`/feed`** — Letter feed
+- **`/letters/[id]`** — Letter details, comments, reactions, and related actions
+- **`/saved`** — Saved letters
+- **`/profile`** — User profile
+- **`/settings`** — User settings
+- **`/notifications`** — Notifications UI
+- **`/chat`** — Real-time chat
+- **`/messages`** — Conversation list
+- **`/messages/[conversationId]`** — Individual conversation
+- **`/admin`** — Admin dashboard
+- **`/auth-diagnostics`** — Firebase authentication diagnostics
+- **`/verify-email`** — Email verification UI
+- **`/verify-email/error`** — Verification error UI
+- **`/api/auth/action-handler`** — Firebase action-code redirect handler
+- **`/api/verify-email`** — Email-verification redirect route
+
 
 ## Configuration
 
@@ -346,13 +344,12 @@ The application now shows a configuration screen instead of a blank Next.js clie
 
 ## Tech stack
 
-| Layer | Technology |
-| --- | --- |
-| Framework | Next.js App Router |
-| Auth | Firebase Authentication |
-| Database | Cloud Firestore |
-| Storage | Firebase Storage |
-| Realtime | Firestore listeners for chat, presence and notifications |
+- **Framework** — Next.js App Router
+- **Auth** — Firebase Authentication
+- **Database** — Cloud Firestore
+- **Storage** — Firebase Storage
+- **Realtime** — Firestore listeners for chat, presence and notifications
+
 
 ## Author
 
