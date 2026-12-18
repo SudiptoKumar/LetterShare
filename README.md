@@ -17,16 +17,9 @@ A community for letters: publish, comment, react, save favourites, chat in real 
 
 ## Screenshots
 
-<div align="center">
-
-<img src=".github/assets/screenshot-desktop.png" alt="LetterShare desktop screenshot" width="820" />
-
-<div align="center">
-<img src=".github/assets/screenshot-phone.png" alt="LetterShare phone screenshot" width="300" />
-</div>
-
-
-</div>
+| LetterShare desktop | LetterShare phone |
+| :---: | :---: |
+| <img src=".github/assets/screenshot-desktop.png" alt="LetterShare desktop screenshot" width="820" /> | <img src=".github/assets/screenshot-phone.png" alt="LetterShare phone screenshot" width="300" /> |
 
 ## Features
 
