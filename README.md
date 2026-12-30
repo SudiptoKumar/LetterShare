@@ -10,6 +10,8 @@
 
 কিছু কথা চিঠিতেই সুন্দর। A private Bengali letter, held inside a modern mobile app. Claim your username, share your link, and receive anonymous letters in a mailbox that feels like an old Bengali postcard. Publish letters to a public feed when you want the world to read.
 
+**Started in 2024 · Revived and rebuilt in December 2026.** Letter Share is the author's oldest project, first built two years before this revival.
+
 [![Live](https://img.shields.io/badge/Live-lettershare.vercel.app-A63A2E?style=for-the-badge)](https://lettershare.vercel.app)
 [![Next.js](https://img.shields.io/badge/Next.js-16-221A12?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org)
 [![React](https://img.shields.io/badge/React-19-335C67?style=for-the-badge&logo=react&logoColor=white)](https://react.dev)
@@ -40,6 +42,11 @@ Letter Share is a Bengali heritage letter platform with two halves that share on
 - **Private mailbox:** claim a username, share your link anywhere, and anyone can write to you anonymously without an account.
 - **Public letter feed:** publish open letters, react, comment, reply, follow writers, and save the letters you love.
 - **Old Bengali soul:** Alpana line work, nakshi stitch, jamdani weave, terracotta, postmarks, inland letter paper, and a red stamp logo. Beautiful, never clutter.
+
+## History
+
+- **2024:** Letter Share started. It is the author's oldest project.
+- **December 2026:** revived and rebuilt as a Bengali heritage letter platform, with Firebase login, Neon data, a social letter feed, 50 old stamp designs, and 40 preset avatars. December 2026 is the revival date, not the start date.
 
 ## Features
 

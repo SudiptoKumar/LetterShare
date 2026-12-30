@@ -208,7 +208,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </nav>
           </div>
           <p className="small" style={{ opacity: 0.75 }}>
-            © {new Date().getFullYear()} Letter Share · {t("footer.line")}
+            © 2024–{new Date().getFullYear()} Letter Share · {t("footer.line")}
           </p>
         </div>
       </footer>
