@@ -1,0 +1,70 @@
+"use client";
+import React, { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useLang } from "@/lib/i18n";
+import { api, btn, btnGhost, card, input, wrap, C, L, Loading, ErrorBox, Empty, PageHead, pickArray, AnyRec } from "@/components/screens/ui";
+import { AvatarDisplay } from "@/components/PresetAvatar";
+
+export default function PeoplePage() {
+  const { lang } = useLang();
+  const [q, setQ] = useState("");
+  const [people, setPeople] = useState<AnyRec[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [followBusy, setFollowBusy] = useState("");
+  const [notice, setNotice] = useState("");
+
+  const search = useCallback((query: string) => {
+    setLoading(true); setError("");
+    api(`/api/people?q=${encodeURIComponent(query)}`).then((d) => setPeople(pickArray(d, ["people", "users", "results"])))
+      .catch((e: any) => setError(e.message)).finally(() => setLoading(false));
+  }, []);
+  useEffect(() => { search(""); }, [search]);
+  useEffect(() => { const id = setTimeout(() => search(q.trim()), 350); return () => clearTimeout(id); }, [q, search]);
+
+  async function toggleFollow(person: AnyRec) {
+    const username = String(person.username || "");
+    if (!username || followBusy) return;
+    setFollowBusy(username); setNotice("");
+    try {
+      const d = await api("/api/people", { method: "POST", body: JSON.stringify({ username, desired: !person.following }) });
+      setPeople((list) => list.map((x) => x.username === username
+        ? { ...x, following: !!d.following, followers: d.followers ?? x.followers } : x));
+    } catch (e: any) {
+      setNotice(e?.status === 401
+        ? L(lang, "অনুসরণ করতে সাইন ইন করুন।", "Sign in to follow people.")
+        : e.message);
+    } finally { setFollowBusy(""); }
+  }
+
+  return (
+    <>
+      <main style={{ ...wrap, maxWidth: 820 }}>
+        <PageHead title={L(lang, "মানুষ খুঁজুন", "Find people")} subText={L(lang, "ব্যবহারকারীর নাম দিয়ে খুঁজে চিঠি পাঠান।", "Search by username and send a letter.")} />
+        <input style={{ ...input, marginBottom: 18 }} type="search" value={q} onChange={(e) => setQ(e.target.value)}
+          placeholder={L(lang, "নাম বা ব্যবহারকারীর নাম…", "Name or username…")} aria-label={L(lang, "মানুষ খুঁজুন", "Find people")} />
+        {error && <ErrorBox message={error} onRetry={() => search(q.trim())} />}
+        {notice && <p role="status" style={{ fontWeight: 600 }}>{notice}</p>}
+        {loading ? <Loading /> : people.length === 0 ? (
+          <Empty title={L(lang, "কাউকে পাওয়া যায়নি", "No one found")} body={q ? `@${q} ${L(lang, "নামে কেউ নেই। বানান দেখে আবার চেষ্টা করুন।", "does not match anyone. Check the spelling and try again.")}` : L(lang, "খোঁজ শুরু করতে নাম লিখুন।", "Type a name to start searching.")} />
+        ) : people.map((p) => (
+          <div key={String(p.username || p.id)} style={{ ...card, display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap", marginBottom: 12 }}>
+<AvatarDisplay avatarUrl={p.avatarUrl} avatarId={p.avatarId} name={p.displayName || p.username} size={52} />
+            <div style={{ flex: "1 1 180px" }}>
+              <strong style={{ fontSize: 17 }}>{p.displayName || p.name || p.username}</strong>
+              <div style={{ color: C.muted }}>@{p.username}</div>
+              {p.bio && <div style={{ color: C.muted, fontSize: 14, marginTop: 2 }}>{p.bio}</div>}
+              {typeof p.followers === "number" && <div style={{ color: C.muted, fontSize: 14, marginTop: 2 }}>{p.followers} {L(lang, "অনুসারী", "followers")}</div>}
+            </div>
+            <button type="button" style={p.following ? btn : btnGhost} aria-pressed={!!p.following}
+              disabled={followBusy === p.username} onClick={() => toggleFollow(p)}>
+              {p.following ? L(lang, "অনুসরণ করছেন", "Following") : L(lang, "অনুসরণ করুন", "Follow")}
+            </button>
+            <Link style={btnGhost} href={`/${p.username}`}>{L(lang, "ডাকবাক্স", "Mailbox")}</Link>
+            <Link style={btn} href={`/compose?to=${encodeURIComponent(p.username)}`}>{L(lang, "চিঠি লিখুন", "Write")}</Link>
+          </div>
+        ))}
+      </main>
+    </>
+  );
+}

@@ -1,0 +1,806 @@
+// Hint credits for Letter Share. No money anywhere in this module:
+// credits are free at signup and earned only through rewarded ads whose
+// completion is verified on the server. There is no purchase path.
+//
+// Privacy model (Karn's decision):
+// - New letters default to hints ON, with a clear disclosure to the sender
+//   before sending and a per-letter "Turn hints off" switch. That default
+//   and disclosure live in the composer; this backend only honours the
+//   stored `allowHints` value it is given.
+// - A letter with no stored `allowHints` (legacy letters, sent before the
+//   disclosure existed) is treated as hints OFF. Consent is never assumed
+//   retroactively.
+// - A reveal only ever returns coarse, sender-consented facts captured at
+//   send time: broad device class, network type, and coarse area (country
+//   or division level). Never exact location, IP address, identity,
+//   account, username, email, or phone. Precise location is never
+//   collected in the first place.
+// - If the sender turned hints off, no credit is spent. If the sender
+//   allowed hints but nothing coarse was captured, no credit is spent
+//   either; the recipient is told honestly.
+//
+// Storage mirrors lib/store.ts: local JSON (.data/hints.json) when
+// DATABASE_URL is absent, Neon Postgres when it is set (schema +
+// migrations auto-apply via lib/db.ts before first DB use; failure is
+// loud, never a fall back to local/memory storage).
+//
+// Server-only module: never import from a client component. The pure
+// functions at the top have no I/O and are unit-tested directly.
+import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { databasePoolConfig, ensureMigrated, getPool } from "./db.ts";
+
+export { databasePoolConfig };
+import type { Letter } from "./types";
+
+// ------------------------------------------------------------------- config
+export interface HintConfig {
+  /** Free credits granted once, when an account first touches hints. */
+  freeCredits: number;
+  /** Credits granted per verified rewarded ad. */
+  adCredits: number;
+  /** Master switch for earning by rewarded ads. */
+  adsEnabled: boolean;
+  /** Credits to reveal hints for one letter. Fixed at 1 by design. */
+  hintCost: 1;
+}
+
+function parseCount(raw: string | undefined, fallback: number): number {
+  if (raw === undefined || raw.trim() === "") return fallback;
+  const n = Number(raw);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(0, Math.min(100, Math.floor(n)));
+}
+
+/**
+ * Configurable free/ad mix via environment:
+ *   HINT_FREE_CREDITS  (default 2)
+ *   HINT_AD_CREDITS    (default 1)
+ *   HINT_ADS_ENABLED   (default on; "false" / "0" / "off" turns ads off)
+ */
+export function hintConfig(env: Record<string, string | undefined> = process.env): HintConfig {
+  const adsRaw = (env.HINT_ADS_ENABLED ?? "").trim().toLowerCase();
+  return {
+    freeCredits: parseCount(env.HINT_FREE_CREDITS, 2),
+    adCredits: parseCount(env.HINT_AD_CREDITS, 1),
+    adsEnabled: adsRaw !== "false" && adsRaw !== "0" && adsRaw !== "off",
+    hintCost: 1,
+  };
+}
+
+// ------------------------------------------------------- coarse hint values
+export type DeviceClass = "phone" | "tablet" | "computer" | "unknown";
+export type NetworkType = "wifi" | "mobile-data" | "ethernet";
+
+export interface HintMeta {
+  deviceClass?: DeviceClass;
+  networkType?: NetworkType;
+  /** Country or division level only, e.g. "BD" or "Dhaka Division". */
+  coarseArea?: string;
+}
+
+const DEVICE_CLASSES: readonly string[] = ["phone", "tablet", "computer", "unknown"];
+
+/** Broad device class from a user-agent string. No model, no brand. */
+export function coarseDevice(userAgent: string | null | undefined): DeviceClass {
+  const ua = (userAgent ?? "").toLowerCase();
+  if (!ua) return "unknown";
+  if (/ipad|tablet|kindle|silk|playbook|nexus 7|nexus 9|sm-t|tab\b/.test(ua)) return "tablet";
+  // Android tablets omit the "Mobile" token that Android phones carry.
+  if (ua.includes("android") && !ua.includes("mobile")) return "tablet";
+  if (/iphone|ipod|windows phone|blackberry|opera mini|mobile/.test(ua)) return "phone";
+  if (/windows|macintosh|mac os x|linux|cros/.test(ua)) return "computer";
+  return "unknown";
+}
+
+/**
+ * Broad network type from a client-reported value (for example
+ * navigator.connection.type / effectiveType sent at compose time).
+ * Carrier names and speeds are never kept.
+ */
+export function coarseNetwork(raw: string | null | undefined): NetworkType | null {
+  const value = (raw ?? "").trim().toLowerCase();
+  if (!value) return null;
+  if (value === "wifi" || value === "wi-fi" || value === "wimax") return "wifi";
+  if (value === "ethernet" || value === "wired") return "ethernet";
+  if (["cellular", "mobile", "mobile-data", "4g", "3g", "2g", "slow-2g", "5g", "lte"].includes(value))
+    return "mobile-data";
+  return null;
+}
+
+const COARSE_AREA_RE = /^[A-Za-z][A-Za-z .'-]{1,39}$/;
+const PRECISE_WORDS = /\b(street|road|avenue|lane|house|flat|apartment|block|sector|ward|village|union|upazila|thana|post ?code|zip)\b/i;
+
+/**
+ * Keep only a broad area label: a 2-letter country code or a plain region
+ * name ("Dhaka Division"). Anything with digits (postcodes, coordinates),
+ * street-level words, or overlong text is dropped, so a polluted or
+ * over-precise value can never leak through a reveal.
+ */
+export function coarseArea(raw: string | null | undefined): string | null {
+  const value = (raw ?? "").trim().replace(/\s+/g, " ");
+  if (!value || value.length > 40) return null;
+  if (/^[A-Za-z]{2}$/.test(value)) return value.toUpperCase();
+  if (!COARSE_AREA_RE.test(value)) return null;
+  if (PRECISE_WORDS.test(value)) return null;
+  return value;
+}
+
+/**
+ * Reduce any stored hint metadata to the three coarse, consented fields.
+ * Everything else (IP, coordinates, account ids, names) is dropped here,
+ * at the single exit point, whatever was stored.
+ */
+export function sanitizeHintMeta(raw: unknown): HintMeta {
+  if (!raw || typeof raw !== "object") return {};
+  const meta = raw as Record<string, unknown>;
+  const out: HintMeta = {};
+  if (typeof meta.deviceClass === "string" && DEVICE_CLASSES.includes(meta.deviceClass))
+    out.deviceClass = meta.deviceClass as DeviceClass;
+  const network = coarseNetwork(typeof meta.networkType === "string" ? meta.networkType : null);
+  if (network) out.networkType = network;
+  const area = coarseArea(typeof meta.coarseArea === "string" ? meta.coarseArea : null);
+  if (area) out.coarseArea = area;
+  return out;
+}
+
+/**
+ * Capture coarse hint metadata at send time. Coordinator: call this in the
+ * letter-create route only when the sender left hints on, and store the
+ * result as letter.hintMeta (null when hints are off). Coarse area comes
+ * only from platform geo headers (country level), never from the client,
+ * and precise location is never requested or read.
+ */
+export function hintMetaFromHeaders(headers: { get(name: string): string | null }): HintMeta {
+  const meta: HintMeta = { deviceClass: coarseDevice(headers.get("user-agent")) };
+  const network = coarseNetwork(headers.get("x-network-type"));
+  if (network) meta.networkType = network;
+  const area = coarseArea(headers.get("cf-ipcountry") ?? headers.get("x-vercel-ip-country"));
+  if (area) meta.coarseArea = area;
+  return meta;
+}
+
+// ------------------------------------------------------------- hint result
+export interface HintResult {
+  /** True only when the sender stored allowHints === true for this letter. */
+  allowed: boolean;
+  /** Coarse fields, null where nothing was captured. Null when not allowed. */
+  hints: { deviceClass: DeviceClass | null; networkType: NetworkType | null; coarseArea: string | null } | null;
+  /** How many of the three fields actually have a value. */
+  available: number;
+}
+
+/**
+ * The one place a letter becomes a hint reveal. Missing allowHints means
+ * the sender never consented under the disclosure (legacy letter), so it
+ * is private. Sender identity fields are never read here.
+ */
+export function hintResult(letter: Pick<Letter, "allowHints" | "hintMeta">): HintResult {
+  if (letter.allowHints !== true) return { allowed: false, hints: null, available: 0 };
+  const meta = sanitizeHintMeta(letter.hintMeta ?? null);
+  const hints = {
+    deviceClass: meta.deviceClass && meta.deviceClass !== "unknown" ? meta.deviceClass : null,
+    networkType: meta.networkType ?? null,
+    coarseArea: meta.coarseArea ?? null,
+  };
+  const available = Object.values(hints).filter((v) => v !== null).length;
+  return { allowed: true, hints, available };
+}
+
+export type RevealPlan = "already" | "sender_private" | "unavailable" | "insufficient" | "spend";
+
+/**
+ * Decide a reveal before any money-like state changes. Consent is checked
+ * before balance, so a private letter never spends and never pressures the
+ * recipient to earn credits for nothing.
+ */
+export function planReveal(input: {
+  letter: Pick<Letter, "allowHints" | "hintMeta">;
+  balance: number;
+  alreadyRevealed: boolean;
+  config?: HintConfig;
+}): { plan: RevealPlan; cost: number; result: HintResult } {
+  const cost = (input.config ?? hintConfig()).hintCost;
+  const result = hintResult(input.letter);
+  if (input.alreadyRevealed && result.allowed) return { plan: "already", cost: 0, result };
+  if (!result.allowed) return { plan: "sender_private", cost: 0, result };
+  if (result.available === 0) return { plan: "unavailable", cost: 0, result };
+  if (input.balance < cost) return { plan: "insufficient", cost, result };
+  return { plan: "spend", cost, result };
+}
+
+// ------------------------------------------------------------ credit state
+export type LedgerKind = "signup" | "ad_reward" | "ad_reward_test" | "hint_spend";
+
+export interface CreditAccount {
+  userId: string;
+  balance: number;
+  signupGrantedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface LedgerEntry {
+  id: string;
+  userId: string;
+  delta: number;
+  balanceAfter: number;
+  kind: LedgerKind;
+  letterId: string | null;
+  providerEventId: string | null;
+  note: string;
+  createdAt: string;
+}
+
+export interface HintReveal {
+  id: string;
+  userId: string;
+  letterId: string;
+  createdAt: string;
+}
+
+export interface AdReward {
+  id: string;
+  userId: string;
+  provider: string;
+  providerEventId: string;
+  credits: number;
+  createdAt: string;
+}
+
+export interface HintState {
+  accounts: CreditAccount[];
+  ledger: LedgerEntry[];
+  reveals: HintReveal[];
+  adRewards: AdReward[];
+}
+
+export const emptyHintState = (): HintState => ({ accounts: [], ledger: [], reveals: [], adRewards: [] });
+
+type IdGen = () => string;
+
+/**
+ * Grant the one-time free signup credits. Idempotent: an account that was
+ * already granted (even if it has since spent down to zero) is never
+ * granted again. Called lazily on first hint access, so existing accounts
+ * get their free credits once too; the coordinator may also call
+ * ensureHintAccount() from the register route.
+ */
+export function grantSignupCredits(
+  state: HintState,
+  userId: string,
+  config: HintConfig = hintConfig(),
+  now: string = new Date().toISOString(),
+  newId: IdGen = randomUUID,
+): { account: CreditAccount; granted: boolean; entry: LedgerEntry | null } {
+  let account = state.accounts.find((a) => a.userId === userId);
+  if (!account) {
+    account = { userId, balance: 0, signupGrantedAt: null, createdAt: now, updatedAt: now };
+    state.accounts.push(account);
+  }
+  if (account.signupGrantedAt) return { account, granted: false, entry: null };
+  account.signupGrantedAt = now;
+  account.balance += config.freeCredits;
+  account.updatedAt = now;
+  const entry: LedgerEntry = {
+    id: newId(), userId, delta: config.freeCredits, balanceAfter: account.balance,
+    kind: "signup", letterId: null, providerEventId: null,
+    note: "Free credits for your new account", createdAt: now,
+  };
+  // A zero free-credit config still records the grant moment above, so
+  // raising the config later does not retro-grant old accounts.
+  if (config.freeCredits > 0) state.ledger.push(entry);
+  return { account, granted: true, entry: config.freeCredits > 0 ? entry : null };
+}
+
+/**
+ * Credit a verified rewarded ad. The provider event id is the idempotency
+ * key: replaying the same completion never credits twice.
+ */
+export function applyAdReward(
+  state: HintState,
+  input: { userId: string; provider: string; providerEventId: string; credits: number; testMode?: boolean; config?: HintConfig },
+  now: string = new Date().toISOString(),
+  newId: IdGen = randomUUID,
+): { account: CreditAccount; duplicate: boolean; entry: LedgerEntry | null } {
+  const { account } = grantSignupCredits(state, input.userId, input.config ?? hintConfig(), now, newId);
+  const seen = state.adRewards.some(
+    (r) => r.provider === input.provider && r.providerEventId === input.providerEventId,
+  );
+  if (seen) return { account, duplicate: true, entry: null };
+  state.adRewards.push({
+    id: newId(), userId: input.userId, provider: input.provider,
+    providerEventId: input.providerEventId, credits: input.credits, createdAt: now,
+  });
+  account.balance += input.credits;
+  account.updatedAt = now;
+  const entry: LedgerEntry = {
+    id: newId(), userId: input.userId, delta: input.credits, balanceAfter: account.balance,
+    kind: input.testMode ? "ad_reward_test" : "ad_reward", letterId: null,
+    providerEventId: input.providerEventId,
+    note: input.testMode ? "Local test grant (no real ad watched)" : "Rewarded ad",
+    createdAt: now,
+  };
+  state.ledger.push(entry);
+  return { account, duplicate: false, entry };
+}
+
+/**
+ * Spend 1 credit to reveal one letter's hints. Mutates state only on an
+ * actual spend; a second view of the same letter is free forever, and a
+ * private or empty letter never spends.
+ */
+export function spendForHint(
+  state: HintState,
+  input: { userId: string; letter: Pick<Letter, "id" | "allowHints" | "hintMeta">; config?: HintConfig },
+  now: string = new Date().toISOString(),
+  newId: IdGen = randomUUID,
+): { plan: RevealPlan; cost: number; balance: number; result: HintResult; entry: LedgerEntry | null } {
+  const config = input.config ?? hintConfig();
+  const { account } = grantSignupCredits(state, input.userId, config, now, newId);
+  const alreadyRevealed = state.reveals.some(
+    (r) => r.userId === input.userId && r.letterId === input.letter.id,
+  );
+  const { plan, cost, result } = planReveal({
+    letter: input.letter, balance: account.balance, alreadyRevealed, config,
+  });
+  if (plan !== "spend") return { plan, cost, balance: account.balance, result, entry: null };
+  state.reveals.push({ id: newId(), userId: input.userId, letterId: input.letter.id, createdAt: now });
+  account.balance -= cost;
+  account.updatedAt = now;
+  const entry: LedgerEntry = {
+    id: newId(), userId: input.userId, delta: -cost, balanceAfter: account.balance,
+    kind: "hint_spend", letterId: input.letter.id, providerEventId: null,
+    note: "Hint revealed for one letter", createdAt: now,
+  };
+  state.ledger.push(entry);
+  return { plan, cost, balance: account.balance, result, entry };
+}
+
+export function historyFor(state: HintState, userId: string, limit = 50): LedgerEntry[] {
+  return state.ledger
+    .map((entry, index) => ({ entry, index }))
+    .filter(({ entry }) => entry.userId === userId)
+    // Newest first; insertion order breaks same-millisecond ties.
+    .sort((a, b) => b.entry.createdAt.localeCompare(a.entry.createdAt) || b.index - a.index)
+    .slice(0, limit)
+    .map(({ entry }) => entry);
+}
+
+// -------------------------------------------------- rewarded ad verification
+/**
+ * Server-verified rewarded ads. The ad provider's server-side verification
+ * (SSV) callback, or a small webhook the coordinator controls, signs each
+ * completed reward as HMAC-SHA256(AD_REWARD_WEBHOOK_SECRET,
+ * "<provider>:<providerEventId>:<userId>") and posts it to
+ * POST /api/hints/earn. The browser can never mint this token, so a credit
+ * is granted only after a completion the server can verify. Without the
+ * secret configured, earning is honestly unavailable (501), never faked.
+ */
+export function adRewardToken(secret: string, provider: string, providerEventId: string, userId: string): string {
+  return createHmac("sha256", secret).update(`${provider}:${providerEventId}:${userId}`).digest("hex");
+}
+
+export function verifyAdRewardToken(
+  secret: string | undefined,
+  provider: string,
+  providerEventId: string,
+  userId: string,
+  presented: string | null | undefined,
+): boolean {
+  if (!secret || !presented) return false;
+  const expected = Buffer.from(adRewardToken(secret, provider, providerEventId, userId), "hex");
+  let actual: Buffer;
+  try {
+    actual = Buffer.from(presented.trim(), "hex");
+  } catch {
+    return false;
+  }
+  return actual.length === expected.length && timingSafeEqual(actual, expected);
+}
+
+export function adProviderConfigured(env: Record<string, string | undefined> = process.env): boolean {
+  return Boolean(env.AD_REWARD_WEBHOOK_SECRET);
+}
+
+/** Fixed-window in-memory rate limiter (per server instance; honest limit). */
+export function createHintRateLimiter(limit: number, windowMs: number) {
+  const hits = new Map<string, number[]>();
+  return {
+    check(key: string, now: number = Date.now()): { allowed: boolean; retryAfterMs: number } {
+      const recent = (hits.get(key) ?? []).filter((t) => now - t < windowMs);
+      if (recent.length >= limit) {
+        hits.set(key, recent);
+        return { allowed: false, retryAfterMs: windowMs - (now - recent[0]) };
+      }
+      recent.push(now);
+      hits.set(key, recent);
+      return { allowed: true, retryAfterMs: 0 };
+    },
+  };
+}
+
+// ------------------------------------------------------------------ storage
+// Mirrors lib/store.ts modes: local JSON when DATABASE_URL is absent,
+// Neon Postgres when it is set. Hint data lives in its own file/tables so
+// this module never edits the main store.
+export type HintMode = "local" | "neon";
+export function hintMode(): HintMode {
+  return process.env.DATABASE_URL ? "neon" : "local";
+}
+/**
+ * Local test grants exist only in local demo mode outside production.
+ * They are labelled as test grants in the ledger, the API response, and
+ * the UI. Production never fakes a watched ad.
+ */
+export function isHintTestMode(): boolean {
+  return hintMode() === "local" && process.env.NODE_ENV !== "production";
+}
+
+// -------------------------------------------------------------- local mode
+const hintsPath = () => join(process.cwd(), ".data", "hints.json");
+// Same serverless rule as lib/store.ts: read-only filesystem on Vercel,
+// so demo hint state lives in memory (globalThis) and resets on cold start.
+const isMemoryStore = () =>
+  !process.env.DATABASE_URL &&
+  (!!process.env.VERCEL || !!process.env.AWS_LAMBDA_FUNCTION_NAME ||
+   process.env.LETTERSHARE_MEMORY_STORE === "1");
+const g = globalThis as unknown as { __letterShareHints?: HintState; __letterShareHintsMemoryOnly?: boolean };
+let localCache: HintState | null = null;
+
+function loadLocal(): HintState {
+  if (localCache) return localCache;
+  if (g.__letterShareHints) { localCache = g.__letterShareHints; return localCache; }
+  if (isMemoryStore()) {
+    localCache = emptyHintState();
+    g.__letterShareHints = localCache;
+    return localCache;
+  }
+  const path = hintsPath();
+  try {
+    if (existsSync(path)) {
+      const parsed = JSON.parse(readFileSync(path, "utf8")) as Partial<HintState>;
+      localCache = {
+        accounts: parsed.accounts ?? [], ledger: parsed.ledger ?? [],
+        reveals: parsed.reveals ?? [], adRewards: parsed.adRewards ?? [],
+      };
+    } else localCache = emptyHintState();
+  } catch { localCache = emptyHintState(); }
+  g.__letterShareHints = localCache;
+  persistLocal();
+  return localCache;
+}
+function persistLocal() {
+  if (!localCache || isMemoryStore() || g.__letterShareHintsMemoryOnly) return;
+  try {
+    const path = hintsPath();
+    mkdirSync(dirname(path), { recursive: true });
+    const tmp = `${path}.tmp`;
+    writeFileSync(tmp, JSON.stringify(localCache, null, 2));
+    renameSync(tmp, path);
+  } catch { g.__letterShareHintsMemoryOnly = true; }
+}
+function mutateLocal<T>(fn: (state: HintState) => T): T {
+  const state = loadLocal();
+  const result = fn(state);
+  persistLocal();
+  return result;
+}
+
+// --------------------------------------------------------------- neon mode
+// Shared pool + auto-migration from lib/db.ts. withTxn()/dbQuery() await
+// ensureMigrated() first, so hint tables exist before any hint query and
+// migration failure throws instead of degrading to local storage.
+type Row = Record<string, any>;
+const iso = (v: unknown): string => (v instanceof Date ? v.toISOString() : String(v));
+
+async function dbQuery(sql: string, params: unknown[] = []): Promise<Row[]> {
+  await ensureMigrated();
+  return (await getPool().query(sql, params)).rows as Row[];
+}
+
+async function withTxn<T>(fn: (q: (sql: string, params?: unknown[]) => Promise<Row[]>) => Promise<T>): Promise<T> {
+  await ensureMigrated();
+  const client = await getPool().connect();
+  const q = async (sql: string, params: unknown[] = []): Promise<Row[]> =>
+    (await client.query(sql, params)).rows as Row[];
+  try {
+    await q("BEGIN");
+    const result = await fn(q);
+    await q("COMMIT");
+    return result;
+  } catch (err) {
+    await q("ROLLBACK").catch(() => undefined);
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+type Query = (sql: string, params?: unknown[]) => Promise<Row[]>;
+
+/** Ensure the account row exists and the one-time free grant was applied. */
+async function ensureAccountNeon(q: Query, userId: string, config: HintConfig): Promise<CreditAccount> {
+  await q(
+    `INSERT INTO credit_accounts (user_id, balance, signup_granted_at, created_at, updated_at)
+     VALUES ($1, 0, NULL, now(), now()) ON CONFLICT (user_id) DO NOTHING`,
+    [userId],
+  );
+  const rows = await q(`SELECT * FROM credit_accounts WHERE user_id = $1 FOR UPDATE`, [userId]);
+  const row = rows[0];
+  let balance = Number(row.balance);
+  let grantedAt: string | null = row.signup_granted_at ? iso(row.signup_granted_at) : null;
+  if (!grantedAt) {
+    balance += config.freeCredits;
+    const updated = await q(
+      `UPDATE credit_accounts SET balance = $2, signup_granted_at = now(), updated_at = now()
+       WHERE user_id = $1 RETURNING signup_granted_at`,
+      [userId, balance],
+    );
+    grantedAt = iso(updated[0].signup_granted_at);
+    if (config.freeCredits > 0) {
+      await q(
+        `INSERT INTO credit_ledger (id, user_id, delta, balance_after, kind, note, created_at)
+         VALUES ($1,$2,$3,$4,'signup','Free credits for your new account',now())`,
+        [randomUUID(), userId, config.freeCredits, balance],
+      );
+    }
+  }
+  return {
+    userId, balance, signupGrantedAt: grantedAt,
+    createdAt: iso(row.created_at), updatedAt: iso(row.updated_at),
+  };
+}
+
+const mapLedger = (r: Row): LedgerEntry => ({
+  id: r.id, userId: r.user_id, delta: Number(r.delta), balanceAfter: Number(r.balance_after),
+  kind: r.kind, letterId: r.letter_id ?? null, providerEventId: r.provider_event_id ?? null,
+  note: r.note ?? "", createdAt: iso(r.created_at),
+});
+
+// -------------------------------------------------------------- public API
+export interface HintAccountView {
+  balance: number;
+  history: LedgerEntry[];
+  config: HintConfig;
+  mode: HintMode;
+  /** True when labelled local test grants are available (never production). */
+  testMode: boolean;
+  adProviderConfigured: boolean;
+}
+
+/** Balance + credit history, granting the free signup credits once. */
+export async function getHintAccountView(userId: string): Promise<HintAccountView> {
+  const config = hintConfig();
+  const base = {
+    config, mode: hintMode(), testMode: isHintTestMode(),
+    adProviderConfigured: adProviderConfigured(),
+  };
+  if (hintMode() === "local") {
+    return mutateLocal((state) => {
+      const { account } = grantSignupCredits(state, userId, config);
+      return { ...base, balance: account.balance, history: historyFor(state, userId) };
+    });
+  }
+  return withTxn(async (q) => {
+    const account = await ensureAccountNeon(q, userId, config);
+    const rows = await q(
+      `SELECT * FROM credit_ledger WHERE user_id = $1 ORDER BY created_at DESC LIMIT 50`,
+      [userId],
+    );
+    return { ...base, balance: account.balance, history: rows.map(mapLedger) };
+  });
+}
+
+/** Coordinator hook for the register route; safe to call more than once. */
+export async function ensureHintAccount(userId: string): Promise<{ balance: number }> {
+  const view = await getHintAccountView(userId);
+  return { balance: view.balance };
+}
+
+export interface HintLetterStatus {
+  letterId: string;
+  allowHints: boolean;
+  alreadyRevealed: boolean;
+  /** Present only when already revealed and the sender allowed hints. */
+  hints: HintResult["hints"];
+  available: number;
+}
+
+async function loadLetter(letterId: string): Promise<Letter | null> {
+  // Dynamic import keeps this module loadable by node --test for the pure
+  // functions above (the store uses bundler-style extensionless imports).
+  const store = await import("./store.ts");
+  const letter = await store.getLetterById(letterId);
+  if (!letter) return null;
+  if (hintMode() === "neon" && letter.allowHints === undefined) {
+    // Until the coordinator maps allow_hints/hint_meta in lib/store.ts,
+    // read them directly. Missing columns mean no consent was stored.
+    // No try/catch: with DATABASE_URL set, a DB/migration failure must
+    // surface loudly, not masquerade as "no hint consent stored".
+    const rows = await dbQuery(
+      `SELECT allow_hints, hint_meta FROM letters WHERE id = $1`, [letterId],
+    );
+    if (rows[0]) {
+      letter.allowHints = rows[0].allow_hints === true;
+      letter.hintMeta = rows[0].hint_meta ?? null;
+    } else {
+      letter.allowHints = false;
+      letter.hintMeta = null;
+    }
+  }
+  return letter;
+}
+
+async function hasRevealed(userId: string, letterId: string): Promise<boolean> {
+  if (hintMode() === "local")
+    return loadLocal().reveals.some((r) => r.userId === userId && r.letterId === letterId);
+  const rows = await dbQuery(
+    `SELECT id FROM hint_reveals WHERE user_id = $1 AND letter_id = $2`, [userId, letterId],
+  );
+  return rows.length > 0;
+}
+
+/** Hint status for one letter, or null when the viewer is not its recipient. */
+export async function getHintLetterStatus(
+  userId: string, letterId: string,
+): Promise<HintLetterStatus | null> {
+  const letter = await loadLetter(letterId);
+  if (!letter || letter.recipientId !== userId || letter.status !== "delivered") return null;
+  const result = hintResult(letter);
+  const alreadyRevealed = result.allowed && (await hasRevealed(userId, letterId));
+  return {
+    letterId,
+    allowHints: result.allowed,
+    alreadyRevealed,
+    hints: alreadyRevealed ? result.hints : null,
+    available: result.available,
+  };
+}
+
+export type RevealCode =
+  | "revealed" | "already_revealed" | "sender_private"
+  | "unavailable" | "insufficient_credits" | "not_found" | "not_recipient";
+
+export interface RevealOutcome {
+  code: RevealCode;
+  /** Credits actually spent by this call (0 or 1). */
+  spent: number;
+  balance: number;
+  allowHints: boolean;
+  hints: HintResult["hints"];
+  available: number;
+}
+
+/**
+ * Reveal hints for one letter. Recipient only. Consent is checked before
+ * any spend; a private letter, an empty hint set, and a repeat view all
+ * cost nothing.
+ */
+export async function revealHintForLetter(userId: string, letterId: string): Promise<RevealOutcome> {
+  const config = hintConfig();
+  const letter = await loadLetter(letterId);
+  const view = await getHintAccountView(userId);
+  if (!letter) return { code: "not_found", spent: 0, balance: view.balance, allowHints: false, hints: null, available: 0 };
+  if (letter.recipientId !== userId)
+    return { code: "not_recipient", spent: 0, balance: view.balance, allowHints: false, hints: null, available: 0 };
+  if (letter.status !== "delivered")
+    return { code: "not_found", spent: 0, balance: view.balance, allowHints: false, hints: null, available: 0 };
+
+  const planToCode: Record<RevealPlan, RevealCode> = {
+    already: "already_revealed", sender_private: "sender_private",
+    unavailable: "unavailable", insufficient: "insufficient_credits", spend: "revealed",
+  };
+
+  if (hintMode() === "local") {
+    // Re-read the letter at spend time: consent/status may have changed
+    // since the pre-check above. Local store objects are shared references,
+    // and mutateLocal is synchronous, so this is the current stored state.
+    const fresh = await loadLetter(letterId);
+    if (!fresh || fresh.recipientId !== userId || fresh.status !== "delivered")
+      return { code: "not_found", spent: 0, balance: view.balance, allowHints: false, hints: null, available: 0 };
+    return mutateLocal((state) => {
+      const out = spendForHint(state, { userId, letter: fresh, config });
+      return {
+        code: planToCode[out.plan], spent: out.plan === "spend" ? out.cost : 0,
+        balance: out.balance, allowHints: out.result.allowed,
+        hints: out.plan === "spend" || out.plan === "already" ? out.result.hints : null,
+        available: out.result.available,
+      };
+    });
+  }
+
+  return withTxn(async (q) => {
+    const account = await ensureAccountNeon(q, userId, config);
+    // Recheck consent + status INSIDE the spend transaction, row-locked:
+    // a letter hidden / hints turned off after the pre-check must not spend.
+    const letterRows = await q(
+      `SELECT recipient_id, status, allow_hints, hint_meta FROM letters WHERE id = $1 FOR UPDATE`, [letterId],
+    );
+    const row = letterRows[0];
+    if (!row || row.recipient_id !== userId || row.status !== "delivered")
+      return { code: "not_found" as RevealCode, spent: 0, balance: account.balance, allowHints: false, hints: null, available: 0 };
+    const freshLetter = { id: letterId, allowHints: row.allow_hints === true, hintMeta: row.hint_meta ?? null };
+    const revealRows = await q(
+      `SELECT id FROM hint_reveals WHERE user_id = $1 AND letter_id = $2`, [userId, letterId],
+    );
+    const { plan, cost, result } = planReveal({
+      letter: freshLetter, balance: account.balance, alreadyRevealed: revealRows.length > 0, config,
+    });
+    let balance = account.balance;
+    let spent = 0;
+    if (plan === "spend") {
+      const inserted = await q(
+        `INSERT INTO hint_reveals (id, user_id, letter_id, created_at) VALUES ($1,$2,$3,now())
+         ON CONFLICT (user_id, letter_id) DO NOTHING RETURNING id`,
+        [randomUUID(), userId, letterId],
+      );
+      if (inserted.length > 0) {
+        balance -= cost;
+        spent = cost;
+        await q(
+          `UPDATE credit_accounts SET balance = $2, updated_at = now() WHERE user_id = $1`,
+          [userId, balance],
+        );
+        await q(
+          `INSERT INTO credit_ledger (id, user_id, delta, balance_after, kind, letter_id, note, created_at)
+           VALUES ($1,$2,$3,$4,'hint_spend',$5,'Hint revealed for one letter',now())`,
+          [randomUUID(), userId, -cost, balance, letterId],
+        );
+      }
+    }
+    return {
+      code: spent > 0 ? "revealed" : plan === "spend" ? "already_revealed" : planToCode[plan],
+      spent, balance, allowHints: result.allowed,
+      hints: plan === "spend" || plan === "already" ? result.hints : null,
+      available: result.available,
+    };
+  });
+}
+
+export interface EarnOutcome {
+  balance: number;
+  credits: number;
+  duplicate: boolean;
+  testMode: boolean;
+}
+
+/**
+ * Credit one rewarded-ad completion. Callers must verify the completion
+ * first (verifyAdRewardToken); this only records it, idempotently by
+ * provider event id. Test grants are labelled and local-only.
+ */
+export async function earnHintCredit(
+  userId: string,
+  input: { provider: string; providerEventId: string; testMode?: boolean },
+): Promise<EarnOutcome> {
+  const config = hintConfig();
+  const credits = config.adCredits;
+  if (hintMode() === "local") {
+    return mutateLocal((state) => {
+      const out = applyAdReward(state, { userId, ...input, credits, config });
+      return { balance: out.account.balance, credits: out.duplicate ? 0 : credits, duplicate: out.duplicate, testMode: !!input.testMode };
+    });
+  }
+  return withTxn(async (q) => {
+    const account = await ensureAccountNeon(q, userId, config);
+    const inserted = await q(
+      `INSERT INTO ad_rewards (id, user_id, provider, provider_event_id, credits, created_at)
+       VALUES ($1,$2,$3,$4,$5,now()) ON CONFLICT (provider, provider_event_id) DO NOTHING RETURNING id`,
+      [randomUUID(), userId, input.provider, input.providerEventId, credits],
+    );
+    if (inserted.length === 0)
+      return { balance: account.balance, credits: 0, duplicate: true, testMode: !!input.testMode };
+    const balance = account.balance + credits;
+    await q(`UPDATE credit_accounts SET balance = $2, updated_at = now() WHERE user_id = $1`, [userId, balance]);
+    await q(
+      `INSERT INTO credit_ledger (id, user_id, delta, balance_after, kind, provider_event_id, note, created_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,now())`,
+      [randomUUID(), userId, credits, balance,
+       input.testMode ? "ad_reward_test" : "ad_reward", input.providerEventId,
+       input.testMode ? "Local test grant (no real ad watched)" : "Rewarded ad"],
+    );
+    return { balance, credits, duplicate: false, testMode: !!input.testMode };
+  });
+}

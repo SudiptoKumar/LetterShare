@@ -1,0 +1,270 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  adRewardToken, applyAdReward, coarseArea, coarseDevice, coarseNetwork,
+  createHintRateLimiter, emptyHintState, grantSignupCredits, hintConfig,
+  hintMetaFromHeaders, hintResult, historyFor, planReveal, sanitizeHintMeta,
+  spendForHint, verifyAdRewardToken,
+} from "../lib/hints.ts";
+
+const NOW = "2026-12-30T00:00:00.000Z";
+let seq = 0;
+const ids = () => `id-${++seq}`;
+const cfg = (over = {}) => ({ freeCredits: 2, adCredits: 1, adsEnabled: true, hintCost: 1, ...over });
+
+const allowedLetter = {
+  id: "letter-1", allowHints: true,
+  hintMeta: { deviceClass: "phone", networkType: "wifi", coarseArea: "BD" },
+  senderId: "user-secret", senderKey: "key-secret",
+};
+
+test("config defaults and env switches", () => {
+  assert.deepEqual(hintConfig({}), { freeCredits: 2, adCredits: 1, adsEnabled: true, hintCost: 1 });
+  assert.equal(hintConfig({ HINT_FREE_CREDITS: "5" }).freeCredits, 5);
+  assert.equal(hintConfig({ HINT_FREE_CREDITS: "0" }).freeCredits, 0);
+  assert.equal(hintConfig({ HINT_AD_CREDITS: "3" }).adCredits, 3);
+  assert.equal(hintConfig({ HINT_ADS_ENABLED: "false" }).adsEnabled, false);
+  assert.equal(hintConfig({ HINT_ADS_ENABLED: "off" }).adsEnabled, false);
+  assert.equal(hintConfig({ HINT_ADS_ENABLED: "true" }).adsEnabled, true);
+  // Junk and abuse values fall back or clamp, never go negative.
+  assert.equal(hintConfig({ HINT_FREE_CREDITS: "lots" }).freeCredits, 2);
+  assert.equal(hintConfig({ HINT_FREE_CREDITS: "-4" }).freeCredits, 0);
+  assert.equal(hintConfig({ HINT_AD_CREDITS: "9999" }).adCredits, 100);
+});
+
+test("coarseDevice returns broad classes only", () => {
+  assert.equal(coarseDevice("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile/15E148"), "phone");
+  assert.equal(coarseDevice("Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit Mobile Safari"), "phone");
+  assert.equal(coarseDevice("Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) Safari"), "tablet");
+  assert.equal(coarseDevice("Mozilla/5.0 (Linux; Android 13; SM-X710) AppleWebKit Safari"), "tablet");
+  assert.equal(coarseDevice("Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120"), "computer");
+  assert.equal(coarseDevice("Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) Safari"), "computer");
+  assert.equal(coarseDevice(""), "unknown");
+  assert.equal(coarseDevice(null), "unknown");
+  assert.equal(coarseDevice("curl/8.0"), "unknown");
+});
+
+test("coarseNetwork keeps type, drops carrier and speed detail", () => {
+  assert.equal(coarseNetwork("wifi"), "wifi");
+  assert.equal(coarseNetwork("Wi-Fi"), "wifi");
+  assert.equal(coarseNetwork("cellular"), "mobile-data");
+  assert.equal(coarseNetwork("4g"), "mobile-data");
+  assert.equal(coarseNetwork("slow-2g"), "mobile-data");
+  assert.equal(coarseNetwork("ethernet"), "ethernet");
+  assert.equal(coarseNetwork("Grameenphone"), null);
+  assert.equal(coarseNetwork(""), null);
+  assert.equal(coarseNetwork(undefined), null);
+});
+
+test("coarseArea keeps country/division, drops anything precise", () => {
+  assert.equal(coarseArea("bd"), "BD");
+  assert.equal(coarseArea("Dhaka Division"), "Dhaka Division");
+  assert.equal(coarseArea("Chattogram"), "Chattogram");
+  assert.equal(coarseArea("1212"), null); // postcode
+  assert.equal(coarseArea("23.8103, 90.4125"), null); // coordinates
+  assert.equal(coarseArea("House 12 Road 5 Dhanmondi"), null);
+  assert.equal(coarseArea("Mirpur Section 10"), null);
+  assert.equal(coarseArea(""), null);
+  assert.equal(coarseArea(null), null);
+});
+
+test("sanitizeHintMeta drops identity, IP and precise fields", () => {
+  const clean = sanitizeHintMeta({
+    deviceClass: "phone", networkType: "4g", coarseArea: "BD",
+    ip: "203.0.113.7", lat: 23.81, lng: 90.41, senderId: "user-secret",
+    username: "someone", email: "a@b.example", phone: "+8801000000000",
+  });
+  assert.deepEqual(clean, { deviceClass: "phone", networkType: "mobile-data", coarseArea: "BD" });
+  assert.deepEqual(sanitizeHintMeta(null), {});
+  assert.deepEqual(sanitizeHintMeta("junk"), {});
+  assert.deepEqual(sanitizeHintMeta({ deviceClass: "Pixel 8 Pro" }), {});
+});
+
+test("hintMetaFromHeaders captures coarse send-time facts only", () => {
+  const headers = new Map([
+    ["user-agent", "Mozilla/5.0 (Linux; Android 14) Mobile Safari"],
+    ["x-network-type", "cellular"],
+    ["cf-ipcountry", "BD"],
+    ["x-forwarded-for", "203.0.113.7"],
+  ]);
+  const meta = hintMetaFromHeaders({ get: (n) => headers.get(n) ?? null });
+  assert.deepEqual(meta, { deviceClass: "phone", networkType: "mobile-data", coarseArea: "BD" });
+  assert.ok(!JSON.stringify(meta).includes("203.0.113.7"));
+});
+
+test("hintResult: missing allowHints is private (legacy, no retroactive consent)", () => {
+  for (const letter of [
+    { hintMeta: { deviceClass: "phone" } },
+    { allowHints: undefined, hintMeta: { deviceClass: "phone" } },
+    { allowHints: false, hintMeta: { deviceClass: "phone", coarseArea: "BD" } },
+    { allowHints: "yes", hintMeta: { deviceClass: "phone" } },
+  ]) {
+    const result = hintResult(letter);
+    assert.equal(result.allowed, false);
+    assert.equal(result.hints, null);
+    assert.equal(result.available, 0);
+  }
+});
+
+test("hintResult: allowed letter reveals coarse fields and nothing else", () => {
+  const result = hintResult(allowedLetter);
+  assert.equal(result.allowed, true);
+  assert.deepEqual(result.hints, { deviceClass: "phone", networkType: "wifi", coarseArea: "BD" });
+  assert.equal(result.available, 3);
+  const serialised = JSON.stringify(result);
+  assert.ok(!serialised.includes("user-secret"));
+  assert.ok(!serialised.includes("key-secret"));
+});
+
+test("hintResult: allowed but nothing captured is honestly empty", () => {
+  for (const hintMeta of [null, undefined, {}, { deviceClass: "unknown" }]) {
+    const result = hintResult({ allowHints: true, hintMeta });
+    assert.equal(result.allowed, true);
+    assert.equal(result.available, 0);
+    assert.deepEqual(result.hints, { deviceClass: null, networkType: null, coarseArea: null });
+  }
+  const partial = hintResult({ allowHints: true, hintMeta: { deviceClass: "computer" } });
+  assert.equal(partial.available, 1);
+  assert.equal(partial.hints.networkType, null);
+});
+
+test("planReveal checks consent before balance", () => {
+  const privateLetter = { allowHints: false, hintMeta: { deviceClass: "phone" } };
+  assert.equal(planReveal({ letter: privateLetter, balance: 0, alreadyRevealed: false }).plan, "sender_private");
+  assert.equal(planReveal({ letter: privateLetter, balance: 9, alreadyRevealed: false }).cost, 0);
+  assert.equal(planReveal({ letter: { allowHints: true, hintMeta: null }, balance: 9, alreadyRevealed: false }).plan, "unavailable");
+  assert.equal(planReveal({ letter: allowedLetter, balance: 0, alreadyRevealed: false }).plan, "insufficient");
+  assert.equal(planReveal({ letter: allowedLetter, balance: 1, alreadyRevealed: false }).plan, "spend");
+  const again = planReveal({ letter: allowedLetter, balance: 0, alreadyRevealed: true });
+  assert.equal(again.plan, "already");
+  assert.equal(again.cost, 0);
+});
+
+test("signup grant: 2 free credits, once only", () => {
+  const state = emptyHintState();
+  const first = grantSignupCredits(state, "user-1", cfg(), NOW, ids);
+  assert.equal(first.granted, true);
+  assert.equal(first.account.balance, 2);
+  assert.equal(first.entry.kind, "signup");
+  assert.equal(first.entry.delta, 2);
+
+  const second = grantSignupCredits(state, "user-1", cfg(), NOW, ids);
+  assert.equal(second.granted, false);
+  assert.equal(second.account.balance, 2);
+  assert.equal(historyFor(state, "user-1").length, 1);
+
+  // Spending down to zero never re-grants.
+  state.accounts[0].balance = 0;
+  assert.equal(grantSignupCredits(state, "user-1", cfg(), NOW, ids).account.balance, 0);
+});
+
+test("signup grant honours configured free amount, including zero", () => {
+  const five = emptyHintState();
+  assert.equal(grantSignupCredits(five, "u", cfg({ freeCredits: 5 }), NOW, ids).account.balance, 5);
+  const zero = emptyHintState();
+  const out = grantSignupCredits(zero, "u", cfg({ freeCredits: 0 }), NOW, ids);
+  assert.equal(out.account.balance, 0);
+  assert.equal(out.entry, null);
+  assert.ok(out.account.signupGrantedAt); // marked, so no later retro-grant
+  assert.equal(historyFor(zero, "u").length, 0);
+});
+
+test("spend: 1 credit reveals, second view free, history records both sides", () => {
+  const state = emptyHintState();
+  const first = spendForHint(state, { userId: "user-1", letter: allowedLetter, config: cfg() }, NOW, ids);
+  assert.equal(first.plan, "spend");
+  assert.equal(first.cost, 1);
+  assert.equal(first.balance, 1); // 2 free - 1
+  assert.equal(first.result.hints.deviceClass, "phone");
+
+  const second = spendForHint(state, { userId: "user-1", letter: allowedLetter, config: cfg() }, NOW, ids);
+  assert.equal(second.plan, "already");
+  assert.equal(second.cost, 0);
+  assert.equal(second.balance, 1);
+
+  const history = historyFor(state, "user-1");
+  assert.deepEqual(history.map((e) => [e.kind, e.delta]), [["hint_spend", -1], ["signup", 2]]);
+  assert.equal(history[0].letterId, "letter-1");
+  assert.equal(history[0].balanceAfter, 1);
+});
+
+test("spend: private, legacy and empty letters never spend", () => {
+  const state = emptyHintState();
+  grantSignupCredits(state, "user-1", cfg(), NOW, ids);
+  for (const letter of [
+    { id: "a", allowHints: false, hintMeta: { deviceClass: "phone" } },
+    { id: "b", hintMeta: { deviceClass: "phone" } }, // legacy: no field
+    { id: "c", allowHints: true, hintMeta: null },
+  ]) {
+    const out = spendForHint(state, { userId: "user-1", letter, config: cfg() }, NOW, ids);
+    assert.notEqual(out.plan, "spend");
+    assert.equal(out.balance, 2);
+    assert.equal(out.entry, null);
+  }
+  assert.equal(state.reveals.length, 0);
+  assert.equal(historyFor(state, "user-1").length, 1); // signup only
+});
+
+test("spend: insufficient balance spends nothing until an ad is earned", () => {
+  const state = emptyHintState();
+  grantSignupCredits(state, "user-1", cfg({ freeCredits: 0 }), NOW, ids);
+  const blocked = spendForHint(state, { userId: "user-1", letter: allowedLetter, config: cfg() }, NOW, ids);
+  assert.equal(blocked.plan, "insufficient");
+  assert.equal(blocked.balance, 0);
+  assert.equal(state.reveals.length, 0);
+
+  applyAdReward(state, { userId: "user-1", provider: "admob", providerEventId: "evt-1", credits: 1, config: cfg() }, NOW, ids);
+  const ok = spendForHint(state, { userId: "user-1", letter: allowedLetter, config: cfg() }, NOW, ids);
+  assert.equal(ok.plan, "spend");
+  assert.equal(ok.balance, 0);
+});
+
+test("ad reward: credited once per provider event, replays are duplicates", () => {
+  const state = emptyHintState();
+  const first = applyAdReward(state,
+    { userId: "user-1", provider: "admob", providerEventId: "evt-9", credits: 1, config: cfg() }, NOW, ids);
+  assert.equal(first.duplicate, false);
+  assert.equal(first.account.balance, 3); // 2 free + 1 ad
+  assert.equal(first.entry.kind, "ad_reward");
+
+  const replay = applyAdReward(state,
+    { userId: "user-1", provider: "admob", providerEventId: "evt-9", credits: 1, config: cfg() }, NOW, ids);
+  assert.equal(replay.duplicate, true);
+  assert.equal(replay.account.balance, 3);
+
+  const otherProvider = applyAdReward(state,
+    { userId: "user-1", provider: "unity", providerEventId: "evt-9", credits: 1, config: cfg() }, NOW, ids);
+  assert.equal(otherProvider.duplicate, false);
+  assert.equal(otherProvider.account.balance, 4);
+});
+
+test("ad reward: local test grants are labelled in the ledger", () => {
+  const state = emptyHintState();
+  const out = applyAdReward(state,
+    { userId: "user-1", provider: "local-test", providerEventId: "test-1", credits: 1, testMode: true, config: cfg() },
+    NOW, ids);
+  assert.equal(out.entry.kind, "ad_reward_test");
+  assert.match(out.entry.note, /test/i);
+});
+
+test("ad reward token: only the server secret can mint a valid token", () => {
+  const secret = "test-secret-value";
+  const token = adRewardToken(secret, "admob", "evt-1", "user-1");
+  assert.equal(verifyAdRewardToken(secret, "admob", "evt-1", "user-1", token), true);
+  // Wrong user, wrong event, wrong secret, junk, and missing secret all fail.
+  assert.equal(verifyAdRewardToken(secret, "admob", "evt-1", "user-2", token), false);
+  assert.equal(verifyAdRewardToken(secret, "admob", "evt-2", "user-1", token), false);
+  assert.equal(verifyAdRewardToken("other-secret", "admob", "evt-1", "user-1", token), false);
+  assert.equal(verifyAdRewardToken(secret, "admob", "evt-1", "user-1", "deadbeef"), false);
+  assert.equal(verifyAdRewardToken(secret, "admob", "evt-1", "user-1", null), false);
+  assert.equal(verifyAdRewardToken(undefined, "admob", "evt-1", "user-1", token), false);
+});
+
+test("rate limiter fixed window", () => {
+  const limiter = createHintRateLimiter(2, 1000);
+  assert.equal(limiter.check("k", 0).allowed, true);
+  assert.equal(limiter.check("k", 100).allowed, true);
+  assert.equal(limiter.check("k", 200).allowed, false);
+  assert.equal(limiter.check("k", 1101).allowed, true);
+  assert.equal(limiter.check("other", 200).allowed, true);
+});

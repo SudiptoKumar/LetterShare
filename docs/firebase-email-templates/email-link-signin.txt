@@ -1,0 +1,18 @@
+Letter Share · হৃদয়ের ডাকঘর
+এক চাপে সাইন ইন করুন
+Sign in with one tap
+
+প্রিয় তুমি, পাসওয়ার্ড ছাড়াই ঢুকতে নিচের বাটনে চাপ দিন। একই ফোন বা ব্রাউজারে লিংকটি খুলুন।
+Dear you, tap the button below to sign in without a password. Open the link on the same phone or browser.
+
+সাইন ইন করুন / Sign in:
+%LINK%
+
+আপনি সাইন ইন লিংক না চাইলে এই চিঠিটি উপেক্ষা করুন। লিংকটি অন্য কারো সঙ্গে ভাগ করবেন না।
+If you did not ask for a sign-in link, ignore this letter. Never share the link with anyone.
+
+ভালোবাসায়,
+Letter Share · হৃদয়ের ডাকঘর
+দূরত্ব থাকুক, অনুভূতি নয়।
+
+এই চিঠিটি %EMAIL% ঠিকানায় পাঠানো হয়েছে। (%APP_NAME%)

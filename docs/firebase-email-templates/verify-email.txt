@@ -1,0 +1,18 @@
+Letter Share · হৃদয়ের ডাকঘর
+আপনার ইমেইল যাচাই করুন
+Verify your email
+
+প্রিয় তুমি, আপনার ডাকবাক্স প্রায় তৈরি। নিচের বাটনে চাপ দিয়ে ইমেইলটি যাচাই করুন, তারপর সাইন ইন করে আপনার নামটি নিশ্চিত করুন।
+Dear you, your mailbox is almost ready. Tap the button below to verify your email, then sign in to confirm your username.
+
+ইমেইল যাচাই করুন / Verify email:
+%LINK%
+
+আপনি অ্যাকাউন্ট না খুললে এই চিঠিটি উপেক্ষা করুন। কোনো কিছু বদলাবে না।
+If you did not create an account, ignore this letter. Nothing will change.
+
+ভালোবাসায়,
+Letter Share · হৃদয়ের ডাকঘর
+দূরত্ব থাকুক, অনুভূতি নয়।
+
+এই চিঠিটি %EMAIL% ঠিকানায় পাঠানো হয়েছে। (%APP_NAME%)

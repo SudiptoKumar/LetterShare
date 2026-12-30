@@ -1,810 +1,232 @@
-"use client"
+"use client";
+import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import ShareSheet from "@/components/ShareSheet";
+import { UsernameField, type UsernameState } from "@/components/UsernameField";
+import { useLang } from "@/lib/i18n";
+import { firebaseSignOut } from "@/lib/firebase-client";
+import { api, applyProfileResponse, btn, btnGhost, card, input, label, narrow, C, L, ErrorBox, SignInPrompt, PageHead, ProfileSkeleton, cacheMe, useMe, serif } from "@/components/screens/ui";
+import { AvatarDisplay, AvatarPicker } from "@/components/PresetAvatar";
+import type { PresetAvatarId } from "@/lib/avatars";
+import { BIO_MAX, DISPLAY_NAME_MAX, validateBio, validateDisplayName } from "@/lib/profile";
 
-import type React from "react"
-
-import { useEffect, useState, useRef } from "react"
-import { useRouter, useSearchParams } from "next/navigation"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { Label } from "@/components/ui/label"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Skeleton } from "@/components/ui/skeleton"
-import {
-  AlertCircle,
-  UserRound,
-  CheckCircle2,
-  Settings,
-  Trash,
-  AlertTriangle,
-  ArrowLeft,
-  CheckCircle,
-  XCircle,
-  Clock,
-} from "lucide-react"
-import { auth, db } from "@/lib/firebase"
-import { onAuthStateChanged, updateProfile, deleteUser, signOut } from "firebase/auth"
-import {
-  doc,
-  getDoc,
-  setDoc,
-  updateDoc,
-  collection,
-  query,
-  where,
-  getDocs,
-  writeBatch,
-  serverTimestamp,
-  type Timestamp,
-} from "firebase/firestore"
-import { useToast } from "@/hooks/use-toast"
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
-import { isUsernameAvailable, updateUsername } from "@/services/username-service"
-import { MessageUserButton } from "@/components/message-user-button"
+/** Shrink an uploaded photo in the browser so Neon stores a small avatar. */
+async function compressAvatar(file: File): Promise<Blob> {
+  const bitmap = await createImageBitmap(file);
+  const side = Math.min(bitmap.width, bitmap.height);
+  const size = Math.min(512, side);
+  const canvas = document.createElement("canvas");
+  canvas.width = size; canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Canvas unavailable");
+  ctx.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, size, size);
+  bitmap.close();
+  for (const quality of [0.86, 0.72, 0.58, 0.44]) {
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
+    if (blob && blob.size <= 240 * 1024) return blob;
+  }
+  throw new Error("That image is still too large. Please choose a smaller one.");
+}
 
 export default function ProfilePage() {
-  const searchParams = useSearchParams()
-  const userId = searchParams.get("userId")
-  const [user, setUser] = useState<any>(null)
-  const [isCurrentUser, setIsCurrentUser] = useState(true)
-  const [displayName, setDisplayName] = useState("")
-  const [username, setUsername] = useState("")
-  const [originalUsername, setOriginalUsername] = useState("")
-  const [usernameAvailable, setUsernameAvailable] = useState<boolean | null>(null)
-  const [usernameChecking, setUsernameChecking] = useState(false)
-  const [canChangeUsername, setCanChangeUsername] = useState(true)
-  const [nextUsernameChangeDate, setNextUsernameChangeDate] = useState<Date | null>(null)
-  const [headline, setHeadline] = useState("")
-  const [bio, setBio] = useState("")
-  const [error, setError] = useState<string | null>(null)
-  const [success, setSuccess] = useState<string | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [saving, setSaving] = useState(false)
-  const [showDeleteAlert, setShowDeleteAlert] = useState(false)
-  const [isDeleting, setIsDeleting] = useState(false)
-  const [confirmationText, setConfirmationText] = useState("")
-  const [countdownActive, setCountdownActive] = useState(false)
-  const [countdown, setCountdown] = useState(5)
-  const countdownRef = useRef<NodeJS.Timeout | null>(null)
-  const router = useRouter()
-  const { toast } = useToast()
+  const { lang } = useLang();
+  const router = useRouter();
+  const { me, state, error: meError, reload } = useMe();
+  const [displayName, setDisplayName] = useState("");
+  const [username, setUsername] = useState("");
+  const [usernameState, setUsernameState] = useState<UsernameState>("idle");
+  const [bio, setBio] = useState("");
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [avatarId, setAvatarId] = useState<string | null>(null);
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState("");
+  const [avatarBusy, setAvatarBusy] = useState(false);
+  const [avatarError, setAvatarError] = useState("");
+  const avatarGuard = useRef(false);
+  const dirty = useRef(false);
+  const loadedFor = useRef<string>("");
 
+  // Load once per account; a background session refresh must never wipe
+  // what the person is typing.
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      if (!currentUser) {
-        router.push("/login")
-        return
-      }
+    if (!me?.username) return;
+    if (loadedFor.current === me.username && dirty.current) return;
+    loadedFor.current = me.username;
+    setDisplayName(me.displayName || me.name || "");
+    setUsername(me.username);
+    setBio(me.bio || "");
+    setAvatarUrl(me.avatarUrl || me.avatar || null);
+    setAvatarId(me.avatarId || null);
+  }, [me]);
 
-      // If userId is provided and it's not the current user, fetch that user's profile
-      if (userId && userId !== currentUser.uid) {
-        setIsCurrentUser(false)
-        try {
-          const userDoc = await getDoc(doc(db, "users", userId))
-          if (userDoc.exists()) {
-            const userData = userDoc.data()
-            setDisplayName(userData.displayName || "")
-            setBio(userData.bio || "")
-            setHeadline(userData.headline || "")
-            setUsername(userData.username || "")
-            setUser({ uid: userId, ...userData })
-          } else {
-            // User not found
-            setError("User not found")
-          }
-        } catch (error) {
-          console.error("Error fetching user profile:", error)
-          setError("Error loading user profile")
-        }
-        setLoading(false)
-        return
-      }
+  const usernameChanged = !!me?.username && username.trim().toLowerCase() !== me.username;
+  const usernameBlocked = usernameChanged && usernameState !== "available";
 
-      // Otherwise, load the current user's profile
-      setIsCurrentUser(true)
-      setUser(currentUser)
-      setDisplayName(currentUser.displayName || "")
-
-      // Fetch user profile from Firestore
-      try {
-        const userDoc = await getDoc(doc(db, "users", currentUser.uid))
-        if (userDoc.exists()) {
-          const userData = userDoc.data()
-          setBio(userData.bio || "")
-          setHeadline(userData.headline || "")
-
-          // Set username
-          const userUsername = userData.username || ""
-          setUsername(userUsername)
-          setOriginalUsername(userUsername)
-
-          // Check if user can change username
-          if (userData.lastUsernameChange) {
-            const lastChange = userData.lastUsernameChange as Timestamp
-            const oneMonthAgo = new Date()
-            oneMonthAgo.setMonth(oneMonthAgo.getMonth() - 1)
-
-            if (lastChange.toDate() > oneMonthAgo) {
-              setCanChangeUsername(false)
-
-              const nextDate = new Date(lastChange.toDate())
-              nextDate.setMonth(nextDate.getMonth() + 1)
-              setNextUsernameChangeDate(nextDate)
-            } else {
-              setCanChangeUsername(true)
-              setNextUsernameChangeDate(null)
-            }
-          }
-        }
-      } catch (error) {
-        console.error("Error fetching user profile:", error)
-      }
-
-      setLoading(false)
-    })
-
-    return () => unsubscribe()
-  }, [router, userId])
-
-  // Check username availability when username changes
-  useEffect(() => {
-    // Only check if username has changed from original
-    if (username === originalUsername || username.length < 3) {
-      setUsernameAvailable(null)
-      return
+  async function save(e: React.FormEvent) {
+    e.preventDefault(); setError(""); setNotice("");
+    const name = validateDisplayName(displayName);
+    if (!name.ok) { setError(L(lang, "দেখানো নাম খালি রাখা যাবে না, সর্বোচ্চ ৬০ অক্ষর।", name.error!)); return; }
+    const cleanBio = validateBio(bio);
+    if (!cleanBio.ok) { setError(L(lang, "নিজের সম্পর্কে সর্বোচ্চ ২৮০ অক্ষর।", cleanBio.error!)); return; }
+    if (usernameBlocked) {
+      setError(L(lang, "ব্যবহারকারীর নামটি আগে ঠিক করুন।", "Fix the username first."));
+      return;
     }
-
-    const checkUsername = async () => {
-      setUsernameChecking(true)
-      try {
-        const available = await isUsernameAvailable(username)
-        setUsernameAvailable(available)
-      } catch (error) {
-        console.error("Error checking username:", error)
-        setUsernameAvailable(null)
-      } finally {
-        setUsernameChecking(false)
-      }
-    }
-
-    // Debounce the username check
-    const timer = setTimeout(checkUsername, 500)
-    return () => clearTimeout(timer)
-  }, [username, originalUsername])
-
-  // Cleanup countdown timer when component unmounts
-  useEffect(() => {
-    return () => {
-      if (countdownRef.current) {
-        clearInterval(countdownRef.current)
-      }
-    }
-  }, [])
-
-  // Function to update all letters by this user with new profile data
-  const updateUserLetters = async (updatedData: any) => {
+    setBusy(true);
     try {
-      // Query all letters by this user
-      const lettersQuery = query(collection(db, "letters"), where("authorId", "==", user.uid))
-      const lettersSnapshot = await getDocs(lettersQuery)
-
-      if (!lettersSnapshot.empty) {
-        const batch = writeBatch(db)
-
-        lettersSnapshot.forEach((letterDoc) => {
-          const letterRef = doc(db, "letters", letterDoc.id)
-
-          // Update only the fields that have changed
-          const updates: any = {
-            updatedAt: serverTimestamp(),
-          }
-
-          if (updatedData.displayName) {
-            updates.authorName = updatedData.displayName
-          }
-
-          if (updatedData.headline) {
-            updates.authorHeadline = updatedData.headline
-          }
-
-          batch.update(letterRef, updates)
-        })
-
-        // Commit the batch update
-        await batch.commit()
-        console.log("Updated all user letters with new profile data")
-      }
-    } catch (error) {
-      console.error("Error updating user letters:", error)
-      throw error
-    }
+      const data = await api("/api/mailbox", {
+        method: "PATCH",
+        body: JSON.stringify({
+          displayName: name.value, bio: cleanBio.value,
+          ...(usernameChanged ? { username: username.trim().toLowerCase() } : {}),
+        }),
+      });
+      const next = applyProfileResponse(data);
+      dirty.current = false;
+      if (next?.username) { loadedFor.current = next.username; setUsername(next.username); }
+      setDisplayName(name.value); setBio(cleanBio.value);
+      setNotice(L(lang, "প্রোফাইল সংরক্ষিত হয়েছে। সব জায়গায় নতুন তথ্য দেখাবে।", "Profile saved. The new details show everywhere."));
+    } catch (err: any) { setError(err.message); } finally { setBusy(false); }
   }
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setError(null)
-    setSuccess(null)
-    setSaving(true)
-
+  function pickAvatar(file: File | null) {
+    setAvatarError(""); setAvatarFile(null);
+    if (avatarPreview) URL.revokeObjectURL(avatarPreview);
+    setAvatarPreview("");
+    if (!file) return;
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+      setAvatarError(L(lang, "শুধু PNG, JPG বা WebP ছবি দেওয়া যাবে।", "Only PNG, JPG or WebP images are allowed.")); return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      setAvatarError(L(lang, "ছবিটি ৮ MB-এর চেয়ে বড়। ছোট ছবি দিন।", "That image is larger than 8 MB. Please choose a smaller one.")); return;
+    }
+    setAvatarFile(file); setAvatarPreview(URL.createObjectURL(file));
+  }
+  async function uploadAvatar() {
+    if (!avatarFile || avatarGuard.current) return;
+    avatarGuard.current = true; setAvatarBusy(true); setAvatarError(""); setNotice("");
     try {
-      // Check if username has changed and needs to be updated
-      const usernameChanged = username !== originalUsername
-
-      if (usernameChanged) {
-        // Validate username
-        if (username.length < 3) {
-          throw new Error("Username must be at least 3 characters long.")
-        }
-
-        if (!usernameAvailable) {
-          throw new Error("This username is already taken. Please choose another one.")
-        }
-
-        if (!canChangeUsername) {
-          throw new Error(
-            `You can only change your username once per month. Next available change: ${nextUsernameChangeDate?.toLocaleDateString()}`,
-          )
-        }
-
-        // Update username
-        const result = await updateUsername(user.uid, username)
-        if (!result.success) {
-          throw new Error(result.message)
-        }
-      }
-
-      // Update Firebase Auth profile
-      await updateProfile(user, {
-        displayName,
-      })
-
-      // Update Firestore user document
-      const userRef = doc(db, "users", user.uid)
-      const userDoc = await getDoc(userRef)
-
-      if (userDoc.exists()) {
-        await updateDoc(userRef, {
-          displayName,
-          headline,
-          bio,
-          updatedAt: serverTimestamp(),
-        })
-      } else {
-        await setDoc(userRef, {
-          displayName,
-          headline,
-          bio,
-          email: user.email,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        })
-      }
-
-      // Update all letters by this user with new profile data
-      await updateUserLetters({
-        displayName,
-        headline,
-      })
-
-      // Store in localStorage for easy access
-      localStorage.setItem("userName", displayName)
-      localStorage.setItem("userHeadline", headline)
-
-      // Update original username if it was changed
-      if (usernameChanged) {
-        setOriginalUsername(username)
-        setCanChangeUsername(false)
-
-        const nextDate = new Date()
-        nextDate.setMonth(nextDate.getMonth() + 1)
-        setNextUsernameChangeDate(nextDate)
-      }
-
-      setSuccess("Profile updated successfully!")
-      toast({
-        title: "Profile Updated",
-        description: "Your profile has been updated successfully and all your letters have been updated.",
-        variant: "default",
-        className: "bg-gradient-to-r from-green-500 to-emerald-500 text-white border-0",
-      })
-
-      // Update user object
-      setUser({
-        ...user,
-        displayName,
-      })
-    } catch (error: any) {
-      console.error("Error updating profile:", error)
-      setError(error.message || "Failed to update profile. Please try again.")
-      toast({
-        title: "Error",
-        description: error.message || "Failed to update profile",
-        variant: "destructive",
-      })
-    } finally {
-      setSaving(false)
-    }
+      const small = await compressAvatar(avatarFile);
+      const form = new FormData();
+      form.append("avatar", small, "avatar.jpg");
+      const res = await fetch("/api/avatar", { method: "POST", credentials: "same-origin", cache: "no-store", body: form });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(data?.error || data?.message || `${L(lang, "আপলোড ব্যর্থ হয়েছে", "Upload failed")} (${res.status})`);
+      applyProfileResponse(data);
+      setAvatarUrl(data?.avatarUrl || data?.profile?.avatarUrl || null);
+      setAvatarId(null); setAvatarFile(null); setAvatarPreview("");
+      setNotice(L(lang, "প্রোফাইল ছবি বদলেছে।", "Profile picture updated."));
+    } catch (err: any) { setAvatarError(err.message); }
+    finally { avatarGuard.current = false; setAvatarBusy(false); }
   }
-
-  const startDeletionCountdown = () => {
-    setCountdownActive(true)
-    setCountdown(5)
-
-    // Start countdown
-    countdownRef.current = setInterval(() => {
-      setCountdown((prev) => {
-        if (prev <= 1) {
-          // Time's up, proceed with deletion
-          if (countdownRef.current) clearInterval(countdownRef.current)
-          handleDeleteAccount()
-          return 0
-        }
-        return prev - 1
-      })
-    }, 1000)
-  }
-
-  const cancelDeletion = () => {
-    if (countdownRef.current) {
-      clearInterval(countdownRef.current)
-    }
-    setCountdownActive(false)
-    setConfirmationText("")
-    toast({
-      title: "Deletion Cancelled",
-      description: "Your account deletion has been cancelled.",
-      variant: "default",
-    })
-  }
-
-  // Update the handleDeleteAccount function to redirect to welcome page and prevent back button access
-  const handleDeleteAccount = async () => {
-    if (!user) return
-
-    // Clear any existing countdown
-    if (countdownRef.current) {
-      clearInterval(countdownRef.current)
-    }
-
-    setCountdownActive(false)
-    setIsDeleting(true)
-
+  async function pickPreset(id: PresetAvatarId) {
+    if (avatarBusy) return;
+    const prevId = avatarId; const prevUrl = avatarUrl;
+    setAvatarId(id); setAvatarUrl(null); setAvatarPreview(""); setAvatarFile(null);
+    setAvatarBusy(true); setAvatarError(""); setNotice("");
     try {
-      // Create a batch to delete all user data
-      const batch = writeBatch(db)
-
-      // 1. Delete user's letters
-      const lettersQuery = query(collection(db, "letters"), where("authorId", "==", user.uid))
-      const lettersSnapshot = await getDocs(lettersQuery)
-      lettersSnapshot.forEach((doc) => {
-        batch.delete(doc.ref)
-      })
-
-      // 2. Delete user's comments
-      const commentsQuery = query(collection(db, "comments"), where("authorId", "==", user.uid))
-      const commentsSnapshot = await getDocs(commentsQuery)
-      commentsSnapshot.forEach((doc) => {
-        batch.delete(doc.ref)
-      })
-
-      // 3. Delete user's chat messages
-      const messagesQuery = query(collection(db, "messages"), where("senderId", "==", user.uid))
-      const messagesSnapshot = await getDocs(messagesQuery)
-      messagesSnapshot.forEach((doc) => {
-        batch.delete(doc.ref)
-      })
-
-      // 4. Delete user's reactions from letters
-      // This is more complex as reactions are stored in arrays within letters
-      // We'll need to fetch all letters with this user's reactions and update them
-      const reactionsQuery = query(collection(db, "letters"))
-      const reactionsSnapshot = await getDocs(reactionsQuery)
-
-      reactionsSnapshot.forEach((letterDoc) => {
-        const letterData = letterDoc.data()
-        let updated = false
-
-        // Check likes array
-        if (letterData.likes && letterData.likes.includes(user.uid)) {
-          letterData.likes = letterData.likes.filter((id: string) => id !== user.uid)
-          updated = true
-        }
-
-        // Check reactions object
-        if (letterData.reactions) {
-          Object.keys(letterData.reactions).forEach((reactionType) => {
-            if (letterData.reactions[reactionType].includes(user.uid)) {
-              letterData.reactions[reactionType] = letterData.reactions[reactionType].filter(
-                (id: string) => id !== user.uid,
-              )
-              updated = true
-            }
-          })
-        }
-
-        if (updated) {
-          batch.update(letterDoc.ref, {
-            likes: letterData.likes || [],
-            reactions: letterData.reactions || {},
-            updatedAt: serverTimestamp(),
-          })
-        }
-      })
-
-      // 5. Delete user document
-      const userRef = doc(db, "users", user.uid)
-      batch.delete(userRef)
-
-      // 6. Delete username from usernames collection
-      if (originalUsername) {
-        await setDoc(doc(db, "usernames", originalUsername.toLowerCase()), {
-          userId: null,
-          deleted: true,
-          deletedAt: serverTimestamp(),
-        })
-      }
-
-      // Commit all the batch operations
-      await batch.commit()
-
-      // Finally, delete the user authentication account
-      await deleteUser(user)
-
-      // Clear local storage
-      localStorage.removeItem("userName")
-      localStorage.removeItem("userEmail")
-      localStorage.removeItem("userHeadline")
-
-      // Set a flag to show deletion message on login page
-      localStorage.setItem("accountDeleted", "true")
-
-      toast({
-        title: "Account Deleted",
-        description: "Your account and all associated data have been permanently deleted.",
-        variant: "default",
-        className: "bg-gradient-to-r from-green-500 to-emerald-500 text-white border-0",
-      })
-
-      // Auto-logout and redirect to welcome page
-      await signOut(auth)
-
-      // Use window.location.href to force a full page reload and prevent back button
-      window.location.href = "/welcome"
-    } catch (error: any) {
-      console.error("Error deleting account:", error)
-      setIsDeleting(false)
-      setShowDeleteAlert(false)
-
-      toast({
-        title: "Error",
-        description: error.message || "Failed to delete account. Please try again.",
-        variant: "destructive",
-      })
-    }
+      const data = await api("/api/avatar", { method: "POST", body: JSON.stringify({ avatarId: id }) });
+      applyProfileResponse(data);
+      setNotice(L(lang, "অ্যাভাটার বদলেছে।", "Avatar updated."));
+    } catch (err: any) {
+      setAvatarId(prevId); setAvatarUrl(prevUrl); setAvatarError(err.message);
+    } finally { setAvatarBusy(false); }
   }
-
-  if (loading) {
-    return (
-      <div className="container max-w-2xl mx-auto content-container">
-        <Card>
-          <CardHeader>
-            <Skeleton className="h-8 w-48 mb-2" />
-            <Skeleton className="h-4 w-full" />
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex justify-center mb-6">
-              <Skeleton className="h-32 w-32 rounded-full" />
-            </div>
-            <div className="space-y-2">
-              <Skeleton className="h-4 w-24" />
-              <Skeleton className="h-10 w-full" />
-            </div>
-            <div className="space-y-2">
-              <Skeleton className="h-4 w-24" />
-              <Skeleton className="h-10 w-full" />
-            </div>
-            <div className="space-y-2">
-              <Skeleton className="h-4 w-24" />
-              <Skeleton className="h-24 w-full" />
-            </div>
-          </CardContent>
-          <CardFooter>
-            <Skeleton className="h-10 w-full" />
-          </CardFooter>
-        </Card>
-      </div>
-    )
+  async function removeAvatar() {
+    if (avatarBusy) return;
+    setAvatarBusy(true); setAvatarError(""); setNotice("");
+    try {
+      const data = await api("/api/avatar", { method: "DELETE", body: "{}" });
+      applyProfileResponse(data);
+      setAvatarUrl(null); setAvatarId(null); setAvatarFile(null); setAvatarPreview("");
+      setNotice(L(lang, "প্রোফাইল ছবি সরানো হয়েছে।", "Profile picture removed."));
+    } catch (err: any) { setAvatarError(err.message); }
+    finally { setAvatarBusy(false); }
   }
-
+  async function signOut() {
+    setBusy(true);
+    try { cacheMe(null); await firebaseSignOut(lang); await api("/api/auth/logout", { method: "POST", body: "{}" }); router.push("/"); router.refresh(); }
+    catch (err: any) { setError(err.message); setBusy(false); }
+  }
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const shownName = displayName.trim() || me?.displayName || me?.username || "";
+  const shownBio = bio.trim();
   return (
-    <div className="container max-w-2xl mx-auto content-container">
-      {countdownActive ? (
-        <Card className="bg-red-50 border-red-200 mb-4">
-          <CardContent className="pt-6">
-            <div className="flex flex-col items-center text-center">
-              <AlertTriangle className="h-12 w-12 text-red-500 mb-2" />
-              <h2 className="text-xl font-bold text-red-700 mb-2">Account Deletion in Progress</h2>
-              <p className="text-red-600 mb-4">
-                Your account will be permanently deleted in <span className="font-bold">{countdown}</span> seconds
-              </p>
-              <Button
-                onClick={cancelDeletion}
-                className="bg-white text-red-600 border border-red-300 hover:bg-red-50 flex items-center gap-2"
-              >
-                <ArrowLeft className="h-4 w-4" /> Undo Deletion
-              </Button>
+    <main style={narrow}>
+      <PageHead title={L(lang, "আমার প্রোফাইল", "My profile")} />
+      {state === "loading" && <ProfileSkeleton />}
+      {state === "out" && <div className="stable-profile"><SignInPrompt next="/profile" /></div>}
+      {state === "error" && <ErrorBox message={meError} onRetry={reload} />}
+      {state === "in" && me && (
+        <>
+          <section className="stable-profile-head" style={{ ...card, textAlign: "center", padding: "36px 24px", marginBottom: 18 }}>
+            <div style={{ display: "flex", justifyContent: "center", marginBottom: 12, minHeight: 76 }}>
+              <AvatarDisplay avatarUrl={avatarPreview || avatarUrl} avatarId={avatarId}
+                name={shownName} size={76} />
             </div>
-          </CardContent>
-        </Card>
-      ) : null}
-
-      <Card className="bg-white/80 backdrop-blur-lg rounded-2xl shadow-lg">
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
-              <CardTitle className="text-2xl font-playfair text-violet-900">
-                {isCurrentUser ? "Profile Settings" : `${displayName}'s Profile`}
-              </CardTitle>
-              <CardDescription>{isCurrentUser ? "Update your profile information" : headline}</CardDescription>
-            </div>
-            {!isCurrentUser && user && (
-              <MessageUserButton
-                userId={user.uid}
-                userName={displayName}
-                className="bg-violet-600 hover:bg-violet-700 text-white"
-              />
-            )}
-          </div>
-        </CardHeader>
-
-        {isCurrentUser ? (
-          <form onSubmit={handleSubmit}>
-            <CardContent className="space-y-4">
-              {error && (
-                <Alert variant="destructive">
-                  <AlertCircle className="h-4 w-4" />
-                  <AlertDescription>{error}</AlertDescription>
-                </Alert>
-              )}
-
-              {success && (
-                <Alert className="bg-green-50 text-green-800 border-green-200">
-                  <CheckCircle2 className="h-4 w-4" />
-                  <AlertDescription>{success}</AlertDescription>
-                </Alert>
-              )}
-
-              <div className="flex justify-center mb-6">
-                <div className="relative">
-                  <div className="h-32 w-32 bg-violet-100 rounded-full flex items-center justify-center">
-                    <UserRound className="h-16 w-16 text-violet-600" />
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="displayName">Display Name</Label>
-                <Input
-                  id="displayName"
-                  value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  required
-                  className="px-4 py-3 rounded-xl border-2 border-violet-200 focus:border-violet-500 focus:ring-4 focus:ring-violet-100 transition-all"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="username" className="flex items-center justify-between">
-                  <span>Username</span>
-                  {username !== originalUsername && username.length >= 3 && (
-                    <span className="text-xs flex items-center">
-                      {usernameChecking ? (
-                        <span className="text-amber-500">Checking...</span>
-                      ) : usernameAvailable ? (
-                        <span className="text-green-600 flex items-center">
-                          <CheckCircle className="h-3 w-3 mr-1" /> Available
-                        </span>
-                      ) : (
-                        <span className="text-red-600 flex items-center">
-                          <XCircle className="h-3 w-3 mr-1" /> Taken
-                        </span>
-                      )}
-                    </span>
-                  )}
-                </Label>
-                <Input
-                  id="username"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value.trim())}
-                  required
-                  disabled={!canChangeUsername}
-                  minLength={3}
-                  maxLength={20}
-                  pattern="^[a-zA-Z0-9_]+$"
-                  title="Username can only contain letters, numbers, and underscores"
-                  className={`px-4 py-3 rounded-xl border-2 transition-all ${
-                    !canChangeUsername
-                      ? "bg-gray-100 border-gray-200"
-                      : username !== originalUsername && username.length >= 3
-                        ? usernameAvailable
-                          ? "border-green-300 focus:border-green-500 focus:ring-4 focus:ring-green-100"
-                          : "border-red-300 focus:border-red-500 focus:ring-4 focus:ring-red-100"
-                        : "border-violet-200 focus:border-violet-500 focus:ring-4 focus:ring-violet-100"
-                  }`}
-                />
-                {!canChangeUsername && nextUsernameChangeDate ? (
-                  <div className="flex items-center text-xs text-amber-600">
-                    <Clock className="h-3 w-3 mr-1" />
-                    <span>
-                      Username can be changed once per month. Next available change:{" "}
-                      {nextUsernameChangeDate.toLocaleDateString()}
-                    </span>
-                  </div>
-                ) : (
-                  <p className="text-xs text-muted-foreground">
-                    Username must be at least 3 characters and can only contain letters, numbers, and underscores. You
-                    can change your username once per month.
-                  </p>
+            <h2 style={{ fontFamily: serif, fontSize: 26, margin: "0 0 4px", overflowWrap: "anywhere" }}>{shownName}</h2>
+            <p style={{ color: C.muted, margin: "0 0 8px" }}>@{me.username}{me.role === "admin" ? ` · ${L(lang, "অ্যাডমিন", "Admin")}` : ""}</p>
+            {shownBio && <p style={{ lineHeight: 1.7, margin: "0 auto 14px", maxWidth: 440, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{shownBio}</p>}
+            <div style={{ marginBottom: 14 }}>
+              <p style={{ ...label, textAlign: "center", marginTop: 10 }}>{L(lang, "প্রোফাইল ছবি", "Avatar")}</p>
+              <AvatarPicker value={avatarUrl || avatarPreview ? null : avatarId} onPick={pickPreset} lang={lang} busy={avatarBusy} />
+              <label style={{ ...label, textAlign: "center" }} htmlFor="avatar">{L(lang, "নিজের ছবি দিন (PNG/JPG/WebP)", "Upload your own picture (PNG/JPG/WebP)")}</label>
+              <input id="avatar" type="file" accept="image/png,image/jpeg,image/webp" disabled={avatarBusy}
+                onChange={(e) => pickAvatar(e.target.files?.[0] || null)}
+                style={{ maxWidth: "100%", fontSize: 14 }} />
+              <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap", marginTop: 10 }}>
+                {avatarFile && (
+                  <button type="button" style={{ ...btn, opacity: avatarBusy ? 0.65 : 1 }} disabled={avatarBusy} aria-busy={avatarBusy} onClick={uploadAvatar}>
+                    {avatarBusy ? L(lang, "আপলোড হচ্ছে…", "Uploading…") : L(lang, "ছবিটি আপলোড করুন", "Upload this picture")}
+                  </button>
+                )}
+                {(avatarUrl || avatarId) && !avatarFile && (
+                  <button type="button" style={{ ...btnGhost, opacity: avatarBusy ? 0.65 : 1 }} disabled={avatarBusy} onClick={removeAvatar}>
+                    {L(lang, "ছবি সরান", "Remove picture")}
+                  </button>
                 )}
               </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="headline">Headline</Label>
-                <Input
-                  id="headline"
-                  value={headline}
-                  onChange={(e) => setHeadline(e.target.value)}
-                  placeholder="Your professional headline (e.g., Writer, Poet, Storyteller)"
-                  maxLength={100}
-                  className="px-4 py-3 rounded-xl border-2 border-violet-200 focus:border-violet-500 focus:ring-4 focus:ring-violet-100 transition-all"
-                />
-                <p className="text-xs text-muted-foreground">
-                  A brief description that appears under your name (max 100 characters)
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="bio">Bio</Label>
-                <Textarea
-                  id="bio"
-                  value={bio}
-                  onChange={(e) => setBio(e.target.value)}
-                  placeholder="Tell us about yourself..."
-                  className="min-h-[100px] px-4 py-3 rounded-xl border-2 border-violet-200 focus:border-violet-500 focus:ring-4 focus:ring-violet-100 transition-all"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input id="email" value={user?.email || ""} disabled className="bg-muted px-4 py-3 rounded-xl" />
-                <p className="text-xs text-muted-foreground">Email cannot be changed</p>
-              </div>
-            </CardContent>
-            <CardFooter className="flex flex-col gap-4">
-              <Button
-                type="submit"
-                className="w-full bg-gradient-to-r from-violet-600 to-purple-600 text-white py-3 rounded-xl flex items-center justify-center gap-2 hover:shadow-lg transition-all hover:-translate-y-0.5"
-                disabled={saving || (username !== originalUsername && !usernameAvailable)}
-              >
-                {saving ? "Saving Changes..." : "Save Changes"}
-              </Button>
-
-              <Accordion type="single" collapsible className="w-full">
-                <AccordionItem value="settings" className="border-none">
-                  <AccordionTrigger className="py-2 px-4 rounded-lg hover:bg-violet-50 transition-all">
-                    <span className="flex items-center text-violet-800 group">
-                      <Settings className="h-4 w-4 mr-2" />
-                      Account Settings
-                    </span>
-                  </AccordionTrigger>
-                  <AccordionContent>
-                    <div className="p-4 space-y-4">
-                      <div className="border border-red-200 rounded-lg p-4 bg-red-50">
-                        <h3 className="text-red-700 font-medium flex items-center mb-2">
-                          <Trash className="h-4 w-4 mr-2" />
-                          Delete Account
-                        </h3>
-                        <p className="text-sm text-red-600 mb-4">
-                          This action cannot be undone. This will permanently delete your account and remove all your
-                          data from our servers.
-                        </p>
-                        <Button
-                          variant="destructive"
-                          onClick={() => setShowDeleteAlert(true)}
-                          className="bg-red-600 hover:bg-red-700"
-                        >
-                          Delete Account
-                        </Button>
-                      </div>
-                    </div>
-                  </AccordionContent>
-                </AccordionItem>
-              </Accordion>
-            </CardFooter>
-          </form>
-        ) : (
-          <CardContent className="space-y-4">
-            <div className="flex justify-center mb-6">
-              <div className="relative">
-                <div className="h-32 w-32 bg-violet-100 rounded-full flex items-center justify-center">
-                  <UserRound className="h-16 w-16 text-violet-600" />
-                </div>
-              </div>
+              {avatarError && <p role="alert" style={{ color: C.primary, fontWeight: 600, lineHeight: 1.6 }}>{avatarError}</p>}
             </div>
-
-            <div className="space-y-2">
-              <h3 className="font-medium text-gray-700">Username</h3>
-              <p className="px-4 py-3 rounded-xl border-2 border-violet-100 bg-violet-50">@{username || "username"}</p>
+            <div className="stable-options">
+              <Link style={btn} href="/mailbox">{L(lang, "ডাকবাক্স", "Mailbox")}</Link>
+              {me.username && <Link style={btnGhost} href={`/${me.username}`}>{L(lang, "পাবলিক পাতা", "Public page")}</Link>}
+              <Link style={btnGhost} href="/settings">{L(lang, "সেটিংস", "Settings")}</Link>
             </div>
-
-            {bio && (
-              <div className="space-y-2">
-                <h3 className="font-medium text-gray-700">Bio</h3>
-                <div className="px-4 py-3 rounded-xl border-2 border-violet-100 bg-violet-50">
-                  <p className="whitespace-pre-wrap">{bio}</p>
-                </div>
+            {me.username && (
+              <div style={{ marginTop: 18 }}>
+                <ShareSheet title={shownName || `@${me.username}`} text={L(lang, "আমাকে বেনামী চিঠি লিখুন", "Write me an anonymous letter")}
+                  url={`${origin}/${me.username}`} lang={lang} theme="classic"
+                  username={me.username} bio={shownBio} avatarUrl={avatarUrl} avatarId={avatarId} />
               </div>
             )}
-          </CardContent>
-        )}
-      </Card>
-
-      <AlertDialog open={showDeleteAlert} onOpenChange={setShowDeleteAlert}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle className="text-red-600 flex items-center gap-2">
-              <AlertTriangle className="h-5 w-5" />
-              Are you absolutely sure?
-            </AlertDialogTitle>
-            <AlertDialogDescription className="space-y-4">
-              <p>
-                This action cannot be undone. This will permanently delete your account and remove all your data from
-                our servers, including:
-              </p>
-              <ul className="list-disc pl-5 mt-2 space-y-1">
-                <li>All your letters</li>
-                <li>All your comments</li>
-                <li>All your chat messages</li>
-                <li>All your reactions and likes</li>
-                <li>Your profile information</li>
-              </ul>
-              <div className="pt-2">
-                <Label htmlFor="confirmDelete" className="text-sm font-medium text-red-700">
-                  Type "DELETE" to confirm:
-                </Label>
-                <Input
-                  id="confirmDelete"
-                  value={confirmationText}
-                  onChange={(e) => setConfirmationText(e.target.value)}
-                  className="mt-1 border-red-300 focus:border-red-500 focus:ring-red-200"
-                  placeholder="DELETE"
-                />
-              </div>
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={isDeleting || countdownActive}>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={startDeletionCountdown}
-              className="bg-red-600 hover:bg-red-700"
-              disabled={isDeleting || confirmationText !== "DELETE" || countdownActive}
-            >
-              {isDeleting ? "Deleting..." : "Delete Account"}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </div>
-  )
+          </section>
+          <form onSubmit={save} style={card} className="stable-profile-form">
+            {error && <ErrorBox message={error} />}
+            {notice && <p role="status" style={{ color: C.secondary, fontWeight: 600 }}>{notice}</p>}
+            <label style={label} htmlFor="dn">{L(lang, "দেখানো নাম", "Display name")}</label>
+            <input id="dn" style={input} value={displayName} maxLength={DISPLAY_NAME_MAX}
+              onChange={(e) => { dirty.current = true; setDisplayName(e.target.value); }} />
+            <p style={{ color: C.muted, fontSize: 13, margin: "6px 0 0", textAlign: "right" }}>{Array.from(displayName).length}/{DISPLAY_NAME_MAX}</p>
+            <UsernameField id="un" value={username} lang={lang} disabled={busy}
+              currentUsername={me.username} usernameChangedAt={me.usernameChangedAt}
+              onChange={(v) => { dirty.current = true; setUsername(v); }} onState={setUsernameState} />
+            <label style={label} htmlFor="bio">{L(lang, "নিজের সম্পর্কে", "Bio")}</label>
+            <textarea id="bio" style={{ ...input, minHeight: 90, lineHeight: 1.7 }} value={bio} maxLength={BIO_MAX}
+              placeholder={L(lang, "নিজের সম্পর্কে এক লাইন লিখুন (খালি রাখলেও চলবে)", "One line about you (you can leave it empty)")}
+              onChange={(e) => { dirty.current = true; setBio(e.target.value); }} />
+            <p style={{ color: C.muted, fontSize: 13, margin: "6px 0 0", textAlign: "right" }}>{Array.from(bio).length}/{BIO_MAX}</p>
+            <button type="submit" style={{ ...btn, marginTop: 18, opacity: busy || usernameBlocked ? 0.65 : 1 }}
+              disabled={busy || usernameBlocked} aria-busy={busy}>
+              {busy ? L(lang, "সংরক্ষণ হচ্ছে…", "Saving…") : L(lang, "সংরক্ষণ করুন", "Save profile")}
+            </button>
+          </form>
+          <button type="button" style={{ ...btnGhost, marginTop: 18 }} onClick={signOut} disabled={busy}>{L(lang, "সাইন আউট", "Sign out")}</button>
+        </>
+      )}
+    </main>
+  );
 }
