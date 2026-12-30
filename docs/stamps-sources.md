@@ -1,6 +1,6 @@
 # Stamp sources
 
-All stamps free to use in Letter Share. No money, no paid stamps. Collection: 100 real stamps.
+All stamps free to use in Letter Share. No money, no paid stamps. Collection: 2,057 app stamps (legacy 100 plus 1,957 Bangladesh catalogue designs).
 
 Note: Bangladesh stamps from 1971 are not public domain until 2032 under the 60-year government-work term (Wikimedia Commons, Commons:Stamps). The 7 supplied by Karn are used as his supplied files; their license is NOT VERIFIED. The other 43 are public-domain Wikimedia Commons files from British India / Pakistan era, when Bengal was part of those postal systems.
 
@@ -113,3 +113,42 @@ Collected 2026-12-30 at Karn order: real unique beautiful Bangladesh designs aft
 | 98 | Passion Flower | 1995 | ফুল | https://touchstamps.com/Stamp/Details/651778/passiflora-incarnata | NOT VERIFIED (Bangladesh govt work, 60-year term) |
 | 99 | Eastern Honeybee | 2000 | প্রাণী | https://touchstamps.com/Stamp/Details/392968/eastern-honeybee-apis-cerana-indica | NOT VERIFIED (Bangladesh govt work, 60-year term) |
 | 100 | Indian Pond Heron | 2000 | পাখি | https://touchstamps.com/Stamp/Details/392973/indian-pond-heron-ardeola-grayii | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+
+
+## Bangladesh 1971-2026 full catalogue collection
+
+Collected 2026-12-30 at Karn order: collect all. Source: TouchStamps Bangladesh
+catalogue year pages and issue pages (917 issues), which robots.txt allows for
+`/Catalogues` and `/Issue/Details`. Colnect was not scraped: its robots file
+prohibits automated use without written consent; Colnect counts from
+`stamp-research.md` are used only as a cross-check (2,013 catalogue items,
+1,738 stamp-format). Image scans carry Colnect contributor origin in some
+cases. Bangladesh government-work copyright runs 60 years from publication, so
+every Bangladesh 1971-2026 stamp image license is **NOT VERIFIED**; no free
+license is claimed.
+
+Exact collected counts:
+
+- Catalogue entries collected: **2266**
+- Unique designs after deduplicating variants and duplicate catalogue
+  records (exact image bytes, similar name + near-identical artwork):
+  **2028**
+- Variants/duplicates deduplicated: **238**
+- Entries with a downloaded image: **2241**
+- Unique designs still missing an image: **14** (listed in
+  `docs/stamps-report.json` under missingImage, minus deduplicated variants)
+- New app entries: **1957**, plus legacy 100 = **2,057** app stamps
+- Types: {'Stamp': 1968, 'Full Pane': 4, 'Souvenir Sheet': 134, 'Se-tenant': 77, 'Mini Sheet': 75, 'First Day Cover': 8}
+- Categories: {'Definitive': 75, 'Commemorative': 2138, 'Cinderella': 5, 'Service / Official': 47, 'Postage Due': 1}
+
+Full progress dataset with year, category, type, theme, face value, source
+URL, license, unique/variant flag for every entry:
+[stamps-dataset.csv](stamps-dataset.csv). Counts and missing list:
+[stamps-report.json](stamps-report.json). Year-by-year collection progress:
+[stamps-progress.json](stamps-progress.json).
+
+NOT VERIFIED: official Bangladesh Post complete register does not exist in
+public form found, so exact official design total, final December 2026
+issues, and theme counts (themes are keyword-classified, one theme per stamp)
+remain NOT VERIFIED. TouchStamps year assignment for some 2010-2013 thematic
+sheet stamps differs from Colnect year counts.

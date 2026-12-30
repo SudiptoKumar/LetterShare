@@ -1,0 +1,340 @@
+{
+ "years": {
+  "1971": {
+   "issues": 4,
+   "stampEntries": 19,
+   "uniqueStampsTotal": 60,
+   "seconds": 0.0
+  },
+  "1972": {
+   "issues": 5,
+   "stampEntries": 15,
+   "uniqueStampsTotal": 60,
+   "seconds": 0.0
+  },
+  "1973": {
+   "issues": 4,
+   "stampEntries": 26,
+   "uniqueStampsTotal": 60,
+   "seconds": 0.0
+  },
+  "1974": {
+   "issues": 10,
+   "stampEntries": 26,
+   "uniqueStampsTotal": 86,
+   "seconds": 5.1
+  },
+  "1975": {
+   "issues": 3,
+   "stampEntries": 6,
+   "uniqueStampsTotal": 92,
+   "seconds": 3.2
+  },
+  "1976": {
+   "issues": 19,
+   "stampEntries": 38,
+   "uniqueStampsTotal": 130,
+   "seconds": 6.4
+  },
+  "1977": {
+   "issues": 5,
+   "stampEntries": 14,
+   "uniqueStampsTotal": 144,
+   "seconds": 3.4
+  },
+  "1978": {
+   "issues": 6,
+   "stampEntries": 21,
+   "uniqueStampsTotal": 165,
+   "seconds": 3.2
+  },
+  "1979": {
+   "issues": 6,
+   "stampEntries": 13,
+   "uniqueStampsTotal": 178,
+   "seconds": 3.4
+  },
+  "1980": {
+   "issues": 15,
+   "stampEntries": 24,
+   "uniqueStampsTotal": 202,
+   "seconds": 6.1
+  },
+  "1981": {
+   "issues": 15,
+   "stampEntries": 23,
+   "uniqueStampsTotal": 225,
+   "seconds": 5.7
+  },
+  "1982": {
+   "issues": 9,
+   "stampEntries": 16,
+   "uniqueStampsTotal": 241,
+   "seconds": 4.1
+  },
+  "1983": {
+   "issues": 20,
+   "stampEntries": 42,
+   "uniqueStampsTotal": 283,
+   "seconds": 6.4
+  },
+  "1984": {
+   "issues": 8,
+   "stampEntries": 16,
+   "uniqueStampsTotal": 299,
+   "seconds": 3.9
+  },
+  "1985": {
+   "issues": 9,
+   "stampEntries": 20,
+   "uniqueStampsTotal": 319,
+   "seconds": 4.1
+  },
+  "1986": {
+   "issues": 8,
+   "stampEntries": 12,
+   "uniqueStampsTotal": 331,
+   "seconds": 3.9
+  },
+  "1987": {
+   "issues": 11,
+   "stampEntries": 22,
+   "uniqueStampsTotal": 353,
+   "seconds": 4.5
+  },
+  "1988": {
+   "issues": 12,
+   "stampEntries": 24,
+   "uniqueStampsTotal": 377,
+   "seconds": 4.6
+  },
+  "1989": {
+   "issues": 20,
+   "stampEntries": 29,
+   "uniqueStampsTotal": 406,
+   "seconds": 6.3
+  },
+  "1990": {
+   "issues": 17,
+   "stampEntries": 38,
+   "uniqueStampsTotal": 444,
+   "seconds": 5.8
+  },
+  "1991": {
+   "issues": 16,
+   "stampEntries": 68,
+   "uniqueStampsTotal": 512,
+   "seconds": 5.6
+  },
+  "1992": {
+   "issues": 18,
+   "stampEntries": 31,
+   "uniqueStampsTotal": 543,
+   "seconds": 6.0
+  },
+  "1993": {
+   "issues": 18,
+   "stampEntries": 34,
+   "uniqueStampsTotal": 577,
+   "seconds": 5.9
+  },
+  "1994": {
+   "issues": 22,
+   "stampEntries": 44,
+   "uniqueStampsTotal": 621,
+   "seconds": 7.6
+  },
+  "1995": {
+   "issues": 17,
+   "stampEntries": 48,
+   "uniqueStampsTotal": 669,
+   "seconds": 6.1
+  },
+  "1996": {
+   "issues": 18,
+   "stampEntries": 49,
+   "uniqueStampsTotal": 718,
+   "seconds": 6.0
+  },
+  "1997": {
+   "issues": 17,
+   "stampEntries": 40,
+   "uniqueStampsTotal": 758,
+   "seconds": 5.9
+  },
+  "1998": {
+   "issues": 19,
+   "stampEntries": 42,
+   "uniqueStampsTotal": 800,
+   "seconds": 6.1
+  },
+  "1999": {
+   "issues": 18,
+   "stampEntries": 40,
+   "uniqueStampsTotal": 840,
+   "seconds": 6.3
+  },
+  "2000": {
+   "issues": 19,
+   "stampEntries": 50,
+   "uniqueStampsTotal": 890,
+   "seconds": 6.3
+  },
+  "2001": {
+   "issues": 16,
+   "stampEntries": 31,
+   "uniqueStampsTotal": 921,
+   "seconds": 5.6
+  },
+  "2002": {
+   "issues": 17,
+   "stampEntries": 25,
+   "uniqueStampsTotal": 946,
+   "seconds": 5.6
+  },
+  "2003": {
+   "issues": 15,
+   "stampEntries": 17,
+   "uniqueStampsTotal": 963,
+   "seconds": 5.2
+  },
+  "2004": {
+   "issues": 8,
+   "stampEntries": 31,
+   "uniqueStampsTotal": 994,
+   "seconds": 3.8
+  },
+  "2005": {
+   "issues": 6,
+   "stampEntries": 17,
+   "uniqueStampsTotal": 1011,
+   "seconds": 3.5
+  },
+  "2006": {
+   "issues": 4,
+   "stampEntries": 16,
+   "uniqueStampsTotal": 1027,
+   "seconds": 3.0
+  },
+  "2007": {
+   "issues": 16,
+   "stampEntries": 25,
+   "uniqueStampsTotal": 1052,
+   "seconds": 5.4
+  },
+  "2008": {
+   "issues": 14,
+   "stampEntries": 31,
+   "uniqueStampsTotal": 1083,
+   "seconds": 5.2
+  },
+  "2009": {
+   "issues": 30,
+   "stampEntries": 82,
+   "uniqueStampsTotal": 1165,
+   "seconds": 9.6
+  },
+  "2010": {
+   "issues": 38,
+   "stampEntries": 141,
+   "uniqueStampsTotal": 1306,
+   "seconds": 11.1
+  },
+  "2011": {
+   "issues": 44,
+   "stampEntries": 154,
+   "uniqueStampsTotal": 1460,
+   "seconds": 13.0
+  },
+  "2012": {
+   "issues": 28,
+   "stampEntries": 73,
+   "uniqueStampsTotal": 1533,
+   "seconds": 10.1
+  },
+  "2013": {
+   "issues": 28,
+   "stampEntries": 89,
+   "uniqueStampsTotal": 1622,
+   "seconds": 8.8
+  },
+  "2014": {
+   "issues": 17,
+   "stampEntries": 32,
+   "uniqueStampsTotal": 1654,
+   "seconds": 6.1
+  },
+  "2015": {
+   "issues": 9,
+   "stampEntries": 14,
+   "uniqueStampsTotal": 1668,
+   "seconds": 4.4
+  },
+  "2016": {
+   "issues": 14,
+   "stampEntries": 35,
+   "uniqueStampsTotal": 1703,
+   "seconds": 5.1
+  },
+  "2017": {
+   "issues": 19,
+   "stampEntries": 128,
+   "uniqueStampsTotal": 1831,
+   "seconds": 6.6
+  },
+  "2018": {
+   "issues": 21,
+   "stampEntries": 45,
+   "uniqueStampsTotal": 1876,
+   "seconds": 7.4
+  },
+  "2019": {
+   "issues": 16,
+   "stampEntries": 21,
+   "uniqueStampsTotal": 1897,
+   "seconds": 5.4
+  },
+  "2020": {
+   "issues": 30,
+   "stampEntries": 64,
+   "uniqueStampsTotal": 1961,
+   "seconds": 9.2
+  },
+  "2021": {
+   "issues": 63,
+   "stampEntries": 183,
+   "uniqueStampsTotal": 2144,
+   "seconds": 17.7
+  },
+  "2022": {
+   "issues": 30,
+   "stampEntries": 47,
+   "uniqueStampsTotal": 2191,
+   "seconds": 10.3
+  },
+  "2023": {
+   "issues": 18,
+   "stampEntries": 23,
+   "uniqueStampsTotal": 2214,
+   "seconds": 6.4
+  },
+  "2024": {
+   "issues": 10,
+   "stampEntries": 18,
+   "uniqueStampsTotal": 2232,
+   "seconds": 4.3
+  },
+  "2025": {
+   "issues": 9,
+   "stampEntries": 17,
+   "uniqueStampsTotal": 2249,
+   "seconds": 4.4
+  },
+  "2026": {
+   "issues": 9,
+   "stampEntries": 17,
+   "uniqueStampsTotal": 2266,
+   "seconds": 4.0
+  }
+ }
+}
