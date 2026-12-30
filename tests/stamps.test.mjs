@@ -1,15 +1,28 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { STAMPS, getStamp, resolveStampId, isValidStampChoice } from "../lib/stamps.ts";
+import { existsSync } from "node:fs";
+import { STAMPS, STAMP_CATEGORIES, STAMP_TYPES, STAMP_YEARS, filterStamps, getStamp, resolveStampId, isValidStampChoice } from "../lib/stamps.ts";
 import { validateLetterInput, redactLetterForRecipient } from "../lib/validate.ts";
 
-test("collection has 100 real stamps with images", () => {
-  assert.equal(STAMPS.length, 100);
-  const bd = STAMPS.filter((s) => s.id.startsWith("bd-") && s.year >= 1972 && s.year <= 2000);
-  assert.equal(bd.length, 50);
-  assert.equal(new Set(bd.map((s) => s.image)).size, 50);
+test("collection has legacy 100 plus full Bangladesh catalogue designs", () => {
+  assert.equal(STAMPS.length, 2057);
+  const legacyBd = STAMPS.filter((s) => /^bd-\d+-(19|20)\d\d$/.test(s.id));
+  assert.equal(legacyBd.length, 50);
+  const catalogue = STAMPS.filter((s) => s.sourceUrl);
+  assert.equal(catalogue.length, 1957);
   assert.equal(new Set(STAMPS.map((s) => s.id)).size, STAMPS.length);
-  for (const s of STAMPS) assert.match(s.image, /^\/stamps\/\d+\.webp$/);
+  assert.equal(new Set(STAMPS.map((s) => s.image)).size, STAMPS.length);
+  for (const s of STAMPS) {
+    assert.match(s.image, /^\/stamps\/(bd\/)?[\w-]+\.webp$/);
+    assert.ok(existsSync(new URL(`../public${s.image}`, import.meta.url)), s.image);
+  }
+  for (let y = 1971; y <= 2026; y++) assert.ok(STAMP_YEARS.includes(y), `year ${y}`);
+  assert.ok(STAMP_CATEGORIES.includes("Commemorative"));
+  assert.ok(STAMP_CATEGORIES.includes("Definitive"));
+  assert.ok(STAMP_TYPES.includes("Stamp"));
+  assert.ok(STAMP_TYPES.includes("Souvenir Sheet"));
+  assert.ok(filterStamps("", "2021", "all", "all", "Stamp").length > 100);
+  assert.ok(filterStamps("tiger", "all", "all", "all", "all").length > 5);
   assert.equal(getStamp("bd-flag-1971").year, 1971);
 });
 
