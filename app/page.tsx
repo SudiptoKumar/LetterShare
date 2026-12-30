@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { Mailbox, PenLine, ShieldCheck } from "lucide-react";
+import Image from "next/image";
+import { Mailbox, PenLine } from "lucide-react";
 import { AlpanaDivider } from "@/components/AlpanaDivider";
 import { Envelope } from "@/components/Envelope";
 import { LetterPaper } from "@/components/LetterPaper";
@@ -13,6 +14,7 @@ export default function HomePage() {
   return (
     <>
       <section className="container hero" aria-labelledby="hero-title">
+        <Image className="hero-alpona" src="/alpona-hero.svg" alt="" width={700} height={700} aria-hidden="true" priority />
         <p className="eyebrow">{t("home.eyebrow")}</p>
         <h1 id="hero-title" className="hero-title">{t("home.headline")}</h1>
         <p className="hero-support">{t("home.support")}</p>
@@ -50,14 +52,6 @@ export default function HomePage() {
         </p>
       </section>
 
-      <section className="container section-tight" aria-labelledby="privacy-title">
-        <div className="card stack stack-3 center" style={{ padding: 28, alignItems: "center" }}>
-          <ShieldCheck size={26} aria-hidden="true" />
-          <h2 id="privacy-title">{t("home.privacyTitle")}</h2>
-          <p className="muted" style={{ maxWidth: "56ch" }}>{t("home.privacyBody")}</p>
-          <Link href="/privacy" className="btn btn-outline btn-sm">{t("nav.privacy")}</Link>
-        </div>
-      </section>
     </>
   );
 }

@@ -177,7 +177,7 @@ function SignInForm() {
           <div style={{ marginTop: 16 }}><GoogleButton busy={busy} onClick={google} /></div>
           <p style={{ margin: "8px 0 0", textAlign: "center" }}>
             <button type="button" onClick={() => setMode("link")}
-              style={{ background: "none", border: "none", color: C.muted, fontWeight: 600, cursor: "pointer", minHeight: 44, fontSize: 14, textDecoration: "underline" }}>
+              style={{ background: "none", border: "none", color: C.muted, fontWeight: 600, cursor: "pointer", minHeight: 44, fontSize: 14, textDecoration: "none" }}>
               {L(lang, "পাসওয়ার্ড ছাড়া ইমেইল লিংকে ঢুকুন", "Sign in with an email link instead")}
             </button>
           </p>

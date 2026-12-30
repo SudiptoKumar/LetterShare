@@ -24,8 +24,7 @@ export default function StampsPage() {
   const reset = () => setShown(PAGE);
   return (
     <main style={wrap}>
-      <PageHead title="একক ডাকটিকিটের সংগ্রহ"
-        subText={`শুধু একক ডাকটিকিট, মোট ${bnDigits(STAMP_COUNT)}টি। সাল, শ্রেণি, ধরন আর বিষয় অনুযায়ী খুঁজুন। চিঠিতে লাগানো সম্পূর্ণ ফ্রি, না বাছলে এলোমেলো একটি আসবে।`} />
+      <PageHead title="ডাকটিকিটের সংগ্রহ" />
       <input style={input} value={q} onChange={(e) => { setQ(e.target.value); reset(); }}
         placeholder="খুঁজুন: নাম, সাল, বিষয়…" aria-label="ডাকটিকিট খুঁজুন" />
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
@@ -65,10 +64,6 @@ export default function StampsPage() {
               <br />শ্রেণি: {detail.categoryBn ?? "পুরোনো সংগ্রহ"} · ধরন: {detail.typeBn ?? "একক ডাকটিকিট"}
               {detail.faceValueBn ? <><br />মূল্য: {detail.faceValueBn}</> : null}
               {detail.issueBn ? <><br />প্রকাশনা: {detail.issueBn}</> : null}
-              <br />
-              <span style={{ background: C.secondary, color: "#fff", borderRadius: 999, padding: "2px 10px", fontSize: 12, fontWeight: 700 }}>
-                সম্পূর্ণ ফ্রি
-              </span>
               {detail.sourceUrl ? <>{" "}<a href={detail.sourceUrl} target="_blank" rel="noreferrer" style={{ color: C.primary, fontWeight: 700, fontSize: 13 }}>উৎস</a></> : null}
             </p>
             <p style={{ marginTop: 14 }}><Link style={btn} href="/compose">এই ডাকটিকিটে চিঠি লিখুন</Link></p>

@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  STAMP_CATEGORIES, STAMP_COUNT, STAMP_THEMES, STAMP_TYPES, STAMP_YEARS,
+  STAMP_CATEGORIES, STAMP_THEMES, STAMP_TYPES, STAMP_YEARS,
   bnDigits, filterStamps, getStamp,
 } from "@/lib/stamps";
 import { C, chip, input, label } from "@/components/screens/ui";
@@ -37,16 +37,13 @@ export function StampPicker({ value, onChange }: { value: string; onChange: (v: 
     <div>
       <p style={{ ...label, marginTop: 20 }}>
         ডাকটিকিট{" "}
-        <span style={{ background: C.secondary, color: "#fff", borderRadius: 999, padding: "2px 9px", fontSize: 12, fontWeight: 700 }}>
-          সম্পূর্ণ ফ্রি
-        </span>{" "}
         <Link href="/stamps" style={{ color: C.primary, fontWeight: 700, fontSize: 13 }}>
-          {bnDigits(STAMP_COUNT)}টি একক ডাকটিকিটের সংগ্রহ দেখুন
+          সব দেখুন
         </Link>
       </p>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
         <button type="button" style={chip(value === "random")} aria-pressed={value === "random"} onClick={() => onChange("random")}>
-          এলোমেলো একক ডাকটিকিট (ডিফল্ট)
+          এলোমেলো ডাকটিকিট
         </button>
         {selected && (
           <span style={{ display: "inline-flex", gap: 8, alignItems: "center", color: C.muted, fontSize: 14 }}>
