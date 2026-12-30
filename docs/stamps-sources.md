@@ -1,6 +1,6 @@
 # Stamp sources
 
-All stamps free to use in Letter Share. No money, no paid stamps.
+All stamps free to use in Letter Share. No money, no paid stamps. Collection: 100 real stamps.
 
 Note: Bangladesh stamps from 1971 are not public domain until 2032 under the 60-year government-work term (Wikimedia Commons, Commons:Stamps). The 7 supplied by Karn are used as his supplied files; their license is NOT VERIFIED. The other 43 are public-domain Wikimedia Commons files from British India / Pakistan era, when Bengal was part of those postal systems.
 
@@ -56,3 +56,60 @@ Note: Bangladesh stamps from 1971 are not public domain until 2032 under the 60-
 | 48 | Mail transport 1854 (1954) | 1954 | https://commons.wikimedia.org/wiki/File:Stamp_of_India_-_1954_-_Colnect_141788_-_1_-_Mail_transport_1854.jpeg | Public domain (Wikimedia Commons) |
 | 49 | Merchants’ Mark of the British East India Company (1852) | 1852 | https://commons.wikimedia.org/wiki/File:Stamp_of_India_-_1852_-_Colnect_298817_-_Merchants%E2%80%99_Mark_of_the_British_East_India_Company.jpeg | Public domain (Wikimedia Commons) |
 | 50 | King George V wearing Imperial Crown of India (1923) | 1923 | https://commons.wikimedia.org/wiki/File:Stamp_of_India_-_1923_-_Colnect_298886_-_1_-_King_George_V_wearing_Imperial_Crown_of_India.jpeg | Public domain (Wikimedia Commons) |
+
+## Bangladesh 1972-2000, 50 more real stamps
+
+Collected 2026-12-30 at Karn order: real unique beautiful Bangladesh designs after independence to 2000s. Catalogue scans via TouchStamps stamp pages (image files carry a colnect.com mark, so scans originate from Colnect contributors). Bangladesh government-work copyright runs 60 years from publication (Wikimedia Commons, Commons:Stamps), so these 1972-2000 stamps are NOT public domain and no free license was found: license NOT VERIFIED for every row below. They are real issued stamps, no AI, no fake designs.
+
+| # | Stamp | Year | Theme | Source | License |
+|---|---|---|---|---|---|
+| 51 | Martyrs of Language Movement | 1972 | ইতিহাস | https://touchstamps.com/Stamp/Details/381866/martyrs-of-language-movement | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 52 | Victory Day Doves | 1972 | ইতিহাস | https://touchstamps.com/Stamp/Details/381598/doves | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 53 | Embroidered Quilt | 1973 | ঐতিহ্য | https://touchstamps.com/Stamp/Details/381872/embroidery | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 54 | Jute Field | 1973 | প্রকৃতি | https://touchstamps.com/Stamp/Details/381873/jute-field | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 55 | Jackfruit Tree | 1973 | প্রকৃতি | https://touchstamps.com/Stamp/Details/381874/jackfruit-tree-artocarpus-heterophyllus | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 56 | Hibiscus Flower | 1973 | ফুল | https://touchstamps.com/Stamp/Details/381877/hibiscus-flower | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 57 | Bengal Tiger | 1973 | প্রাণী | https://touchstamps.com/Stamp/Details/381878/bengal-tiger-panthera-tigris-tigris | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 58 | Hilsa Fish | 1973 | প্রাণী | https://touchstamps.com/Stamp/Details/381879/hilsa-ilish-fish-tenualosa-ilisha | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 59 | Bamboo Grove and Water Lilies | 1973 | প্রকৃতি | https://touchstamps.com/Stamp/Details/381880/bamboo-grove-waterlilies | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 60 | Tea Picking | 1973 | জীবন | https://touchstamps.com/Stamp/Details/381881/tea-picking | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 61 | Wickerwork Handicraft | 1973 | ঐতিহ্য | https://touchstamps.com/Stamp/Details/381882/wickerwork | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 62 | Sixty Dome Mosque | 1973 | ঐতিহ্য | https://touchstamps.com/Stamp/Details/381888/sixty-dome-mosque | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 63 | Snarling Bengal Tiger | 1974 | প্রাণী | https://touchstamps.com/Stamp/Details/381896/bengal-tiger-panthera-tigris-tigris | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 64 | Tiger Cub | 1974 | প্রাণী | https://touchstamps.com/Stamp/Details/381898/bengal-tiger-panthera-tigris-tigris | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 65 | Tiger in Stream | 1974 | প্রাণী | https://touchstamps.com/Stamp/Details/381900/bengal-tiger-panthera-tigris-tigris | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 66 | Asian Elephant | 1977 | প্রাণী | https://touchstamps.com/Stamp/Details/381883/asian-elephant-elephas-maximus | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 67 | Shapla Water Lily | 1978 | ফুল | https://touchstamps.com/Stamp/Details/381926/nymphaea-nouchali | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 68 | Champa Flower | 1978 | ফুল | https://touchstamps.com/Stamp/Details/381923/michelia-champaca | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 69 | Krishnachura Flower | 1978 | ফুল | https://touchstamps.com/Stamp/Details/381925/delonix-regia | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 70 | Kadam Flower | 1978 | ফুল | https://touchstamps.com/Stamp/Details/381928/anthocephalus-indicus | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 71 | Dotara | 1981 | ঐতিহ্য | https://touchstamps.com/Stamp/Details/381953/dotara | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 72 | Oriental Magpie-robin | 1983 | পাখি | https://touchstamps.com/Stamp/Details/381954/oriental-magpie-robin-copsychus-saularis | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 73 | White-throated Kingfisher | 1983 | পাখি | https://touchstamps.com/Stamp/Details/381955/white-throated-kingfisher-halcyon-smyrnensis | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 74 | Woodpecker | 1983 | পাখি | https://touchstamps.com/Stamp/Details/381956/diropium-benghalense | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 75 | White-winged Duck | 1983 | পাখি | https://touchstamps.com/Stamp/Details/381957/white-winged-duck-cairina-scutulata | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 76 | Rohu Fish | 1983 | প্রাণী | https://touchstamps.com/Stamp/Details/381960/rohu-labeo-rohita | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 77 | Climbing Perch | 1983 | প্রাণী | https://touchstamps.com/Stamp/Details/381961/climbing-perch-anabas-testudineus | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 78 | Fishing Net by Safiuddin Ahmed | 1986 | শিল্পকলা | https://touchstamps.com/Stamp/Details/398776/fishing-net-by-safiuddin-ahmed | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 79 | Happy Return by Quamrul Hassan | 1986 | শিল্পকলা | https://touchstamps.com/Stamp/Details/398777/happy-return-by-quamrul-hassan | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 80 | Levelling the Plowed Field by Zainul Abedin | 1986 | শিল্পকলা | https://touchstamps.com/Stamp/Details/398778/levelling-the-plowed-field-by-zainul-abedin | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 81 | Rickshaw | 1987 | পরিবহন | https://touchstamps.com/Stamp/Details/554777/transport-rickshaw | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 82 | Paddle Steamer | 1987 | পরিবহন | https://touchstamps.com/Stamp/Details/555401/transport-paddle-steamer | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 83 | Bullock Cart | 1987 | পরিবহন | https://touchstamps.com/Stamp/Details/555403/transport-bullock-cart | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 84 | Shait Gumbaz Mosque, Bagerhat | 1988 | ঐতিহ্য | https://touchstamps.com/Stamp/Details/398780/shait-gumbaz-mosque-bagerhat | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 85 | Paharpur Monastery | 1988 | ঐতিহ্য | https://touchstamps.com/Stamp/Details/398781/paharpur-monastery | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 86 | Kantanagar Temple | 1988 | ঐতিহ্য | https://touchstamps.com/Stamp/Details/398782/kantanagar-temple-dinajpur | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 87 | Lalbag Fort | 1988 | ঐতিহ্য | https://touchstamps.com/Stamp/Details/398783/lalbag-fort-dhaka | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 88 | Mango | 1990 | ফল | https://touchstamps.com/Stamp/Details/559956/mangifera-indica | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 89 | Watermelon | 1990 | ফল | https://touchstamps.com/Stamp/Details/559958/citrullus-vulgaris | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 90 | Jackfruit | 1990 | ফল | https://touchstamps.com/Stamp/Details/559960/artocarpus-heterophyllus | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 91 | Peacock Pansy Butterfly | 1990 | প্রাণী | https://touchstamps.com/Stamp/Details/392872/peacock-pansy-precis-almana | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 92 | Yellow Orange Tip Butterfly | 1990 | প্রাণী | https://touchstamps.com/Stamp/Details/392873/yellow-orange-tip-ixias-pyrene | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 93 | Gharial | 1990 | প্রাণী | https://touchstamps.com/Stamp/Details/392865/gharial-gavialis-gangeticus | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 94 | Star Mosque | 1992 | ঐতিহ্য | https://touchstamps.com/Stamp/Details/563566/the-star-mosque | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 95 | Spiral Shells | 1994 | প্রকৃতি | https://touchstamps.com/Stamp/Details/643767/spiral-shaped-shells | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 96 | Pearls and Oysters | 1994 | প্রকৃতি | https://touchstamps.com/Stamp/Details/643769/white-pink-pearls-oysters | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 97 | Shimul Flower | 1995 | ফুল | https://touchstamps.com/Stamp/Details/651774/bombax-ceiba | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 98 | Passion Flower | 1995 | ফুল | https://touchstamps.com/Stamp/Details/651778/passiflora-incarnata | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 99 | Eastern Honeybee | 2000 | প্রাণী | https://touchstamps.com/Stamp/Details/392968/eastern-honeybee-apis-cerana-indica | NOT VERIFIED (Bangladesh govt work, 60-year term) |
+| 100 | Indian Pond Heron | 2000 | পাখি | https://touchstamps.com/Stamp/Details/392973/indian-pond-heron-ardeola-grayii | NOT VERIFIED (Bangladesh govt work, 60-year term) |

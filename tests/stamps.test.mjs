@@ -3,8 +3,11 @@ import assert from "node:assert/strict";
 import { STAMPS, getStamp, resolveStampId, isValidStampChoice } from "../lib/stamps.ts";
 import { validateLetterInput, redactLetterForRecipient } from "../lib/validate.ts";
 
-test("collection has at least 50 real stamps with images", () => {
-  assert.ok(STAMPS.length >= 50);
+test("collection has 100 real stamps with images", () => {
+  assert.equal(STAMPS.length, 100);
+  const bd = STAMPS.filter((s) => s.id.startsWith("bd-") && s.year >= 1972 && s.year <= 2000);
+  assert.equal(bd.length, 50);
+  assert.equal(new Set(bd.map((s) => s.image)).size, 50);
   assert.equal(new Set(STAMPS.map((s) => s.id)).size, STAMPS.length);
   for (const s of STAMPS) assert.match(s.image, /^\/stamps\/\d+\.webp$/);
   assert.equal(getStamp("bd-flag-1971").year, 1971);
