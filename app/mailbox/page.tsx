@@ -10,6 +10,7 @@ import { Dakbaksho, toBengaliNumerals } from "@/components/Postcard";
 import { useLang } from "@/lib/i18n";
 import { resolveTheme } from "@/lib/themes";
 import { api, btn, btnGhost, card, chip, input, wrap, C, L, Loading, ErrorBox, Empty, SignInPrompt, PageHead, Toggle, pickArray, pickObj, senderLabel, useMe, AnyRec } from "@/components/screens/ui";
+import { canonicalOrigin } from "@/lib/site";
 
 type Tab = "inbox" | "sent" | "drafts";
 
@@ -88,7 +89,7 @@ export default function MailboxPage() {
     return g;
   }, [shown]);
 
-  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const origin = typeof window !== "undefined" ? canonicalOrigin(window.location.origin) : "";
   const myLink = me?.username ? `${origin}/${me.username}` : "";
 
   async function copyLink() {

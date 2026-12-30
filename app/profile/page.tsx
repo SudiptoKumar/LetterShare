@@ -10,6 +10,7 @@ import { api, applyProfileResponse, btn, btnGhost, card, input, label, narrow, C
 import { AvatarDisplay, AvatarPicker } from "@/components/PresetAvatar";
 import type { PresetAvatarId } from "@/lib/avatars";
 import { BIO_MAX, DISPLAY_NAME_MAX, validateBio, validateDisplayName } from "@/lib/profile";
+import { canonicalOrigin } from "@/lib/site";
 
 /** Shrink an uploaded photo in the browser so Neon stores a small avatar. */
 async function compressAvatar(file: File): Promise<Blob> {
@@ -151,7 +152,7 @@ export default function ProfilePage() {
     try { cacheMe(null); await firebaseSignOut(lang); await api("/api/auth/logout", { method: "POST", body: "{}" }); router.push("/"); router.refresh(); }
     catch (err: any) { setError(err.message); setBusy(false); }
   }
-  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const origin = typeof window !== "undefined" ? canonicalOrigin(window.location.origin) : "";
   const shownName = displayName.trim() || me?.displayName || me?.username || "";
   const shownBio = bio.trim();
   return (

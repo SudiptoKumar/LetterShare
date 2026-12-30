@@ -7,12 +7,12 @@ import {
   sendCustomAuthEmail,
 } from "../lib/auth-email.ts";
 
-const LINK = "https://shareletter.vercel.app/auth/action?mode=verifyEmail&oobCode=abc123&lang=bn";
+const LINK = "https://lettershare.vercel.app/auth/action?mode=verifyEmail&oobCode=abc123&lang=bn";
 
 test("render: Bangla verify letter matches website theme", () => {
   const { subject, html, text } = renderAuthEmail({
     kind: "verify", lang: "bn", link: LINK, name: "Sudipto Kumar",
-    origin: "https://shareletter.vercel.app",
+    origin: "https://lettershare.vercel.app",
   });
   assert.match(subject, /যাচাই/);
   assert.match(html, /#FFF8E9/); // cream canvas
@@ -67,9 +67,9 @@ test("render: name is escaped", () => {
 
 test("rewrite: Firebase link becomes our /auth/action letter page", () => {
   const firebase =
-    "https://letter-share.firebaseapp.com/__/auth/action?apiKey=KEY&mode=verifyEmail&oobCode=CODE123&continueUrl=https%3A%2F%2Fshareletter.vercel.app%2Fauth%2Faction&lang=bn";
-  const out = new URL(rewriteActionLink(firebase, "https://shareletter.vercel.app"));
-  assert.equal(out.origin + out.pathname, "https://shareletter.vercel.app/auth/action");
+    "https://letter-share.firebaseapp.com/__/auth/action?apiKey=KEY&mode=verifyEmail&oobCode=CODE123&continueUrl=https%3A%2F%2Flettershare.vercel.app%2Fauth%2Faction&lang=bn";
+  const out = new URL(rewriteActionLink(firebase, "https://lettershare.vercel.app"));
+  assert.equal(out.origin + out.pathname, "https://lettershare.vercel.app/auth/action");
   assert.equal(out.searchParams.get("mode"), "verifyEmail");
   assert.equal(out.searchParams.get("oobCode"), "CODE123");
   assert.equal(out.searchParams.get("lang"), "bn");
@@ -131,7 +131,7 @@ test("custom: configured env generates link, rewrites, sends themed mail", async
     }),
     SMTP_USER: "sender@example.com",
     SMTP_APP_PASSWORD: "app-password",
-    NEXT_PUBLIC_APP_URL: "https://shareletter.vercel.app",
+    NEXT_PUBLIC_APP_URL: "https://lettershare.vercel.app",
   };
   const calls = [];
   const fetchFn = async (url, init) => {
@@ -158,7 +158,7 @@ test("custom: configured env generates link, rewrites, sends themed mail", async
     sentMime.split("Content-Transfer-Encoding: base64")[2].split("--")[0].replace(/\s/g, ""),
     "base64",
   ).toString("utf8");
-  assert.match(decoded, /shareletter\.vercel\.app\/auth\/action\?mode=resetPassword/);
+  assert.match(decoded, /lettershare\.vercel\.app\/auth\/action\?mode=resetPassword/);
   assert.match(decoded, /হৃদয়ের ডাকঘর/);
 });
 
@@ -187,7 +187,7 @@ test("custom: API key + SMTP only, no service account, all three kinds", async (
     NEXT_PUBLIC_FIREBASE_API_KEY: "public-web-key",
     SMTP_USER: "sender@example.com",
     SMTP_APP_PASSWORD: "app-password",
-    NEXT_PUBLIC_APP_URL: "https://shareletter.vercel.app",
+    NEXT_PUBLIC_APP_URL: "https://lettershare.vercel.app",
   };
   assert.equal(authEmailConfigured(env), true);
   for (const [kind, requestType, mode] of [

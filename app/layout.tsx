@@ -11,6 +11,7 @@ import {
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/AppShell";
 import { LangProvider } from "@/lib/i18n";
+import { siteOrigin } from "@/lib/site";
 import "./globals.css";
 
 const notoSerifBengali = Noto_Serif_Bengali({
@@ -66,6 +67,8 @@ const kalam = Kalam({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteOrigin()),
+  alternates: { canonical: "/" },
   title: {
     default: "Letter Share · হৃদয়ের ডাকঘর",
     template: "%s · Letter Share",
@@ -88,6 +91,7 @@ export const metadata: Metadata = {
     title: "Letter Share · হৃদয়ের ডাকঘর",
     description: "কিছু কথা চিঠিতেই সুন্দর।",
     type: "website",
+    url: "/",
   },
 };
 

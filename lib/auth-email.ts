@@ -13,12 +13,13 @@
 //   FIREBASE_SERVICE_ACCOUNT_JSON  optional fallback, raw or base64 JSON
 //   SMTP_USER                      Gmail address that sends the letters
 //   SMTP_APP_PASSWORD              Gmail app password for SMTP_USER
-//   NEXT_PUBLIC_APP_URL            public origin (logo + action page)
+//   NEXT_PUBLIC_SITE_URL           canonical public origin (logo + action page)
 //
 // Server-only module. No firebase-admin dependency: the service-account
 // JWT is signed with node:crypto and SMTP is spoken directly over TLS.
 import { createSign } from "node:crypto";
 import { connect as tlsConnect } from "node:tls";
+import { siteOrigin } from "./site.ts";
 
 export type AuthEmailKind = "verify" | "reset" | "email-link";
 export type AuthEmailLang = "bn" | "en";
@@ -45,8 +46,7 @@ export function authEmailMissingEnv(env: NodeJS.ProcessEnv = process.env): strin
 }
 
 export function appOrigin(env: NodeJS.ProcessEnv = process.env): string {
-  const raw = env.NEXT_PUBLIC_APP_URL?.trim() || "https://shareletter.vercel.app";
-  return raw.replace(/\/+$/, "");
+  return siteOrigin(env);
 }
 
 // ---------------------------------------------------------------- copy
@@ -497,7 +497,7 @@ export const gmailSmtpSend: SmtpSendFn = ({ user, password, to, mime }) =>
     socket.setTimeout(20_000, () => { socket.destroy(); reject(new Error("smtp timeout")); });
     let buffer = "";
     const queue: Array<{ expect: number; send?: string }> = [
-      { expect: 220, send: `EHLO shareletter.vercel.app` },
+      { expect: 220, send: `EHLO lettershare.vercel.app` },
       { expect: 250, send: `AUTH LOGIN` },
       { expect: 334, send: Buffer.from(user).toString("base64") },
       { expect: 334, send: Buffer.from(password).toString("base64") },

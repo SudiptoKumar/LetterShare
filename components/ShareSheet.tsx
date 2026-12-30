@@ -27,6 +27,7 @@ import { getStamp } from "@/lib/stamps";
 import { presetAvatar } from "@/lib/avatars";
 import { AvatarDisplay } from "./PresetAvatar";
 import { resolveTheme, type LetterTheme, type ThemeId } from "@/lib/themes";
+import { canonicalOrigin } from "@/lib/site";
 
 type ShareSheetProps = {
   title: string;
@@ -550,7 +551,7 @@ export function ShareSheet({
   const inputId = useId();
 
   useEffect(() => {
-    setAbsoluteUrl(absoluteShareUrl(url, window.location.origin));
+    setAbsoluteUrl(absoluteShareUrl(url, canonicalOrigin(window.location.origin)));
     setCanNativeShare(typeof navigator !== "undefined" && "share" in navigator);
   }, [url]);
 

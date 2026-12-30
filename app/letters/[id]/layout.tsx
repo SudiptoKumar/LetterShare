@@ -9,7 +9,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const description = pub ? letter.body.slice(0, 150) : "কিছু কথা চিঠিতেই সুন্দর।";
   return {
     title, description,
-    openGraph: { title, description, type: "article", images: [`/letters/${id}/opengraph-image`] },
+    alternates: { canonical: `/letters/${id}` },
+    openGraph: { title, description, type: "article", url: `/letters/${id}`, images: [`/letters/${id}/opengraph-image`] },
     twitter: { card: "summary_large_image", title, description, images: [`/letters/${id}/twitter-image`] },
   };
 }

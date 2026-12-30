@@ -11,6 +11,7 @@ import { Bookmark, Eye, Flag, Frown, Heart, ImagePlus, MessageCircle, Pause, Pla
 import FollowButton from "@/components/FollowButton";
 import { useLang } from "@/lib/i18n";
 import { api, btn, btnGhost, card, chip, input, label, narrow, C, L, ErrorBox, Empty, SignInPrompt, pickArray, pickObj, senderLabel, useMe, fmtDate, AnyRec, themeFromApi } from "@/components/screens/ui";
+import { canonicalOrigin } from "@/lib/site";
 
 interface ReplayEvent { t: number; type: string; text?: string; count?: number; pos?: number; len?: number }
 
@@ -170,7 +171,7 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
     if (!letter) return;
     setStoryBusy(kind); setNotice(""); setError("");
     try {
-      const shareUrl = letter.shareToken ? `${window.location.origin}/share/${letter.shareToken}` : `${window.location.origin}/letters/${id}`;
+      const shareUrl = letter.shareToken ? `${canonicalOrigin(window.location.origin)}/share/${letter.shareToken}` : `${canonicalOrigin(window.location.origin)}/letters/${id}`;
       const blob = await createStoryCardBlob({
         title: letter.subject || letter.title || L(lang, "একটি চিঠি", "A letter"),
         url: shareUrl,
@@ -204,7 +205,7 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
     img.src = objectUrl;
   }
 
-  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const origin = typeof window !== "undefined" ? canonicalOrigin(window.location.origin) : "";
   const isPublic = letter?.isPublic || letter?.public || letter?.visibility === "public";
   const anonymous = letter?.anonymous || letter?.isAnonymous || letter?.identity === "anonymous";
   const replayText = replayMs !== null && events.length ? applyEvents(events, replayMs) : null;

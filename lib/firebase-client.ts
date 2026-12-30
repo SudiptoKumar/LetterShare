@@ -8,6 +8,7 @@
 // is false and the auth pages show an honest setup message plus the
 // temporary legacy email login instead of pretending Firebase works.
 import type { Auth, User as FirebaseUser } from "firebase/auth";
+import { canonicalOrigin } from "@/lib/site";
 
 export const FIREBASE_ENV_KEYS = [
   "NEXT_PUBLIC_FIREBASE_API_KEY",
@@ -61,7 +62,7 @@ export async function getFirebaseAuth(lang: "bn" | "en" = "bn"): Promise<Auth> {
 
 const actionSettings = () => ({
   // Custom old-letter handler page (verify / reset / email-link).
-  url: `${window.location.origin}/auth/action`,
+  url: `${canonicalOrigin(window.location.origin)}/auth/action`,
   handleCodeInApp: true,
 });
 
@@ -130,7 +131,7 @@ export async function sendSignInLink(email: string, lang: "bn" | "en") {
     const auth = await getFirebaseAuth(lang);
     const { sendSignInLinkToEmail } = await import("firebase/auth");
     await sendSignInLinkToEmail(auth, email, {
-      url: `${window.location.origin}/auth/action`,
+      url: `${canonicalOrigin(window.location.origin)}/auth/action`,
       handleCodeInApp: true,
     });
   }

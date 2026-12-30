@@ -29,7 +29,7 @@ Firebase Console > **Build > Authentication > Get started > Sign-in method**:
 ## 3. Authorised domains
 
 Authentication > **Settings > Authorized domains**: add the production
-domain (`shareletter.vercel.app` today, plus any custom domain later).
+domain (`lettershare.vercel.app` today, plus any custom domain later).
 `localhost` is already there for local testing. Google sign-in and email
 links refuse to run on a domain that is not listed here.
 
@@ -49,13 +49,13 @@ with the matching file in this folder. Keep `%LINK%`, `%EMAIL%` and
 Notes:
 
 - The HTML files load the red stamp logo from
-  `https://shareletter.vercel.app/logo-header-256h.png`. If the domain
+  `https://lettershare.vercel.app/logo-header-256h.png`. If the domain
   changes, update that one image URL in the three HTML files.
 - If the console editor will not keep the HTML, paste the `.txt` version
   instead. The app still opens every letter on the custom old-letter
   page at `/auth/action`, so the experience stays in the same style.
 - In each template, customise the **action URL** to
-  `https://shareletter.vercel.app/auth/action` so verify, reset and
+  `https://lettershare.vercel.app/auth/action` so verify, reset and
   email-link letters open Letter Share's own page instead of Firebase's
   default page. The app also sends this URL as the continue URL, so both
   paths land in the same place.

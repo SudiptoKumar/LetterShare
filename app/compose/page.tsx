@@ -8,6 +8,7 @@ import { StampPicker } from "@/components/StampPicker";
 import ShareSheet from "@/components/ShareSheet";
 import { useLang } from "@/lib/i18n";
 import { api, btn, btnGhost, card, chip, input, label, wrap, C, L, ErrorBox, Toggle, PageHead, useMe, themeToApi } from "@/components/screens/ui";
+import { canonicalOrigin } from "@/lib/site";
 
 interface ReplayEvent { t: number; type: "insert" | "delete"; text?: string; count?: number }
 const FONTS = [
@@ -203,7 +204,7 @@ function Composer() {
     } catch (err: any) { setError(err.message); } finally { setBusy(false); }
   }
 
-  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const origin = typeof window !== "undefined" ? canonicalOrigin(window.location.origin) : "";
   const shareUrl = receipt ? (receipt.shareUrl || (receipt.shareToken ? `${origin}/share/${receipt.shareToken}` : receipt.id ? `${origin}/letters/${receipt.id}` : "")) : "";
   const senderName = identity === "visible" && me ? (me.displayName || me.username || "") : L(lang, "বেনামী", "Anonymous");
   const fontFamily = FONTS.find((f) => f.id === fontId)?.family;

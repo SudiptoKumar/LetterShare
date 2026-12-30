@@ -6,6 +6,7 @@ import LetterPaper from "@/components/LetterPaper";
 import ShareSheet from "@/components/ShareSheet";
 import { useLang } from "@/lib/i18n";
 import { api, btn, btnGhost, card, narrow, C, L, Loading, ErrorBox, Empty, pickObj, senderLabel, fmtDate, AnyRec, themeFromApi } from "@/components/screens/ui";
+import { canonicalOrigin } from "@/lib/site";
 
 export default function SharePage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = use(params);
@@ -24,7 +25,7 @@ export default function SharePage({ params }: { params: Promise<{ token: string 
   }, [token, lang]);
   useEffect(load, [load]);
 
-  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const origin = typeof window !== "undefined" ? canonicalOrigin(window.location.origin) : "";
   const anonymous = letter?.anonymous || letter?.isAnonymous || letter?.identity === "anonymous";
 
   return (

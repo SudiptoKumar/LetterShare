@@ -10,14 +10,14 @@
 
 কিছু কথা চিঠিতেই সুন্দর। A private Bengali letter, held inside a modern mobile app. Claim your username, share your link, and receive anonymous letters in a mailbox that feels like an old Bengali postcard. Publish letters to a public feed when you want the world to read.
 
-[![Live](https://img.shields.io/badge/Live-shareletter.vercel.app-A63A2E?style=for-the-badge)](https://shareletter.vercel.app)
+[![Live](https://img.shields.io/badge/Live-lettershare.vercel.app-A63A2E?style=for-the-badge)](https://lettershare.vercel.app)
 [![Next.js](https://img.shields.io/badge/Next.js-16-221A12?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org)
 [![React](https://img.shields.io/badge/React-19-335C67?style=for-the-badge&logo=react&logoColor=white)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-335C67?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Neon](https://img.shields.io/badge/Neon-Postgres-4C6B4F?style=for-the-badge&logo=postgresql&logoColor=white)](https://neon.tech)
 [![Firebase Auth](https://img.shields.io/badge/Firebase-Auth-D99A2B?style=for-the-badge&logo=firebase&logoColor=white)](https://firebase.google.com/docs/auth)
 
-**[Open Letter Share](https://shareletter.vercel.app)** · **[Letter Feed](https://shareletter.vercel.app/feed)** · **[Stamp Collection](https://shareletter.vercel.app/stamps)** · **[Write a Letter](https://shareletter.vercel.app/compose)**
+**[Open Letter Share](https://lettershare.vercel.app)** · **[Letter Feed](https://lettershare.vercel.app/feed)** · **[Stamp Collection](https://lettershare.vercel.app/stamps)** · **[Write a Letter](https://lettershare.vercel.app/compose)**
 
 </div>
 
@@ -47,7 +47,7 @@ Letter Share is a Bengali heritage letter platform with two halves that share on
 - **Anonymous or visible sending:** the sender chooses, and the receiver chooses again when replying.
 - **Writing replay:** watch a letter being typed, with scrubber, pause, and 0.5x, 1x, 2x, 4x speeds. Sender can turn it off per letter.
 - **17 letter papers:** Classic Chithi, Inland Letter, Alpana, Shapla, Monsoon, Midnight, Love Letter, Ruled Notebook, Torn Vintage, Airmail, Soft Cream, Yellow Note, Eid, Birthday, Thank You, Sorry, and Congratulations.
-- **50 free old stamps:** pick your stamp in the composer, or get a random one. Browse the full collection at [/stamps](https://shareletter.vercel.app/stamps).
+- **50 free old stamps:** pick your stamp in the composer, or get a random one. Browse the full collection at [/stamps](https://lettershare.vercel.app/stamps).
 - **Bangla and English handwriting:** Galada for Bangla, Caveat and Kalam for English, with Noto Serif Bengali and Hind Siliguri for reading.
 - **Hint credits, never money:** 2 free credits on a new account, earn more by watching a rewarded ad, spend 1 credit to reveal a coarse hint about an anonymous sender. Only with the sender's clear consent.
 - **Social feed:** All, Following, and Trending tabs, reactions with real counts, comments, comment replies, comment reactions, saves, follows, and search.
@@ -95,7 +95,7 @@ Without `DATABASE_URL`, the app runs in clearly labelled local demo mode. For pr
 - `DATABASE_URL` - Neon Postgres connection string.
 - `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID`, `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`, `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`, `NEXT_PUBLIC_FIREBASE_APP_ID` - Firebase web config for login.
 - `FIREBASE_PROJECT_ID` - server side token verification.
-- `NEXT_PUBLIC_APP_URL` - public base URL for share links.
+- `NEXT_PUBLIC_SITE_URL` - canonical public URL (default `https://lettershare.vercel.app`; legacy `shareletter.vercel.app` keeps working).
 - `HINT_FREE_CREDITS`, `HINT_AD_CREDITS`, `HINT_ADS_ENABLED` - hint credit settings.
 - `AD_REWARD_WEBHOOK_SECRET` - rewarded ad server verification, when a provider is wired.
 - `LETTERSHARE_REQUIRE_DB`, `LETTERSHARE_CLIENT_KEY_SECRET`, `DATABASE_CA_CERT` - production storage and guest key safety.
@@ -134,7 +134,7 @@ Built by **Sudipto Kumar (Karn)**.
 
 - GitHub: [@SudiptoKumar](https://github.com/SudiptoKumar)
 - Portfolio: [sudiptokumar.vercel.app](https://sudiptokumar.vercel.app)
-- Live app: [shareletter.vercel.app](https://shareletter.vercel.app)
+- Live app: [lettershare.vercel.app](https://lettershare.vercel.app)
 
 <div align="center">
 

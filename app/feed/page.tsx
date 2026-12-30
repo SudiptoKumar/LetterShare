@@ -9,6 +9,7 @@ import ShareSheet from "@/components/ShareSheet";
 import CommentThread from "@/components/CommentThread";
 import FollowButton from "@/components/FollowButton";
 import { api, btn, wrap, L, ErrorBox, Empty, PageHead, pickArray, fmtDate, AnyRec } from "@/components/screens/ui";
+import { canonicalOrigin } from "@/lib/site";
 
 function timeAgo(v: string | number | undefined, lang: string): string {
   if (!v) return "";
@@ -47,7 +48,7 @@ function FeedCard({ letter, lang, signedIn, meUsername }: { letter: AnyRec; lang
   // Synchronous guards: state updates are async, so a fast double tap could
   // otherwise fire two toggles before the disabled state renders.
   const inFlight = useRef<Set<string>>(new Set());
-  const url = typeof window !== "undefined" ? `${window.location.origin}/letters/${letter.id}` : `/letters/${letter.id}`;
+  const url = typeof window !== "undefined" ? `${canonicalOrigin(window.location.origin)}/letters/${letter.id}` : `/letters/${letter.id}`;
   const author = letter.sender || letter.author || null;
   const authorName = author?.displayName || author?.username || L(lang, "বেনামী প্রেরক", "Anonymous sender");
 

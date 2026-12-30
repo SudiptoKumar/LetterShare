@@ -6,6 +6,7 @@ import ShareSheet from "@/components/ShareSheet";
 import { AvatarDisplay } from "@/components/PresetAvatar";
 import { useLang } from "@/lib/i18n";
 import { api, btn, btnGhost, card, narrow, C, L, Loading, ErrorBox, Empty, pickArray, pickObj, LetterRow, AnyRec, serif } from "@/components/screens/ui";
+import { canonicalOrigin } from "@/lib/site";
 
 const RESERVED = ["admin","api","app","help","support","lettershare","letter-share","mailbox","inbox","sent","drafts","write","compose","people","messages","notifications","settings","login","signin","register","share","letter","letters","feed","profile","public","about","privacy","terms","safety"];
 
@@ -31,7 +32,7 @@ export default function PublicMailboxPage({ params }: { params: Promise<{ userna
       .finally(() => setLoading(false));
   }, [username, reserved, router]);
 
-  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const origin = typeof window !== "undefined" ? canonicalOrigin(window.location.origin) : "";
   const paused = profile?.paused || profile?.mailboxPaused;
   return (
     <>

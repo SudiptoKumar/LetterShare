@@ -26,23 +26,23 @@ test("story share message is one line plus link only", () => {
   const message = shareMessage(
     "@sudipto (@sudipto)",
     "আমাকে বেনামী চিঠি লিখুন\nআমাকে বেনামী চিঠি লিখুন",
-    "https://shareletter.vercel.app/sudipto",
+    "https://lettershare.vercel.app/sudipto",
   );
   // Whitespace collapses to one line; title never enters the message.
   assert.equal(singleLineShareText("a\n  b"), "a b");
   assert.doesNotMatch(message, /@sudipto \(@sudipto\)/);
   assert.equal(message.split("\n").length, 2);
-  assert.ok(message.endsWith("https://shareletter.vercel.app/sudipto"));
+  assert.ok(message.endsWith("https://lettershare.vercel.app/sudipto"));
 });
 
 test("channel urls carry one text line, not title plus text", () => {
   const urls = shareUrls(
     "Sudipto Kumar",
     "আমাকে বেনামী চিঠি লিখুন",
-    "https://shareletter.vercel.app/sudipto",
+    "https://lettershare.vercel.app/sudipto",
   );
   const whatsapp = decodeURIComponent(new URL(urls.whatsapp).searchParams.get("text"));
-  assert.equal(whatsapp, "আমাকে বেনামী চিঠি লিখুন\nhttps://shareletter.vercel.app/sudipto");
+  assert.equal(whatsapp, "আমাকে বেনামী চিঠি লিখুন\nhttps://lettershare.vercel.app/sudipto");
   const telegram = decodeURIComponent(new URL(urls.telegram).searchParams.get("text"));
   assert.equal(telegram, "আমাকে বেনামী চিঠি লিখুন");
   const facebook = decodeURIComponent(new URL(urls.facebook).searchParams.get("quote"));
