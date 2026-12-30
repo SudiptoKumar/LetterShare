@@ -9,17 +9,25 @@ export default function StampsPage() {
   const { lang } = useLang();
   const [q, setQ] = useState("");
   const [theme, setTheme] = useState("all");
+  const [year, setYear] = useState("all");
+  const years = useMemo(() => Array.from(new Set(STAMPS.map((s) => s.year))).sort((a, b) => a - b), []);
   const [detail, setDetail] = useState<StampDef | null>(null);
   const themes = useMemo(() => ["all", ...Array.from(new Set(STAMPS.map((s) => s.theme)))], []);
   const list = STAMPS.filter((s) =>
-    (theme === "all" || s.theme === theme) &&
+    (theme === "all" || s.theme === theme) && (year === "all" || s.year === Number(year)) &&
     (!q.trim() || `${s.nameBn} ${s.nameEn} ${s.year} ${s.theme}`.toLowerCase().includes(q.trim().toLowerCase())));
   return (
     <main style={wrap}>
       <PageHead title={L(lang, "পুরোনো ডাকটিকিটের সংগ্রহ", "Old stamp collection")}
-        subText={L(lang, "৫০টি আসল পুরোনো ডাকটিকিট। চিঠিতে লাগানো সম্পূর্ণ ফ্রি, না বাছলে এলোমেলো একটি আসবে।", "50 real old stamps. Free on every letter; pick none and a random one arrives.")} />
+        subText={L(lang, "১০০টি আসল পুরোনো ডাকটিকিট, স্বাধীনতার পরের বাংলাদেশের ৫০টি সহ। চিঠিতে লাগানো সম্পূর্ণ ফ্রি, না বাছলে এলোমেলো একটি আসবে।", "100 real old stamps, including 50 Bangladesh stamps after independence. Free on every letter; pick none and a random one arrives.")} />
       <input style={input} value={q} onChange={(e) => setQ(e.target.value)}
         placeholder={L(lang, "খুঁজুন: নাম, সাল…", "Search: name, year…")} aria-label={L(lang, "ডাকটিকিট খুঁজুন", "Search stamps")} />
+      <select style={{ ...input, marginTop: 10, width: "auto", minHeight: 42 }} value={year} onChange={(e) => setYear(e.target.value)}
+        aria-label={L(lang, "সাল বাছুন", "Filter by year")}>
+        <option value="all">{L(lang, "সব সাল", "All years")}</option>
+        {years.map((y) => <option key={y} value={y}>{y}</option>)}
+      </select>
+      <p style={{ color: C.muted, fontSize: 13, margin: "8px 0 0" }}>{list.length} / {STAMPS.length}</p>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", margin: "12px 0" }}>
         {themes.map((t) => (
           <button key={t} type="button" style={{ ...chip(theme === t), minHeight: 38 }} aria-pressed={theme === t} onClick={() => setTheme(t)}>
