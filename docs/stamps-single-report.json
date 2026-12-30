@@ -1,0 +1,628 @@
+{
+  "before": 2057,
+  "removedMulti": 275,
+  "removedSimilar": 87,
+  "final": 1695,
+  "catalogueKept": 1595,
+  "legacyKept": 100,
+  "legacyRemoved": [],
+  "similar": [
+    {
+      "removed": "bd-398761",
+      "kept": "bd-55-1973",
+      "removedNameEn": "Views- Jackfruit, overprinted",
+      "keptNameEn": "Jackfruit Tree",
+      "year": 1976
+    },
+    {
+      "removed": "bd-398760",
+      "kept": "bd-57-1973",
+      "removedNameEn": "Bengal Tiger (Panthera tigris tigris), overprinted",
+      "keptNameEn": "Bengal Tiger",
+      "year": 1974
+    },
+    {
+      "removed": "bd-754570",
+      "kept": "bd-67-1978",
+      "removedNameEn": "Nymphaea nouchali",
+      "keptNameEn": "Shapla Water Lily",
+      "year": 1985
+    },
+    {
+      "removed": "bd-752437",
+      "kept": "bd-69-1978",
+      "removedNameEn": "Delonix regia",
+      "keptNameEn": "Krishnachura Flower",
+      "year": 1985
+    },
+    {
+      "removed": "bd-1566237",
+      "kept": "bd-93-1990",
+      "removedNameEn": "Gharial (Gavialis gangeticus) Overprinted PABEX 2025",
+      "keptNameEn": "Gharial",
+      "year": 2025
+    },
+    {
+      "removed": "bd-624306",
+      "kept": "bd-381884",
+      "removedNameEn": "Court of Justice, Dacca",
+      "keptNameEn": "Court of Justice, Dacca",
+      "year": 1974
+    },
+    {
+      "removed": "bd-783672",
+      "kept": "bd-381887",
+      "removedNameEn": "Net fishing",
+      "keptNameEn": "Net Fishing",
+      "year": 1975
+    },
+    {
+      "removed": "bd-381947",
+      "kept": "bd-381890",
+      "removedNameEn": "Map and Family",
+      "keptNameEn": "Family, Map and Chart",
+      "year": 1981
+    },
+    {
+      "removed": "bd-543644",
+      "kept": "bd-785778",
+      "removedNameEn": "Silver Jubilee",
+      "keptNameEn": "Visit of Queen Elizabeth II",
+      "year": 1977
+    },
+    {
+      "removed": "bd-758379",
+      "kept": "bd-381924",
+      "removedNameEn": "Cassia fistula",
+      "keptNameEn": "Cassia fistula",
+      "year": 1985
+    },
+    {
+      "removed": "bd-547484",
+      "kept": "bd-554828",
+      "removedNameEn": "Rotary International",
+      "keptNameEn": "Conference for Development",
+      "year": 1980
+    },
+    {
+      "removed": "bd-786052",
+      "kept": "bd-381944",
+      "removedNameEn": "First Bangladesh National Philatelic Exhibition 1984",
+      "keptNameEn": "World Tourism Conference 1980",
+      "year": 1984
+    },
+    {
+      "removed": "bd-781345",
+      "kept": "bd-381945",
+      "removedNameEn": "First Bangladesh National Philatelic Exhibition 1984",
+      "keptNameEn": "World Tourism Conference 1980",
+      "year": 1984
+    },
+    {
+      "removed": "bd-784962",
+      "kept": "bd-381952",
+      "removedNameEn": "Day of the Military Forces",
+      "keptNameEn": "Citizen Holding Rifle and Flag",
+      "year": 1982
+    },
+    {
+      "removed": "bd-554451",
+      "kept": "bd-545910",
+      "removedNameEn": "SAARC Seminar",
+      "keptNameEn": "Conference on Human Environment",
+      "year": 1986
+    },
+    {
+      "removed": "bd-1566238",
+      "kept": "bd-392867",
+      "removedNameEn": "Gharial (Gavialis gangeticus) Overprinted PABEX 2025",
+      "keptNameEn": "Gharial (Gavialis gangeticus)",
+      "year": 2025
+    },
+    {
+      "removed": "bd-1566240",
+      "kept": "bd-392869",
+      "removedNameEn": "Gharial (Gavialis gangeticus) Overprinted PABEX 2025",
+      "keptNameEn": "Ghaial (Gavialis gangeticus)",
+      "year": 2025
+    },
+    {
+      "removed": "bd-392888",
+      "kept": "bd-392889",
+      "removedNameEn": "Rufous Treepie (Dendrocitta vagabunda)",
+      "keptNameEn": "Rufous Treepie (Dendrocitta vagabunda)",
+      "year": 1994
+    },
+    {
+      "removed": "bd-392890",
+      "kept": "bd-392891",
+      "removedNameEn": "Greater Racket-tailed Drongo (Dicrurus paradiseus)",
+      "keptNameEn": "Greater Racket-tailed Drongo (Dicrurus paradiseus)",
+      "year": 1994
+    },
+    {
+      "removed": "bd-392892",
+      "kept": "bd-392893",
+      "removedNameEn": "Red Junglefowl (Gallus gallus)",
+      "keptNameEn": "Red Junglefowl (Gallus gallus)",
+      "year": 1994
+    },
+    {
+      "removed": "bd-1476068",
+      "kept": "bd-380268",
+      "removedNameEn": "International Mother Language Institute Overprinted PHILEX",
+      "keptNameEn": "International Mother Language Institute",
+      "year": 2024
+    },
+    {
+      "removed": "bd-392345",
+      "kept": "bd-380162",
+      "removedNameEn": "Bangkok 2010 25th Asian International Stamp Exhibition",
+      "keptNameEn": "Raj Banbihar (Buddhist Monastery), Rangamati, Bangladesh",
+      "year": 2010
+    },
+    {
+      "removed": "bd-392347",
+      "kept": "bd-380163",
+      "removedNameEn": "Bangkok 2010 25th Asian International Stamp Exhibition",
+      "keptNameEn": "Buddha Dhatu Jadi (Buddhist temple), Bandarban, Bangladesh",
+      "year": 2010
+    },
+    {
+      "removed": "bd-392374",
+      "kept": "bd-467752",
+      "removedNameEn": "House Sparrow (Passer domesticus)",
+      "keptNameEn": "Birds of Bangladesh - House sparrow",
+      "year": 2010
+    },
+    {
+      "removed": "bd-467753",
+      "kept": "bd-392375",
+      "removedNameEn": "Birds of Bangladesh - Red munia",
+      "keptNameEn": "Red Avadavat (Amandava amandava)",
+      "year": 2010
+    },
+    {
+      "removed": "bd-467754",
+      "kept": "bd-392376",
+      "removedNameEn": "Birds of Bangladesh - Spotted dove",
+      "keptNameEn": "Spotted Dove (Streptopelia chinensis)",
+      "year": 2010
+    },
+    {
+      "removed": "bd-467755",
+      "kept": "bd-392377",
+      "removedNameEn": "Birds of Bangladesh - Common myna",
+      "keptNameEn": "Common Myna (Acridotheres tristis)",
+      "year": 2010
+    },
+    {
+      "removed": "bd-467756",
+      "kept": "bd-392378",
+      "removedNameEn": "35 Years of Bangladesh-China Relations",
+      "keptNameEn": "Bengal Tiger (Panthera tigris tigris)",
+      "year": 2010
+    },
+    {
+      "removed": "bd-850065",
+      "kept": "bd-392378",
+      "removedNameEn": "Overprint on Save The Tiger Stamp",
+      "keptNameEn": "Bengal Tiger (Panthera tigris tigris)",
+      "year": 2018
+    },
+    {
+      "removed": "bd-398709",
+      "kept": "bd-467818",
+      "removedNameEn": "Traditional Musical Instrument Of Bangladesh",
+      "keptNameEn": "Musical Instruments of Bengal",
+      "year": 2011
+    },
+    {
+      "removed": "bd-398710",
+      "kept": "bd-467820",
+      "removedNameEn": "Traditional Musical Instrument Of Bangladesh",
+      "keptNameEn": "Musical Instruments of Bengal",
+      "year": 2011
+    },
+    {
+      "removed": "bd-398711",
+      "kept": "bd-467821",
+      "removedNameEn": "Traditional Musical Instrument Of Bangladesh",
+      "keptNameEn": "Musical Instruments of Bengal",
+      "year": 2011
+    },
+    {
+      "removed": "bd-398701",
+      "kept": "bd-467760",
+      "removedNameEn": "Girl and boy Cub Scouts running, at campsite",
+      "keptNameEn": "7th National Cub Camporee 2011",
+      "year": 2011
+    },
+    {
+      "removed": "bd-467761",
+      "kept": "bd-380175",
+      "removedNameEn": "Bangabandhu's Home Coming Day",
+      "keptNameEn": "Bangabandhu and his followers",
+      "year": 2011
+    },
+    {
+      "removed": "bd-380176",
+      "kept": "bd-467762",
+      "removedNameEn": "Rahman waving to crowd",
+      "keptNameEn": "Bangabandhu's Home Coming Day",
+      "year": 2011
+    },
+    {
+      "removed": "bd-380177",
+      "kept": "bd-467763",
+      "removedNameEn": "Rahman",
+      "keptNameEn": "Bangabandhu's Home Coming Day",
+      "year": 2011
+    },
+    {
+      "removed": "bd-467764",
+      "kept": "bd-380178",
+      "removedNameEn": "Indipex 2011 - Mahatma Gandhi",
+      "keptNameEn": "Gandhi at Laksham Railway Station on way to Noakhali",
+      "year": 2011
+    },
+    {
+      "removed": "bd-467765",
+      "kept": "bd-380179",
+      "removedNameEn": "Indipex 2011 - Mahatma Gandhi",
+      "keptNameEn": "Mahatma Gandhi's Visit in Noakhali at 194",
+      "year": 2011
+    },
+    {
+      "removed": "bd-467766",
+      "kept": "bd-380180",
+      "removedNameEn": "Indipex 2011 - Mahatma Gandhi",
+      "keptNameEn": "Mahatma Gandhi's Visit at Noakhali in 1946",
+      "year": 2011
+    },
+    {
+      "removed": "bd-380184",
+      "kept": "bd-467768",
+      "removedNameEn": "Batsman",
+      "keptNameEn": "ICC Cricket World Cup 2011",
+      "year": 2011
+    },
+    {
+      "removed": "bd-380190",
+      "kept": "bd-467774",
+      "removedNameEn": "Bangabandhi Square Fountain, Dhaka",
+      "keptNameEn": "40th Anniversary of Independence 1971-2011",
+      "year": 2011
+    },
+    {
+      "removed": "bd-380191",
+      "kept": "bd-467775",
+      "removedNameEn": "Victory of Bangla Monument, Chittagong",
+      "keptNameEn": "40th Anniversary of Independence 1971-2011",
+      "year": 2011
+    },
+    {
+      "removed": "bd-467776",
+      "kept": "bd-380192",
+      "removedNameEn": "40th Anniversary of Independence 1971-2011",
+      "keptNameEn": "Memorial of Liberation War, Rajarbagh Police Line, Dhaka",
+      "year": 2011
+    },
+    {
+      "removed": "bd-380193",
+      "kept": "bd-467777",
+      "removedNameEn": "Invincible Bhoirab, Kishoreganj",
+      "keptNameEn": "40th Anniversary of Independence 1971-2011",
+      "year": 2011
+    },
+    {
+      "removed": "bd-467773",
+      "kept": "bd-380194",
+      "removedNameEn": "40th Anniversary of Independence 1971-2011",
+      "keptNameEn": "Sheikh Mujibur Rahman, First President of Bangladesh",
+      "year": 2011
+    },
+    {
+      "removed": "bd-380197",
+      "kept": "bd-467779",
+      "removedNameEn": "Tagore and Shilaidaha Kushtia",
+      "keptNameEn": "150th Anniversary of Birth of Rabindranath Tagore",
+      "year": 2011
+    },
+    {
+      "removed": "bd-380198",
+      "kept": "bd-467780",
+      "removedNameEn": "Tagore and Shahjadpur, Siraganj",
+      "keptNameEn": "150th Anniversary of Birth of Rabindranath Tagore",
+      "year": 2011
+    },
+    {
+      "removed": "bd-380200",
+      "kept": "bd-467782",
+      "removedNameEn": "Tagore and Patishar, Naogaon",
+      "keptNameEn": "150th Anniversary of Birth of Rabindranath Tagore",
+      "year": 2011
+    },
+    {
+      "removed": "bd-467785",
+      "kept": "bd-380203",
+      "removedNameEn": "International Nazrul Conference",
+      "keptNameEn": "Nazrul Islam and House with red roof",
+      "year": 2011
+    },
+    {
+      "removed": "bd-467786",
+      "kept": "bd-380204",
+      "removedNameEn": "International Nazrul Conference",
+      "keptNameEn": "Nazrul Islam and House, pond and sign",
+      "year": 2011
+    },
+    {
+      "removed": "bd-467787",
+      "kept": "bd-380205",
+      "removedNameEn": "International Nazrul Conference",
+      "keptNameEn": "National Poet Kazi Nazrul Islam",
+      "year": 2011
+    },
+    {
+      "removed": "bd-380213",
+      "kept": "bd-467804",
+      "removedNameEn": "Phayre's Langur (Trachypithecus phayrei)",
+      "keptNameEn": "Rare Animals of Bangladesh - Trachypithecus phayrei",
+      "year": 2011
+    },
+    {
+      "removed": "bd-380225",
+      "kept": "bd-467800",
+      "removedNameEn": "Orange-breasted Green Pigeon (Treron bicincta)",
+      "keptNameEn": "Magnificent birds of the Sundarbans - Treron bicinta",
+      "year": 2011
+    },
+    {
+      "removed": "bd-467808",
+      "kept": "bd-380229",
+      "removedNameEn": "Coins of Independent Sultans of Bengal",
+      "keptNameEn": "Silver coins from reign of Sultan F. A-D. M. Shah, 1334-49",
+      "year": 2011
+    },
+    {
+      "removed": "bd-380233",
+      "kept": "bd-467812",
+      "removedNameEn": "Imperial Palace, Tokyo",
+      "keptNameEn": "Japan World Stamp Exhibition 2011",
+      "year": 2011
+    },
+    {
+      "removed": "bd-380234",
+      "kept": "bd-467813",
+      "removedNameEn": "Cherry blossoms",
+      "keptNameEn": "Japan World Stamp Exhibition 2011",
+      "year": 2011
+    },
+    {
+      "removed": "bd-380235",
+      "kept": "bd-467814",
+      "removedNameEn": "Mt. Fuji",
+      "keptNameEn": "Japan World Stamp Exhibition 2011",
+      "year": 2011
+    },
+    {
+      "removed": "bd-473876",
+      "kept": "bd-381808",
+      "removedNameEn": "International Ozone Day and Montreal Protocol",
+      "keptNameEn": "International Ozone Day And 24th Anniversary Of Montreal Pro",
+      "year": 2012
+    },
+    {
+      "removed": "bd-380128",
+      "kept": "bd-473867",
+      "removedNameEn": "Grey-headed Fish Eagle (Ichthyophaga ichthyaetus)",
+      "keptNameEn": "Indonesia 2012 World Stamp Championship - Ichthophaga ichthyaetus",
+      "year": 2012
+    },
+    {
+      "removed": "bd-380207",
+      "kept": "bd-473868",
+      "removedNameEn": "Lesser Coucal (Centrpus bengalensis)",
+      "keptNameEn": "Indonesia 2012 World Stamp Championship - Centropus bengalensis",
+      "year": 2012
+    },
+    {
+      "removed": "bd-380239",
+      "kept": "bd-473853",
+      "removedNameEn": "White-rumped Vulture (Gyps bengalensis)",
+      "keptNameEn": "Endangered Animals of Bangladesh - Gyps bengalensis",
+      "year": 2012
+    },
+    {
+      "removed": "bd-380240",
+      "kept": "bd-473854",
+      "removedNameEn": "Bengal Hanuman Langur (Semnopithecus entellus)",
+      "keptNameEn": "Endangered Animals of Bangladesh - Semnopithecus entellus",
+      "year": 2012
+    },
+    {
+      "removed": "bd-398719",
+      "kept": "bd-473864",
+      "removedNameEn": "Striped Tiger (Danaus genutia)",
+      "keptNameEn": "Butterflies of Bangladesh - Striped Tiger",
+      "year": 2012
+    },
+    {
+      "removed": "bd-398721",
+      "kept": "bd-473869",
+      "removedNameEn": "Pacific Reef Heron (Egretta sacra)",
+      "keptNameEn": "Indonesia 2012 World Stamp Championship - Egretta sacra",
+      "year": 2012
+    },
+    {
+      "removed": "bd-398724",
+      "kept": "bd-473872",
+      "removedNameEn": "Silver-breasted Broadbil (Serilophus lunatus)",
+      "keptNameEn": "Indonesia 2012 World Stamp Championship - Serilophus lunatus",
+      "year": 2012
+    },
+    {
+      "removed": "bd-398766",
+      "kept": "bd-473863",
+      "removedNameEn": "Leopard Lacewing (Cethosia cyane)",
+      "keptNameEn": "Butterflies of Bangladesh - Leopard Lacewing",
+      "year": 2012
+    },
+    {
+      "removed": "bd-1221625",
+      "kept": "bd-473874",
+      "removedNameEn": "Rotary Stamp Overprinted For Dhaka '22 Philatelic Fair",
+      "keptNameEn": "75 Years of Rotary International",
+      "year": 2022
+    },
+    {
+      "removed": "bd-473878",
+      "kept": "bd-381809",
+      "removedNameEn": "Centenary of Bangladesh Police Academy",
+      "keptNameEn": "Centanary Of Bangladesh Police Academy 1912-2012",
+      "year": 2012
+    },
+    {
+      "removed": "bd-618468",
+      "kept": "bd-381811",
+      "removedNameEn": "Anser indicus",
+      "keptNameEn": "Bar-headed Goose (Anser indicus)",
+      "year": 2013
+    },
+    {
+      "removed": "bd-618472",
+      "kept": "bd-381812",
+      "removedNameEn": "Falco tinnunculus",
+      "keptNameEn": "Common Kestrel (Falco tinnunculus)",
+      "year": 2013
+    },
+    {
+      "removed": "bd-618469",
+      "kept": "bd-381813",
+      "removedNameEn": "Netta rufina",
+      "keptNameEn": "Red-crested Pochard (Netta rufina)",
+      "year": 2013
+    },
+    {
+      "removed": "bd-618473",
+      "kept": "bd-381814",
+      "removedNameEn": "Luscinia calliope",
+      "keptNameEn": "Siberean Rubythroat (Luscinia calliope)",
+      "year": 2013
+    },
+    {
+      "removed": "bd-618470",
+      "kept": "bd-381815",
+      "removedNameEn": "Numenius arquata",
+      "keptNameEn": "Eurasian Curlew (Numenius arquata)",
+      "year": 2013
+    },
+    {
+      "removed": "bd-618474",
+      "kept": "bd-381816",
+      "removedNameEn": "Motacilla citreola",
+      "keptNameEn": "Citrine Wagtail (Motacilla citreola)",
+      "year": 2013
+    },
+    {
+      "removed": "bd-618475",
+      "kept": "bd-381818",
+      "removedNameEn": "Ciconia nigra",
+      "keptNameEn": "Black Stork (Ciconia nigra)",
+      "year": 2013
+    },
+    {
+      "removed": "bd-618479",
+      "kept": "bd-381820",
+      "removedNameEn": "42nd Anniversary of Independence",
+      "keptNameEn": "42nd Anniversary Of Independence 1971-2013",
+      "year": 2013
+    },
+    {
+      "removed": "bd-381837",
+      "kept": "bd-618495",
+      "removedNameEn": "Bengal Tiger (Panthera tigris tigris)",
+      "keptNameEn": "Protect Mother-Like Sundarbans",
+      "year": 2013
+    },
+    {
+      "removed": "bd-381838",
+      "kept": "bd-618496",
+      "removedNameEn": "Bengal Tiger (Panthera tigris tigris)",
+      "keptNameEn": "Protect Mother-Like Sundarbans",
+      "year": 2013
+    },
+    {
+      "removed": "bd-381840",
+      "kept": "bd-618498",
+      "removedNameEn": "Bengal Tiger (Panthera tigris tigris)",
+      "keptNameEn": "Protect Mother-Like Sundarbans",
+      "year": 2013
+    },
+    {
+      "removed": "bd-781084",
+      "kept": "bd-618482",
+      "removedNameEn": "Western hoolock gibbon (Hoolock hoolock)",
+      "keptNameEn": "Critically Endangered Animals of Bangladesh",
+      "year": 2013
+    },
+    {
+      "removed": "bd-784530",
+      "kept": "bd-618483",
+      "removedNameEn": "Bengal slow loris (Nycticebus bengalensis)",
+      "keptNameEn": "Critically Endangered Animals of Bangladesh",
+      "year": 2013
+    },
+    {
+      "removed": "bd-781582",
+      "kept": "bd-618484",
+      "removedNameEn": "Indian cobra (Naja naja)",
+      "keptNameEn": "Critically Endangered Animals of Bangladesh",
+      "year": 2013
+    },
+    {
+      "removed": "bd-592794",
+      "kept": "bd-618504",
+      "removedNameEn": "Independence Day",
+      "keptNameEn": "Day of Independence and National Day 2014",
+      "year": 2014
+    },
+    {
+      "removed": "bd-592795",
+      "kept": "bd-618505",
+      "removedNameEn": "Tree Plantation Campaign",
+      "keptNameEn": "National Tree Plantation Campaign and Fair 2014",
+      "year": 2014
+    },
+    {
+      "removed": "bd-689744",
+      "kept": "bd-665891",
+      "removedNameEn": "150 Years ITU",
+      "keptNameEn": "150 years of ITU",
+      "year": 2015
+    },
+    {
+      "removed": "bd-1267023",
+      "kept": "bd-1138652",
+      "removedNameEn": "World Tourism Day 2021 Overprinted PHILEX 2022",
+      "keptNameEn": "World Tourism Day",
+      "year": 2022
+    },
+    {
+      "removed": "bd-1212851",
+      "kept": "bd-1221619",
+      "removedNameEn": "Inauguration of Padma Bridge",
+      "keptNameEn": "Opening of the Padma Bridge",
+      "year": 2022
+    }
+  ],
+  "multiByType": {
+    "Full Pane": 2,
+    "Souvenir Sheet": 121,
+    "Se-tenant": 74,
+    "Mini Sheet": 61,
+    "Stamp": 9,
+    "First Day Cover": 8
+  }
+}

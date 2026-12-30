@@ -1,6 +1,6 @@
 # Stamp sources
 
-All stamps free to use in Letter Share. No money, no paid stamps. Collection: 2,057 app stamps (legacy 100 plus 1,957 Bangladesh catalogue designs).
+All stamps free to use in Letter Share. No money, no paid stamps. Collection: 1,695 single app stamps (legacy 100 plus 1,595 Bangladesh catalogue singles).
 
 Note: Bangladesh stamps from 1971 are not public domain until 2032 under the 60-year government-work term (Wikimedia Commons, Commons:Stamps). The 7 supplied by Karn are used as his supplied files; their license is NOT VERIFIED. The other 43 are public-domain Wikimedia Commons files from British India / Pakistan era, when Bengal was part of those postal systems.
 
@@ -152,3 +152,17 @@ public form found, so exact official design total, final December 2026
 issues, and theme counts (themes are keyword-classified, one theme per stamp)
 remain NOT VERIFIED. TouchStamps year assignment for some 2010-2013 thematic
 sheet stamps differs from Colnect year counts.
+
+
+## Single-only and similar removal, 2026-12-31
+
+Karn order: only single stamp, remove similar icon, Bangla text not English.
+
+- Before: **2,057**
+- Removed multi-stamp: **275** (121 souvenir sheets, 74 se-tenant, 61 mini sheets, 8 first day covers, 2 full panes, 9 catalogue records typed as Stamp but showing block/strip/pair/souvenir/multi-value images)
+- Single candidates: **1,782**
+- Removed visually similar near-duplicates: **87**, keeping one best clear image per design by image sharpness, size, specific name, and original over overprint where applicable
+- Final collection, picker and random: **1,695 single stamps**
+- Visible stamp names, labels, category, type, theme, issue, face value and digits: **Bangla only**, no English fallback
+- Removed similar pairs and kept choices: [stamps-single-report.json](stamps-single-report.json)
+- Old removed stamp IDs resolve through `lib/stamp-aliases.json` so old letters still show a single stamp.
