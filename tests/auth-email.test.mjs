@@ -131,7 +131,7 @@ test("custom: configured env generates link, rewrites, sends themed mail", async
     }),
     SMTP_USER: "sender@example.com",
     SMTP_APP_PASSWORD: "app-password",
-    NEXT_PUBLIC_APP_URL: "https://lettershare.vercel.app",
+    NEXT_PUBLIC_SITE_URL: "https://lettershare.vercel.app",
   };
   const calls = [];
   const fetchFn = async (url, init) => {
@@ -187,7 +187,7 @@ test("custom: API key + SMTP only, no service account, all three kinds", async (
     NEXT_PUBLIC_FIREBASE_API_KEY: "public-web-key",
     SMTP_USER: "sender@example.com",
     SMTP_APP_PASSWORD: "app-password",
-    NEXT_PUBLIC_APP_URL: "https://lettershare.vercel.app",
+    NEXT_PUBLIC_SITE_URL: "https://lettershare.vercel.app",
   };
   assert.equal(authEmailConfigured(env), true);
   for (const [kind, requestType, mode] of [

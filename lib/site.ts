@@ -1,29 +1,30 @@
-/** Canonical public origin. Legacy shareletter domain stays working,
- * but every generated link, share, OG and auth action uses canonical. */
+/** Canonical public origin. Every generated public link uses this domain;
+ * localhost is kept only for local development. */
 export const CANONICAL_SITE_URL = "https://lettershare.vercel.app";
-export const LEGACY_SITE_URL = "https://shareletter.vercel.app";
 
-export function siteOrigin(env?: Record<string, string | undefined>): string {
-  const raw =
-    env?.NEXT_PUBLIC_SITE_URL?.trim() ||
-    env?.NEXT_PUBLIC_APP_URL?.trim() ||
-    process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
-    process.env.NEXT_PUBLIC_APP_URL?.trim() ||
-    CANONICAL_SITE_URL;
-  return raw.replace(/\/+$/, "");
+function localOrigin(raw?: string): string | null {
+  if (!raw?.trim()) return null;
+  try {
+    const u = new URL(raw.trim());
+    if (u.hostname === "localhost" || u.hostname === "127.0.0.1") return u.origin;
+  } catch {
+    return null;
+  }
+  return null;
 }
 
-/** Browser origin mapped to canonical (localhost/preview kept for dev). */
+export function siteOrigin(env?: Record<string, string | undefined>): string {
+  return (
+    localOrigin(env?.NEXT_PUBLIC_SITE_URL) ||
+    localOrigin(process.env.NEXT_PUBLIC_SITE_URL) ||
+    CANONICAL_SITE_URL
+  );
+}
+
+/** Browser origin mapped to canonical (localhost kept for dev). */
 export function canonicalOrigin(currentOrigin?: string): string {
   if (!currentOrigin) return siteOrigin();
-  try {
-    const u = new URL(currentOrigin);
-    if (u.hostname === "localhost" || u.hostname === "127.0.0.1") return u.origin;
-    if (u.origin === LEGACY_SITE_URL || u.origin === CANONICAL_SITE_URL) return CANONICAL_SITE_URL;
-    return u.origin;
-  } catch {
-    return siteOrigin();
-  }
+  return localOrigin(currentOrigin) || CANONICAL_SITE_URL;
 }
 
 export function canonicalUrl(path = "/", currentOrigin?: string): string {

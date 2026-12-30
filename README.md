@@ -102,7 +102,7 @@ Without `DATABASE_URL`, the app runs in clearly labelled local demo mode. For pr
 - `DATABASE_URL` - Neon Postgres connection string.
 - `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID`, `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`, `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`, `NEXT_PUBLIC_FIREBASE_APP_ID` - Firebase web config for login.
 - `FIREBASE_PROJECT_ID` - server side token verification.
-- `NEXT_PUBLIC_SITE_URL` - canonical public URL (default `https://lettershare.vercel.app`; legacy `shareletter.vercel.app` keeps working).
+- `NEXT_PUBLIC_SITE_URL` - local development URL only; production links always use `https://lettershare.vercel.app`.
 - `HINT_FREE_CREDITS`, `HINT_AD_CREDITS`, `HINT_ADS_ENABLED` - hint credit settings.
 - `AD_REWARD_WEBHOOK_SECRET` - rewarded ad server verification, when a provider is wired.
 - `LETTERSHARE_REQUIRE_DB`, `LETTERSHARE_CLIENT_KEY_SECRET`, `DATABASE_CA_CERT` - production storage and guest key safety.
