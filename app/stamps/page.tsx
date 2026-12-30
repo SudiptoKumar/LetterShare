@@ -3,16 +3,14 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   STAMP_CATEGORIES, STAMP_COUNT, STAMP_THEMES, STAMP_TYPES, STAMP_YEARS,
-  filterStamps, type StampDef,
+  bnDigits, filterStamps, type StampDef,
 } from "@/lib/stamps";
-import { useLang } from "@/lib/i18n";
-import { C, L, btn, card, chip, input, wrap, PageHead } from "@/components/screens/ui";
+import { C, btn, card, chip, input, wrap, PageHead } from "@/components/screens/ui";
 
 const PAGE = 60;
 const selectStyle = { ...input, width: "auto", minHeight: 42, flex: "1 1 140px" } as const;
 
 export default function StampsPage() {
-  const { lang } = useLang();
   const [q, setQ] = useState("");
   const [theme, setTheme] = useState("all");
   const [year, setYear] = useState("all");
@@ -26,57 +24,54 @@ export default function StampsPage() {
   const reset = () => setShown(PAGE);
   return (
     <main style={wrap}>
-      <PageHead title={L(lang, "বাংলাদেশের ডাকটিকিটের সংগ্রহ", "Bangladesh stamp collection")}
-        subText={L(lang,
-          `স্বাধীনতার পর থেকে ${STAMP_COUNT}টি আসল ডাকটিকিটের নকশা, সাল, ধরন আর বিষয় অনুযায়ী খুঁজুন। চিঠিতে লাগানো সম্পূর্ণ ফ্রি, না বাছলে এলোমেলো একটি আসবে।`,
-          `${STAMP_COUNT} real stamp designs from independence to today. Search by year, category, type and theme. Free on every letter; pick none and a random one arrives.`)} />
+      <PageHead title="একক ডাকটিকিটের সংগ্রহ"
+        subText={`শুধু একক ডাকটিকিট, মোট ${bnDigits(STAMP_COUNT)}টি। সাল, শ্রেণি, ধরন আর বিষয় অনুযায়ী খুঁজুন। চিঠিতে লাগানো সম্পূর্ণ ফ্রি, না বাছলে এলোমেলো একটি আসবে।`} />
       <input style={input} value={q} onChange={(e) => { setQ(e.target.value); reset(); }}
-        placeholder={L(lang, "খুঁজুন: নাম, সাল, বিষয়…", "Search: name, year, theme…")} aria-label={L(lang, "ডাকটিকিট খুঁজুন", "Search stamps")} />
+        placeholder="খুঁজুন: নাম, সাল, বিষয়…" aria-label="ডাকটিকিট খুঁজুন" />
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
         <select style={selectStyle} value={year} onChange={(e) => { setYear(e.target.value); reset(); }}
-          aria-label={L(lang, "সাল বাছুন", "Filter by year")}>
-          <option value="all">{L(lang, "সব সাল", "All years")}</option>
-          {STAMP_YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
+          aria-label="সাল বাছুন">
+          <option value="all">সব সাল</option>
+          {STAMP_YEARS.map((y) => <option key={y} value={y}>{bnDigits(y)}</option>)}
         </select>
         <select style={selectStyle} value={category} onChange={(e) => { setCategory(e.target.value); reset(); }}
-          aria-label={L(lang, "শ্রেণি বাছুন", "Filter by category")}>
-          <option value="all">{L(lang, "সব শ্রেণি", "All categories")}</option>
+          aria-label="শ্রেণি বাছুন">
+          <option value="all">সব শ্রেণি</option>
           {STAMP_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
         <select style={selectStyle} value={type} onChange={(e) => { setType(e.target.value); reset(); }}
-          aria-label={L(lang, "ধরন বাছুন", "Filter by type")}>
-          <option value="all">{L(lang, "সব ধরন", "All types")}</option>
+          aria-label="ধরন বাছুন">
+          <option value="all">সব ধরন</option>
           {STAMP_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
         </select>
         <select style={selectStyle} value={theme} onChange={(e) => { setTheme(e.target.value); reset(); }}
-          aria-label={L(lang, "বিষয় বাছুন", "Filter by theme")}>
-          <option value="all">{L(lang, "সব বিষয়", "All themes")}</option>
+          aria-label="বিষয় বাছুন">
+          <option value="all">সব বিষয়</option>
           {STAMP_THEMES.map((t) => <option key={t} value={t}>{t}</option>)}
         </select>
       </div>
       <p style={{ color: C.muted, fontSize: 13, margin: "10px 0 14px" }} aria-live="polite">
-        {visible.length} / {list.length} · {STAMP_COUNT} {L(lang, "মোট", "total")}
+        {bnDigits(visible.length)} / {bnDigits(list.length)} · {bnDigits(STAMP_COUNT)} মোট
       </p>
       {detail && (
         <section style={{ ...card, display: "flex", gap: 18, flexWrap: "wrap", alignItems: "center", marginBottom: 18 }} aria-live="polite">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={detail.image} alt={lang === "bn" ? detail.nameBn : detail.nameEn}
+          <img src={detail.image} alt={detail.nameBn}
             style={{ width: 170, maxHeight: 210, objectFit: "contain", background: "#FFFCF2", padding: 8, border: "2px dashed #C9B183", borderRadius: 6 }} />
           <div style={{ flex: "1 1 220px" }}>
-            <h2 style={{ margin: "0 0 6px", fontSize: 24 }}>{lang === "bn" ? detail.nameBn : detail.nameEn}</h2>
+            <h2 style={{ margin: "0 0 6px", fontSize: 24 }}>{detail.nameBn}</h2>
             <p style={{ color: C.muted, lineHeight: 1.7, margin: 0 }}>
-              {detail.nameEn} · {detail.year} · {detail.theme}
-              {detail.category ? <> · {detail.category}</> : null}
-              {detail.type ? <> · {detail.type}</> : null}
-              {detail.faceValue ? <><br />{detail.faceValue}</> : null}
-              {detail.issue ? <><br />{detail.issue}</> : null}
+              সাল: {bnDigits(detail.year)} · বিষয়: {detail.theme}
+              <br />শ্রেণি: {detail.categoryBn ?? "পুরোনো সংগ্রহ"} · ধরন: {detail.typeBn ?? "একক ডাকটিকিট"}
+              {detail.faceValueBn ? <><br />মূল্য: {detail.faceValueBn}</> : null}
+              {detail.issueBn ? <><br />প্রকাশনা: {detail.issueBn}</> : null}
               <br />
               <span style={{ background: C.secondary, color: "#fff", borderRadius: 999, padding: "2px 10px", fontSize: 12, fontWeight: 700 }}>
-                {L(lang, "সম্পূর্ণ ফ্রি", "Free")}
+                সম্পূর্ণ ফ্রি
               </span>
-              {detail.sourceUrl ? <>{" "}<a href={detail.sourceUrl} target="_blank" rel="noreferrer" style={{ color: C.primary, fontWeight: 700, fontSize: 13 }}>{L(lang, "উৎস", "Source")}</a></> : null}
+              {detail.sourceUrl ? <>{" "}<a href={detail.sourceUrl} target="_blank" rel="noreferrer" style={{ color: C.primary, fontWeight: 700, fontSize: 13 }}>উৎস</a></> : null}
             </p>
-            <p style={{ marginTop: 14 }}><Link style={btn} href="/compose">{L(lang, "এই ডাকটিকিটে চিঠি লিখুন", "Write with this stamp")}</Link></p>
+            <p style={{ marginTop: 14 }}><Link style={btn} href="/compose">এই ডাকটিকিটে চিঠি লিখুন</Link></p>
           </div>
         </section>
       )}
@@ -85,20 +80,20 @@ export default function StampsPage() {
           <button key={s.id} type="button" onClick={() => setDetail(s)} aria-pressed={detail?.id === s.id}
             style={{ ...card, padding: 10, cursor: "pointer", textAlign: "center", minHeight: 44, border: detail?.id === s.id ? `2.5px solid ${C.primary}` : undefined }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={s.image} alt={lang === "bn" ? s.nameBn : s.nameEn} loading="lazy" decoding="async"
+            <img src={s.image} alt={s.nameBn} loading="lazy" decoding="async"
               style={{ width: "100%", height: 92, objectFit: "contain", display: "block" }} />
             <span style={{ display: "block", fontWeight: 600, fontSize: 13, lineHeight: 1.4, marginTop: 6 }}>
-              {lang === "bn" ? s.nameBn : s.nameEn}
+              {s.nameBn}
             </span>
-            <span style={{ display: "block", color: C.muted, fontSize: 12 }}>{s.year} · {s.theme}</span>
+            <span style={{ display: "block", color: C.muted, fontSize: 12 }}>{bnDigits(s.year)} · {s.theme}</span>
           </button>
         ))}
       </div>
-      {list.length === 0 && <p style={{ color: C.muted }}>{L(lang, "কোনো ডাকটিকিট মিলল না।", "No stamp matches.")}</p>}
+      {list.length === 0 && <p style={{ color: C.muted }}>কোনো ডাকটিকিট মিলল না।</p>}
       {shown < list.length && (
         <p style={{ textAlign: "center", marginTop: 18 }}>
           <button type="button" style={chip(false)} onClick={() => setShown((n) => n + PAGE)}>
-            {L(lang, "আরও দেখুন", "Show more")} ({list.length - shown})
+            আরও দেখুন ({bnDigits(list.length - shown)})
           </button>
         </p>
       )}

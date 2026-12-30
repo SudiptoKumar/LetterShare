@@ -46,7 +46,7 @@ Letter Share is a Bengali heritage letter platform with two halves that share on
 ## History
 
 - **2024:** Letter Share started. It is the author's oldest project.
-- **December 2026:** revived and rebuilt as a Bengali heritage letter platform, with Firebase login, Neon data, a social letter feed, 2,057 stamp designs, and 40 preset avatars. December 2026 is the revival date, not the start date.
+- **December 2026:** revived and rebuilt as a Bengali heritage letter platform, with Firebase login, Neon data, a social letter feed, 1,695 single stamp designs, and 40 preset avatars. December 2026 is the revival date, not the start date.
 
 ## Features
 
@@ -54,7 +54,7 @@ Letter Share is a Bengali heritage letter platform with two halves that share on
 - **Anonymous or visible sending:** the sender chooses, and the receiver chooses again when replying.
 - **Writing replay:** watch a letter being typed, with scrubber, pause, and 0.5x, 1x, 2x, 4x speeds. Sender can turn it off per letter.
 - **17 letter papers:** Classic Chithi, Inland Letter, Alpana, Shapla, Monsoon, Midnight, Love Letter, Ruled Notebook, Torn Vintage, Airmail, Soft Cream, Yellow Note, Eid, Birthday, Thank You, Sorry, and Congratulations.
-- **2,057 free stamps:** the Bangladesh collection from independence to today, searchable by year, category, type and theme. Pick your stamp in the composer, or get a random one. Browse the full collection at [/stamps](https://lettershare.vercel.app/stamps).
+- **1,695 free single stamps:** no souvenir sheets, mini sheets, se-tenant blocks, first day covers, full panes, multi-stamp images, or visually similar near-duplicates. Bangla names, labels, categories, types, themes and details; searchable by year, category, type and theme. Pick your stamp in the composer, or get a random one. Browse the full collection at [/stamps](https://lettershare.vercel.app/stamps).
 - **Bangla and English handwriting:** Galada for Bangla, Caveat and Kalam for English, with Noto Serif Bengali and Hind Siliguri for reading.
 - **Hint credits, never money:** 2 free credits on a new account, earn more by watching a rewarded ad, spend 1 credit to reveal a coarse hint about an anonymous sender. Only with the sender's clear consent.
 - **Social feed:** All, Following, and Trending tabs, reactions with real counts, comments, comment replies, comment reactions, saves, follows, and search.
@@ -123,14 +123,14 @@ npm run build
 - `components/` - envelope, letter paper, stamp, wax seal, Alpana divider, share sheet, comment thread, avatar picker.
 - `lib/` - store, Neon access and auto migrations, auth, hints, stamps, avatars, themes, share cards, Open Graph rendering.
 - `db/` - Neon schema and migrations. The server applies them automatically and idempotently.
-- `public/` - logo kit, favicons, 40 avatars, 2,057 stamps, email artwork.
+- `public/` - logo kit, favicons, 40 avatars, 1,695 single stamps, email artwork.
 - `assets/` - bundled Bangla fonts for share card rendering.
 - `docs/` - database matrix, stamp sources, social feed notes, email templates, screenshots.
 - `tests/` - persistence, privacy, username, avatar, stamp, share, and migration tests.
 
 ## Credits and data
 
-- **Stamps:** 2,057 real stamp designs in the app: legacy 100 (43 public domain Wikimedia Commons British India / Pakistan era, 7 Bangladesh 1971 supplied by the author, 50 Bangladesh 1972-2000) plus 1,957 Bangladesh 1971-2026 catalogue designs, deduplicated from 2,266 catalogue entries to 2,028 unique designs. Bangladesh stamp image license NOT VERIFIED under the 60-year government-work term. Full sources, dataset and missing list in [docs/stamps-sources.md](docs/stamps-sources.md).
+- **Stamps:** 1,695 real single stamp designs in the app: legacy 100 (43 public domain Wikimedia Commons British India / Pakistan era, 7 Bangladesh 1971 supplied by the author, 50 Bangladesh 1972-2000) plus 1,595 Bangladesh 1971-2026 catalogue singles. Removed 275 multi-stamp items and 87 visually similar near-duplicates, keeping one best clear image per design. All visible stamp text is Bangla. Bangladesh stamp image license NOT VERIFIED under the 60-year government-work term. Full sources, dataset and missing list in [docs/stamps-sources.md](docs/stamps-sources.md).
 - **Fonts:** Noto Serif Bengali, Hind Siliguri, Galada, Playfair Display, Inter, Caveat, and Kalam, all SIL Open Font License 1.1. Details in [FONTS.md](FONTS.md).
 - **Logo and avatars:** red stamp logo kit and 40 SVG avatars supplied by the author, used exactly as supplied.
 - **Design:** Bengali heritage system built for this project: Alpana geometry, paper, ink, wax, thread, and postmark, with restraint.

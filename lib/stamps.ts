@@ -1,13 +1,15 @@
-// Real stamp collection. Legacy 100: 7 supplied by Karn (1971 Bangladesh),
-// 43 public-domain Wikimedia Commons British India / Pakistan era, and 50 real
-// Bangladesh stamps 1972-2000. Plus the full Bangladesh 1971-2026 catalogue
-// collection in stamps-bd.json (unique designs, variants deduplicated).
+// Single stamps only: 1,695 designs. Legacy 100 plus 1,595 Bangladesh
+// catalogue singles. Souvenir/mini/se-tenant/FDC/full-pane/multi-stamp images
+// and 87 visually similar near-duplicates were removed; see
+// docs/stamps-single-report.json. All visible stamp text is Bangla.
 // Sources and licence status: docs/stamps-sources.md. Bangladesh stamp image
 // licence is NOT VERIFIED (60-year government-work term); never claim free.
 import bdStamps from "./stamps-bd.json" with { type: "json" };
+import stampAliases from "./stamp-aliases.json" with { type: "json" };
 export interface StampDef {
   id: string; nameBn: string; nameEn: string; year: number; theme: string; image: string;
   category?: string; type?: string; issue?: string; faceValue?: string; sourceUrl?: string;
+  categoryBn?: string; typeBn?: string; issueBn?: string; faceValueBn?: string;
 }
 const LEGACY_STAMPS: StampDef[] = [
   { id: "bd-flag-1971", nameBn: "স্বাধীনতার পতাকা", nameEn: "Flag of Independence", year: 1971, theme: "মুক্তিযুদ্ধ", image: "/stamps/01.webp" },
@@ -111,32 +113,37 @@ const LEGACY_STAMPS: StampDef[] = [
   { id: "bd-99-2000", nameBn: "মৌমাছি", nameEn: "Eastern Honeybee", year: 2000, theme: "প্রাণী", image: "/stamps/99.webp" },
   { id: "bd-100-2000", nameBn: "কোঁচ বক", nameEn: "Indian Pond Heron", year: 2000, theme: "পাখি", image: "/stamps/100.webp" },
 ];
-export const STAMPS: StampDef[] = [...LEGACY_STAMPS, ...(bdStamps as StampDef[])];
+export const STAMPS: StampDef[] = [
+  ...LEGACY_STAMPS.map((s) => ({ ...s, category: "Old collection", type: "Stamp", categoryBn: "পুরোনো সংগ্রহ", typeBn: "একক ডাকটিকিট" })),
+  ...(bdStamps as StampDef[]),
+];
 export const STAMP_COUNT = STAMPS.length;
+export const bnDigits = (value: number | string) => String(value).replace(/[0-9]/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]);
 export const STAMP_YEARS = Array.from(new Set(STAMPS.map((s) => s.year))).sort((a, b) => a - b);
 export const STAMP_THEMES = Array.from(new Set(STAMPS.map((s) => s.theme))).sort();
-export const STAMP_CATEGORIES = Array.from(new Set(STAMPS.map((s) => s.category ?? "Old collection"))).sort();
-export const STAMP_TYPES = Array.from(new Set(STAMPS.map((s) => s.type ?? "Stamp"))).sort();
+export const STAMP_CATEGORIES = Array.from(new Set(STAMPS.map((s) => s.categoryBn ?? "পুরোনো সংগ্রহ"))).sort();
+export const STAMP_TYPES = Array.from(new Set(STAMPS.map((s) => s.typeBn ?? "একক ডাকটিকিট"))).sort();
 export function filterStamps(q: string, year: string, theme: string, category: string, type: string): StampDef[] {
   const needle = q.trim().toLowerCase();
   return STAMPS.filter((s) =>
     (year === "all" || s.year === Number(year)) &&
     (theme === "all" || s.theme === theme) &&
-    (category === "all" || (s.category ?? "Old collection") === category) &&
-    (type === "all" || (s.type ?? "Stamp") === type) &&
-    (!needle || `${s.nameBn} ${s.nameEn} ${s.year} ${s.theme} ${s.category ?? ""} ${s.type ?? ""} ${s.issue ?? ""} ${s.faceValue ?? ""}`.toLowerCase().includes(needle)));
+    (category === "all" || (s.categoryBn ?? "পুরোনো সংগ্রহ") === category) &&
+    (type === "all" || (s.typeBn ?? "একক ডাকটিকিট") === type) &&
+    (!needle || `${s.nameBn} ${s.nameEn} ${s.year} ${s.theme} ${s.categoryBn ?? ""} ${s.typeBn ?? ""} ${s.issueBn ?? ""} ${s.faceValueBn ?? ""} ${s.category ?? ""} ${s.type ?? ""} ${s.issue ?? ""} ${s.faceValue ?? ""}`.toLowerCase().includes(needle)));
 }
 export const STAMP_IDS = STAMPS.map((s) => s.id);
+const ALIASES = stampAliases as Record<string, string>;
 export function getStamp(id?: string | null): StampDef | null {
   if (!id) return null;
-  return STAMPS.find((s) => s.id === id) ?? null;
+  const canonical = ALIASES[id] ?? id;
+  return STAMPS.find((s) => s.id === canonical) ?? null;
 }
 /** "random" (or missing/invalid) resolves to a real stamp id at send time. */
 export function resolveStampId(id?: string | null, rand: () => number = Math.random): string {
   const found = getStamp(id);
   if (found) return found.id;
-  const singles = STAMPS.filter((s) => !s.type || s.type === "Stamp");
-  return singles[Math.floor(rand() * singles.length)].id;
+  return STAMPS[Math.floor(rand() * STAMPS.length)].id;
 }
 export function isValidStampChoice(id?: string | null): boolean {
   return id === "random" || !!getStamp(id);
