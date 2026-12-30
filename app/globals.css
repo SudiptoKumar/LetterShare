@@ -2022,3 +2022,248 @@ h1{font-size:34px} h2{font-size:24px} h3{font-size:18px}
 .avatar-choice{min-width:0;min-height:0;width:100%}
 .avatar-choice img{max-width:100%;height:auto}
 @media (max-width:560px){.avatar-picker{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* ===== Letter Share refinement pass ===== */
+html,
+body,
+a,
+button,
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a,
+button,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+button:focus:not(:focus-visible),
+a:focus:not(:focus-visible),
+[role="button"]:focus:not(:focus-visible) {
+  outline: none;
+}
+
+button:not(:disabled),
+a,
+[role="button"] {
+  transition:
+    transform 180ms var(--ease, cubic-bezier(.22,.9,.28,1)),
+    color 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    opacity 180ms ease;
+}
+
+button:active:not(:disabled),
+a.btn:active,
+a.nav-write-link:active,
+.icon-btn:active,
+.feed-action:active {
+  transform: translateY(1px) scale(.975);
+}
+
+button[aria-busy="true"] {
+  cursor: progress;
+}
+
+button[aria-busy="true"] svg {
+  animation: action-busy .8s linear infinite;
+}
+
+@keyframes action-busy { to { transform: rotate(360deg); } }
+
+.loading-state {
+  min-height: 132px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--paper);
+  box-shadow: var(--shadow-paper);
+}
+
+.loading-postmark {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  color: var(--primary);
+  animation: loading-postmark 1.4s ease-in-out infinite;
+}
+
+.loading-postmark::before,
+.loading-postmark::after,
+.loading-postmark span {
+  content: "";
+  display: block;
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.loading-postmark::before { transform: translateY(-14px); }
+.loading-postmark::after { transform: translateY(14px); }
+.loading-postmark span { transform: translateX(14px); }
+
+@keyframes loading-postmark {
+  0%, 100% { transform: rotate(-12deg) scale(.94); opacity: .55; }
+  50% { transform: rotate(12deg) scale(1.06); opacity: 1; }
+}
+
+.app-header {
+  background: rgba(247, 240, 225, .94);
+  border-bottom: 1px solid rgba(92, 74, 54, .12);
+  box-shadow: 0 6px 22px rgba(90, 58, 28, .06);
+  backdrop-filter: blur(12px);
+}
+
+[data-theme="dark"] .app-header {
+  background: rgba(23, 19, 16, .94);
+  border-bottom-color: rgba(243, 233, 215, .12);
+}
+
+.app-nav a.nav-write-link {
+  gap: 7px;
+  padding-inline: 15px;
+  background: var(--wax, var(--primary));
+  color: #fff8e9;
+  box-shadow: 0 7px 16px rgba(140, 47, 57, .2);
+}
+
+.app-nav a.nav-write-link:hover {
+  background: var(--primary-hover);
+  color: #fff8e9;
+  transform: translateY(-1px);
+}
+
+.hero {
+  min-height: min(740px, calc(100svh - var(--header-height)));
+  justify-content: center;
+  padding-block: clamp(52px, 8vh, 88px) clamp(42px, 7vh, 70px);
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 18px 8px;
+  border: 1px solid rgba(166, 58, 46, .18);
+  border-radius: 28px;
+  pointer-events: none;
+}
+
+.hero-alpona {
+  top: 51%;
+  width: min(1060px, 150vw);
+  height: min(1060px, 150vw);
+  max-width: none;
+  object-fit: cover;
+  transform: translate(-50%, -50%) rotate(-7deg) scale(1.04);
+  opacity: .16;
+  animation: hero-doodle-drift 24s ease-in-out infinite alternate;
+}
+
+@keyframes hero-doodle-drift {
+  from { transform: translate(-50%, -50%) rotate(-7deg) scale(1.03); }
+  to { transform: translate(-50%, -50%) rotate(-3deg) scale(1.1); }
+}
+
+.hero-title {
+  text-shadow: 0 2px 0 rgba(255, 253, 246, .6), 0 10px 24px rgba(90, 58, 28, .08);
+}
+
+.hero-postcard {
+  width: min(560px, calc(100% - 20px));
+  margin-block: 18px 8px;
+  border-radius: 22px;
+  border-color: rgba(92, 74, 54, .34);
+  box-shadow: 0 2px 0 rgba(255, 253, 246, .8), 0 18px 44px rgba(90, 58, 28, .16), 0 2px 0 rgba(166, 58, 46, .14);
+  transform: rotate(-1deg);
+  transition: transform 260ms var(--ease), box-shadow 260ms ease;
+}
+
+.hero-postcard:hover,
+.hero-postcard:focus-within {
+  transform: translateY(-5px) rotate(0deg);
+  box-shadow: 0 2px 0 rgba(255, 253, 246, .8), 0 24px 52px rgba(90, 58, 28, .2), 0 2px 0 rgba(166, 58, 46, .18);
+}
+
+.hero-postcard::after {
+  content: "হৃদয়ের ডাকঘর  ·  LETTER SHARE";
+  position: absolute;
+  right: 18px;
+  bottom: 10px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  opacity: .72;
+  pointer-events: none;
+}
+
+.hero-ctas .btn {
+  min-width: 204px;
+  box-shadow: 0 8px 18px rgba(90, 58, 28, .1);
+}
+
+.theme-strip {
+  grid-auto-columns: clamp(168px, 24vw, 236px);
+  gap: 12px;
+  padding: 8px 2px 14px;
+}
+
+.theme-strip > a {
+  transition: transform 220ms var(--ease), filter 220ms ease;
+}
+
+.theme-strip > a:hover {
+  transform: translateY(-4px);
+  filter: saturate(1.04);
+}
+
+.theme-strip > a .letter-paper-compact {
+  min-height: 188px;
+  padding: 14px;
+  border-radius: 14px;
+}
+
+.theme-strip > a .letter-subject {
+  font-size: 17px;
+  margin-bottom: 8px;
+}
+
+.theme-strip > a .letter-body {
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-line-clamp: 3;
+}
+
+@media (max-width: 719px) {
+  .hero {
+    min-height: min(700px, calc(100svh - var(--header-height)));
+    padding-block: 44px 36px;
+  }
+
+  .hero::before { inset: 10px 4px; border-radius: 22px; }
+  .hero-alpona { width: 185vw; height: 185vw; opacity: .13; }
+  .hero-postcard { width: min(520px, calc(100% - 8px)); }
+  .hero-postcard::after { right: 12px; bottom: 7px; font-size: 8px; }
+  .theme-strip { grid-auto-columns: minmax(154px, 48vw); gap: 10px; }
+  .theme-strip > a .letter-paper-compact { min-height: 168px; padding: 12px; }
+  .theme-strip > a .letter-subject { font-size: 16px; }
+  .theme-strip > a .letter-body { font-size: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-alpona,
+  .loading-postmark { animation: none; }
+  button:not(:disabled),
+  a,
+  [role="button"] { transition: none; }
+}

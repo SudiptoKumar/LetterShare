@@ -10,7 +10,6 @@ import {
   MessageCircle,
   Moon,
   Newspaper,
-  PenLine,
   Sun,
   Users,
   X,
@@ -20,12 +19,13 @@ import { AlpanaDivider } from "./AlpanaDivider";
 import { BrandLogo } from "./BrandLogo";
 import { LanguageToggle } from "./LanguageToggle";
 import { AvatarDisplay } from "./PresetAvatar";
+import { FeatherIcon } from "./FeatherIcon";
 import { useMe } from "./screens/ui";
 
 const NAV = [
   { href: "/mailbox", key: "nav.mailbox", Icon: Mailbox },
   { href: "/feed", key: "nav.feed", Icon: Newspaper },
-  { href: "/compose", key: "nav.write", Icon: PenLine },
+  { href: "/compose", key: "nav.write", Icon: FeatherIcon },
   { href: "/people", key: "nav.people", Icon: Users },
   { href: "/messages", key: "nav.messages", Icon: MessageCircle },
   { href: "/stamps", key: "nav.stamps", Icon: Mailbox },
@@ -34,7 +34,7 @@ const NAV = [
 const BOTTOM_NAV = [
   { href: "/", key: "nav.home", Icon: Mailbox },
   { href: "/feed", key: "nav.feed", Icon: Newspaper },
-  { href: "/compose", key: "nav.write", Icon: PenLine },
+  { href: "/compose", key: "nav.write", Icon: FeatherIcon },
   { href: "/mailbox", key: "nav.mailbox", Icon: Mailbox },
   { href: "/profile", key: "nav.profile", Icon: Users },
 ];
@@ -101,12 +101,14 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
 
           <nav className="app-nav" aria-label={t("nav.menu")}>
-            {NAV.map(({ href, key }) => (
+            {NAV.map(({ href, key, Icon }) => (
               <Link
                 key={href}
                 href={href}
+                className={href === "/compose" ? "nav-write-link" : undefined}
                 aria-current={isCurrent(pathname, href) ? "page" : undefined}
               >
+                {href === "/compose" && <Icon size={18} aria-hidden="true" />}
                 {t(key)}
               </Link>
             ))}
