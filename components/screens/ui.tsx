@@ -165,7 +165,13 @@ export function useMe() {
 
 export function Loading({ text }: { text?: string }) {
   const { lang } = useLang();
-  return <div role="status" style={{ ...card, textAlign: "center", color: C.muted, padding: 40 }}>{text || L(lang, "লোড হচ্ছে…", "Loading…")}</div>;
+  const label = text || L(lang, "পাতা প্রস্তুত হচ্ছে…", "Preparing the page…");
+  return (
+    <div className="loading-state" role="status" aria-label={label}>
+      <span className="loading-postmark" aria-hidden="true"><span /></span>
+      <span className="visually-hidden">{label}</span>
+    </div>
+  );
 }
 export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
   const { lang } = useLang();

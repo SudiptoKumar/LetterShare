@@ -1,13 +1,14 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
-import { Mailbox, PenLine } from "lucide-react";
+import { Mailbox } from "lucide-react";
 import { AlpanaDivider } from "@/components/AlpanaDivider";
 import { Envelope } from "@/components/Envelope";
 import { LetterPaper } from "@/components/LetterPaper";
 import { Postmark } from "@/components/Postcard";
 import { useLang } from "@/lib/i18n";
 import { THEMES } from "@/lib/themes";
+import { FeatherIcon } from "@/components/FeatherIcon";
 
 export default function HomePage() {
   const { lang, t } = useLang();
@@ -24,7 +25,7 @@ export default function HomePage() {
         </div>
         <div className="hero-ctas">
           <Link href="/compose" className="btn btn-primary">
-            <PenLine size={19} aria-hidden="true" />{t("home.ctaWrite")}
+            <FeatherIcon size={20} />{t("home.ctaWrite")}
           </Link>
           <Link href="/mailbox" className="btn btn-parchment">
             <Mailbox size={19} aria-hidden="true" />{t("home.ctaMailbox")}
