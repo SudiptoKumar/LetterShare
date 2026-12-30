@@ -148,21 +148,21 @@ function FeedCard({ letter, lang, signedIn, meUsername }: { letter: AnyRec; lang
             aria-busy={pendingReactions.includes(kind)} disabled={pendingReactions.includes(kind)}
             aria-label={`${L(lang, bn, en)} ${counts[kind] || 0}`} onClick={() => react(kind)}>
             <Icon size={18} aria-hidden="true" />
-            <span>{L(lang, bn, en)}</span>
+            <span className="feed-action-label">{L(lang, bn, en)}</span>
             <strong>{counts[kind] || 0}</strong>
           </button>
         ))}
       </div>
 
-      <div className="feed-actions">
-        <button type="button" className="feed-action" aria-expanded={open} aria-busy={loadingComments} disabled={loadingComments} onClick={toggleComments}>
-          <MessageCircle size={17} aria-hidden="true" />{L(lang, "মন্তব্য", "Comments")}{commentCount ? ` ${commentCount}` : ""}
+      <div className="feed-actions" aria-label={L(lang, "পোস্টের কাজ", "Post actions")}>
+        <button type="button" className="feed-action feed-icon-action" title={L(lang, "মন্তব্য", "Comments")} aria-label={`${L(lang, "মন্তব্য", "Comments")}${commentCount ? ` ${commentCount}` : ""}`} aria-expanded={open} aria-busy={loadingComments} disabled={loadingComments} onClick={toggleComments}>
+          <MessageCircle size={18} aria-hidden="true" /><span className="feed-action-label">{L(lang, "মন্তব্য", "Comments")}</span>{commentCount ? <strong>{commentCount}</strong> : null}
         </button>
-        <button type="button" className="feed-action" aria-expanded={shareOpen} onClick={() => setShareOpen(!shareOpen)}>
-          <Share2 size={17} aria-hidden="true" />{L(lang, "শেয়ার", "Share")}
+        <button type="button" className="feed-action feed-icon-action" title={L(lang, "শেয়ার", "Share")} aria-label={L(lang, "শেয়ার", "Share")} aria-expanded={shareOpen} onClick={() => setShareOpen(!shareOpen)}>
+          <Share2 size={18} aria-hidden="true" /><span className="feed-action-label">{L(lang, "শেয়ার", "Share")}</span>
         </button>
-        <button type="button" className="feed-action" aria-pressed={saved} aria-busy={pendingSave} disabled={pendingSave} onClick={toggleSave}>
-          <Bookmark size={17} aria-hidden="true" fill={saved ? "currentColor" : "none"} />{saved ? L(lang, "সংরক্ষিত", "Saved") : L(lang, "সংরক্ষণ", "Save")}
+        <button type="button" className="feed-action feed-icon-action" title={saved ? L(lang, "সংরক্ষিত", "Saved") : L(lang, "সংরক্ষণ", "Save")} aria-label={saved ? L(lang, "সংরক্ষিত", "Saved") : L(lang, "সংরক্ষণ", "Save")} aria-pressed={saved} aria-busy={pendingSave} disabled={pendingSave} onClick={toggleSave}>
+          <Bookmark size={18} aria-hidden="true" fill={saved ? "currentColor" : "none"} /><span className="feed-action-label">{saved ? L(lang, "সংরক্ষিত", "Saved") : L(lang, "সংরক্ষণ", "Save")}</span>
         </button>
       </div>
 

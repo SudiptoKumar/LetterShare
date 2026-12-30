@@ -1,6 +1,7 @@
 "use client";
 import React, { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import LetterPaper from "@/components/LetterPaper";
 import TemplatePicker from "@/components/TemplatePicker";
@@ -257,48 +258,35 @@ function Composer() {
         placeholder={L(lang, "প্রিয়…", "Dear…")} />
       <p style={{ color: C.muted, fontSize: 13, margin: "6px 0 0" }}>{body.length} / 6000{draftSaved ? ` · ${draftSaved}` : ""}</p>
 
-      <fieldset style={{ border: "none", padding: 0, margin: "18px 0 0" }}>
-        <legend style={{ fontWeight: 600, fontSize: 14, marginBottom: 8 }}>{L(lang, "আপনার পরিচয়", "Your identity")}</legend>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <button type="button" style={chip(identity === "anonymous")} aria-pressed={identity === "anonymous"} onClick={() => setIdentity("anonymous")}>{L(lang, "বেনামী", "Anonymous")}</button>
-          <button type="button" style={chip(identity === "visible")} aria-pressed={identity === "visible"} onClick={() => setIdentity("visible")}>{L(lang, "নাম দেখিয়ে", "Show my name")}</button>
+      <details className="compose-advanced">
+        <summary>{L(lang, "আরও সেটিংস", "More settings")} <span>{L(lang, "পরিচয়, উত্তর ও সাজসজ্জা", "Identity, replies and styling")}</span></summary>
+        <div className="compose-advanced-body">
+          <fieldset style={{ border: "none", padding: 0, margin: 0 }}>
+            <legend style={{ fontWeight: 600, fontSize: 14, marginBottom: 8 }}>{L(lang, "আপনার পরিচয়", "Your identity")}</legend>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <button type="button" style={chip(identity === "anonymous")} aria-pressed={identity === "anonymous"} onClick={() => setIdentity("anonymous")}>{L(lang, "বেনামী", "Anonymous")}</button>
+              <button type="button" style={chip(identity === "visible")} aria-pressed={identity === "visible"} onClick={() => setIdentity("visible")}>{L(lang, "নাম দেখিয়ে", "Show my name")}</button>
+            </div>
+            {identity === "visible" && state !== "in" && (
+              <p style={{ color: C.primary, fontSize: 14, lineHeight: 1.6 }}>{L(lang, "নাম দেখাতে সাইন ইন লাগবে।", "Showing your name needs sign-in.")} <Link href="/signin?next=/compose" style={{ color: C.primary, fontWeight: 700 }}>{L(lang, "সাইন ইন করুন", "Sign in")}</Link></p>
+            )}
+          </fieldset>
+          <Toggle checked={replyAllowed} onChange={setReplyAllowed} labelText={L(lang, "উত্তর দেওয়ার অনুমতি", "Allow a reply")} hint={L(lang, "প্রাপক চাইলে উত্তর দিতে পারবেন।", "The recipient can reply if they choose.")} />
+          <Toggle checked={allowHints} onChange={(v) => { setAllowHints(v); persistPrefs({ allowHints: v }); }} labelText={L(lang, "ডিভাইস ইঙ্গিত", "Device hints")} hint={L(lang, "শুধু মোটামুটি ডিভাইস ও নেটওয়ার্ক তথ্য।", "Only coarse device and network details.")} />
+          <Toggle checked={replayOn} onChange={(v) => { setReplayOn(v); persistPrefs({ replayOn: v }); if (!v) eventsRef.current = []; startRef.current = Date.now(); }}
+            labelText={L(lang, "লেখার রিপ্লে", "Writing replay")} hint={L(lang, "প্রাপক লেখাটি তৈরি হতে দেখতে পারবেন।", "Let the recipient watch the letter being written.")} />
+          <p style={{ ...label, marginTop: 8 }}>{L(lang, "কাগজের থিম", "Paper theme")}</p>
+          <TemplatePicker value={theme} onChange={setTheme} lang={lang} />
+          <StampPicker value={stampId} onChange={setStampId} lang={lang} />
+          <p style={{ ...label, marginTop: 20 }}>{L(lang, "হাতের লেখার ফন্ট", "Handwriting font")}</p>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            {FONTS.map((f) => (
+              <button key={f.id} type="button" aria-pressed={fontId === f.id} onClick={() => setFontId(f.id)}
+                style={{ ...chip(fontId === f.id), fontFamily: f.family, fontSize: 18 }}>{f.name}</button>
+            ))}
+          </div>
         </div>
-        {identity === "visible" && state !== "in" && (
-          <p style={{ color: C.primary, fontSize: 14, lineHeight: 1.6 }}>{L(lang, "নাম দেখাতে সাইন ইন লাগবে।", "Showing your name needs sign-in.")} <Link href="/signin?next=/compose" style={{ color: C.primary, fontWeight: 700 }}>{L(lang, "সাইন ইন করুন", "Sign in")}</Link></p>
-        )}
-      </fieldset>
-
-      <div role="note" style={{ border: `2px solid ${C.primary}`, borderRadius: 10, padding: "12px 14px", marginTop: 18, background: C.canvas }}>
-        <strong style={{ display: "block", lineHeight: 1.6 }}>{allowHints
-          ? L(lang, "ইঙ্গিত চালু আছে (ডিফল্ট)", "Hints are ON by default for this letter")
-          : L(lang, "ইঙ্গিত বন্ধ আছে", "Hints are OFF for this letter")}</strong>
-        <span style={{ color: C.muted, fontSize: 14, lineHeight: 1.65, display: "block", marginTop: 4 }}>
-          {L(lang, "চালু থাকলে প্রাপক ১ ক্রেডিট দিয়ে আপনার ডিভাইসের ধরন, মোটামুটি এলাকা ও নেটওয়ার্কের ধরন জানতে পারবেন। কখনো সঠিক ঠিকানা, আইপি, পরিচয় বা ফোন নম্বর নয়। পাঠানোর আগে নিচের সুইচে বন্ধ করতে পারবেন, আর আপনার পছন্দটি মনে রাখা হবে।", "When on, the receiver may unlock hints with 1 credit: your device type, coarse area and network type. Never exact location, IP, identity or phone. Turn it off below before sending; your choice is remembered for next time.")}
-        </span>
-        <Toggle checked={allowHints} onChange={(v) => { setAllowHints(v); persistPrefs({ allowHints: v }); }} labelText={L(lang, "ইঙ্গিত চালু রাখুন", "Hints on for this letter")} />
-      </div>
-      <Toggle checked={replyAllowed} onChange={setReplyAllowed} labelText={L(lang, "উত্তর দেওয়ার অনুমতি", "Allow a reply")} hint={L(lang, "প্রাপক উত্তর দিতে পারবেন, পরিচয় না জানিয়েও।", "The recipient can reply, without revealing who you are.")} />
-      <div role="note" style={{ border: `1px solid ${C.border}`, borderRadius: 10, padding: "12px 14px", marginTop: 8, background: C.canvas }}>
-        <strong style={{ display: "block", lineHeight: 1.6 }}>{replayOn
-          ? L(lang, "লেখার রিপ্লে চালু আছে (ডিফল্ট)", "Writing replay is ON by default")
-          : L(lang, "লেখার রিপ্লে বন্ধ আছে", "Writing replay is OFF")}</strong>
-        <span style={{ color: C.muted, fontSize: 14, lineHeight: 1.65, display: "block", marginTop: 4 }}>
-          {L(lang, "চালু থাকলে আপনার টাইপিং, মুছে ফেলা শব্দসহ, রেকর্ড হবে এবং প্রাপক লেখাটি তৈরি হতে দেখতে পারবেন। বন্ধ করলে কোনো রেকর্ড থাকবে না। আপনার পছন্দটি মনে রাখা হবে।", "When on, your typing, including deleted words, is recorded and the recipient can watch the letter being written. Turn it off and nothing is recorded. Your choice is remembered for next time.")}
-        </span>
-        <Toggle checked={replayOn} onChange={(v) => { setReplayOn(v); persistPrefs({ replayOn: v }); if (!v) eventsRef.current = []; startRef.current = Date.now(); }}
-          labelText={L(lang, "লেখার রিপ্লে", "Writing replay")} />
-      </div>
-
-      <p style={{ ...label, marginTop: 20 }}>{L(lang, "কাগজের থিম", "Paper theme")}</p>
-      <TemplatePicker value={theme} onChange={setTheme} lang={lang} />
-      <StampPicker value={stampId} onChange={setStampId} lang={lang} />
-      <p style={{ ...label, marginTop: 20 }}>{L(lang, "হাতের লেখার ফন্ট", "Handwriting font")}</p>
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        {FONTS.map((f) => (
-          <button key={f.id} type="button" aria-pressed={fontId === f.id} onClick={() => setFontId(f.id)}
-            style={{ ...chip(fontId === f.id), fontFamily: f.family, fontSize: 18 }}>{f.name}</button>
-        ))}
-      </div>
+      </details>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 26 }}>
         <button type="button" style={{ ...btnGhost, flex: "1 1 160px" }} disabled={busy} onClick={saveDraft}>
           {L(lang, "খসড়া সংরক্ষণ", "Save draft")}
@@ -307,9 +295,6 @@ function Composer() {
       <button type="submit" style={{ ...btn, width: "100%", marginTop: 12, opacity: busy ? 0.65 : 1 }} disabled={busy}>
         {busy ? L(lang, "পাঠাচ্ছি…", "Sending…") : isPublic ? L(lang, "প্রকাশ করুন", "Publish letter") : L(lang, "চিঠি পাঠান", "Send letter")}
       </button>
-      <p style={{ color: C.muted, fontSize: 13, lineHeight: 1.65, textAlign: "center" }}>
-        {L(lang, "বেনামী মানে প্রাপক নাম দেখবেন না; অপব্যবহার রোধে সার্ভিস প্রেরণের রেকর্ড রাখতে পারে।", "Anonymous means the recipient sees no name; the service may keep sending records to prevent abuse.")}
-      </p>
     </form>
   );
 
@@ -326,6 +311,7 @@ function Composer() {
   return (
     <main style={wrap}>
       <PageHead title={L(lang, "চিঠি লিখুন", "Write a letter")} subText={L(lang, "কিছু কথা চিঠিতেই সুন্দর।", "Some words deserve a letter.")} />
+      <div className="compose-doodle" aria-hidden="true"><Image src="/alpona-hero.svg" alt="" width={190} height={190} /></div>
       <div className="ls-compose-tabs" style={{ display: "flex", gap: 8, marginBottom: 16 }}>
         <button type="button" style={chip(mobileTab === "write")} aria-pressed={mobileTab === "write"} onClick={() => setMobileTab("write")}>{L(lang, "লিখুন", "Write")}</button>
         <button type="button" style={chip(mobileTab === "preview")} aria-pressed={mobileTab === "preview"} onClick={() => setMobileTab("preview")}>{L(lang, "প্রিভিউ", "Preview")}</button>

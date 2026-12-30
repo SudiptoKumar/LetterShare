@@ -302,27 +302,26 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
                 <button key={kind} type="button" className="feed-action feed-reaction"
                   aria-pressed={myReactions.includes(kind)} disabled={busy === "reaction"}
                   aria-label={`${L(lang, bn, en)} ${counts[kind] || 0}`} onClick={() => onReact(kind)}>
-                  <Icon size={18} aria-hidden="true" /><span>{L(lang, bn, en)}</span><strong>{counts[kind] || 0}</strong>
+                  <Icon size={18} aria-hidden="true" /><span className="feed-action-label">{L(lang, bn, en)}</span><strong>{counts[kind] || 0}</strong>
                 </button>
               ))}
             </div>
-            <div className="feed-actions">
+            <div className="feed-actions" aria-label={L(lang, "চিঠির কাজ", "Letter actions")}>
               {isPublic && (
-                <a className="feed-action" href="#letter-comments">
-                  <MessageCircle size={17} aria-hidden="true" />{L(lang, "মন্তব্য", "Comments")}{comments.length ? ` ${comments.length}` : ""}
+                <a className="feed-action feed-icon-action" href="#letter-comments" title={L(lang, "মন্তব্য", "Comments")} aria-label={`${L(lang, "মন্তব্য", "Comments")}${comments.length ? ` ${comments.length}` : ""}`}>
+                  <MessageCircle size={18} aria-hidden="true" /><span className="feed-action-label">{L(lang, "মন্তব্য", "Comments")}</span>{comments.length ? <strong>{comments.length}</strong> : null}
                 </a>
               )}
-              <button type="button" className="feed-action" aria-expanded={shareOpen} onClick={() => setShareOpen(!shareOpen)}>
-                <Share2 size={17} aria-hidden="true" />{L(lang, "শেয়ার", "Share")}
+              <button type="button" className="feed-action feed-icon-action" title={L(lang, "শেয়ার", "Share")} aria-label={L(lang, "শেয়ার", "Share")} aria-expanded={shareOpen} onClick={() => setShareOpen(!shareOpen)}>
+                <Share2 size={18} aria-hidden="true" /><span className="feed-action-label">{L(lang, "শেয়ার", "Share")}</span>
               </button>
-              <button type="button" className="feed-action" aria-pressed={saved} disabled={busy === "save"} onClick={onSave}>
-                <Bookmark size={17} aria-hidden="true" fill={saved ? "currentColor" : "none"} />
-                {saved ? L(lang, "সংরক্ষিত", "Saved") : L(lang, "সংরক্ষণ", "Save")}
+              <button type="button" className="feed-action feed-icon-action" title={saved ? L(lang, "সংরক্ষিত", "Saved") : L(lang, "সংরক্ষণ", "Save")} aria-label={saved ? L(lang, "সংরক্ষিত", "Saved") : L(lang, "সংরক্ষণ", "Save")} aria-pressed={saved} disabled={busy === "save"} onClick={onSave}>
+                <Bookmark size={18} aria-hidden="true" fill={saved ? "currentColor" : "none"} /><span className="feed-action-label">{saved ? L(lang, "সংরক্ষিত", "Saved") : L(lang, "সংরক্ষণ", "Save")}</span>
               </button>
-              <button type="button" className="feed-action" disabled={busy === "report"} onClick={onReport}>
-                <Flag size={16} aria-hidden="true" />{L(lang, "রিপোর্ট", "Report")}
+              <button type="button" className="feed-action feed-icon-action" title={L(lang, "রিপোর্ট", "Report")} aria-label={L(lang, "রিপোর্ট", "Report")} disabled={busy === "report"} onClick={onReport}>
+                <Flag size={18} aria-hidden="true" /><span className="feed-action-label">{L(lang, "রিপোর্ট", "Report")}</span>
               </button>
-              {!isPublic && <button type="button" className="feed-action" disabled={busy === "block"} onClick={onBlock}>{L(lang, "প্রেরক ব্লক", "Block sender")}</button>}
+              {!isPublic && <button type="button" className="feed-action feed-icon-action" title={L(lang, "প্রেরক ব্লক", "Block sender")} aria-label={L(lang, "প্রেরক ব্লক", "Block sender")} disabled={busy === "block"} onClick={onBlock}><span aria-hidden="true">⊘</span><span className="feed-action-label">{L(lang, "প্রেরক ব্লক", "Block sender")}</span></button>}
             </div>
 
             <div className="story-share-actions">
