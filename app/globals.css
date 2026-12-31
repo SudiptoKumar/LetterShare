@@ -3294,3 +3294,31 @@ body{background-image:url("/doodle-wallpaper.svg");background-size:360px 360px;b
 .share-icon-circle{width:54px;height:54px;min-width:54px;min-height:54px;aspect-ratio:1/1;flex:0 0 54px;box-sizing:border-box}
 .icon-btn{aspect-ratio:1/1;flex:none}
 .avatar-choice{aspect-ratio:1/1;flex:none}
+
+/* Menu drawer + footer tap states (Karn 2026-12-31): the drawer used to
+   live inside the blurred fixed-height header, whose backdrop-filter made
+   it the containing block for the fixed drawer, trapping it as a blank
+   white box over the page. It now renders outside the header with a
+   scrim. Footer link pills were clipped at the left edge because text
+   sat at padding 0; each link is now centred in its equal cell with the
+   pill fully inside the cell. */
+.app-header{height:auto;min-height:var(--header-height)}
+.mobile-menu-scrim{position:fixed;inset:0;z-index:55;border:0;padding:0;background:rgba(34,26,18,.44);cursor:pointer;animation:menuScrimIn .2s ease both}
+.mobile-menu{position:fixed;top:0;right:0;bottom:0;z-index:60;display:flex;flex-direction:column;width:min(320px,86vw);height:100dvh;box-sizing:border-box;padding:14px 18px calc(24px + env(safe-area-inset-bottom));background:var(--paper);border-left:1px solid var(--border);box-shadow:-18px 0 44px rgba(70,48,24,.22);overflow-y:auto;animation:menuDrawerIn .24s var(--ease) both}
+.mobile-menu-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;margin-bottom:8px}
+.mobile-menu-close{flex:none;width:44px;height:44px}
+.mobile-menu a{display:flex;align-items:center;gap:12px;min-height:52px;padding:12px 10px;border-bottom:1px solid var(--border);border-radius:0;color:var(--ink);font-weight:600;text-decoration:none}
+.mobile-menu a:last-child{border-bottom:0}
+.mobile-menu a:hover,.mobile-menu a:active{background:var(--parchment)}
+.mobile-menu a[aria-current="page"]{color:var(--primary)}
+@keyframes menuDrawerIn{from{transform:translateX(100%)}to{transform:none}}
+@keyframes menuScrimIn{from{opacity:0}to{opacity:1}}
+@media(min-width:900px){.mobile-menu,.mobile-menu-scrim{display:none}}
+@media(prefers-reduced-motion:reduce){.mobile-menu,.mobile-menu-scrim{animation:none}}
+.footer-links-minimal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:6px}
+.footer-links-minimal a{display:inline-flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;min-height:44px;padding:8px 10px;border-radius:999px;text-align:center;white-space:nowrap}
+.footer-links-minimal a:hover{background:rgba(245,233,212,.12)}
+.footer-links-minimal a:active{background:rgba(245,233,212,.2)}
+.footer-links-minimal a[aria-current="page"]{background:rgba(245,233,212,.16);color:#fff8e9}
+.footer-links-minimal a:focus-visible{outline:2px solid var(--footer-ink);outline-offset:2px}
+@media(max-width:420px){.footer-links-minimal{gap:4px}.footer-links-minimal a{padding-inline:6px;font-size:14px}}

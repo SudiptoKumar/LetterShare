@@ -70,6 +70,20 @@ export function AppShell({ children }: { children: ReactNode }) {
     setMenuOpen(false);
   }, [pathname]);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setMenuOpen(false);
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menuOpen]);
+
   function toggleTheme() {
     setDark((prev) => {
       const next = !prev;
@@ -149,13 +163,35 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
 
-        {menuOpen ? (
+        <AlpanaDivider />
+      </header>
+
+      {menuOpen ? (
+        <>
+          <button
+            type="button"
+            className="mobile-menu-scrim"
+            aria-label={t("nav.closeMenu")}
+            onClick={() => setMenuOpen(false)}
+          />
           <nav id="mobile-menu" className="mobile-menu" aria-label={t("nav.menu")}>
+            <div className="mobile-menu-head">
+              <BrandLogo size={38} />
+              <button
+                type="button"
+                className="icon-btn mobile-menu-close"
+                aria-label={t("nav.closeMenu")}
+                onClick={() => setMenuOpen(false)}
+              >
+                <X size={22} aria-hidden="true" />
+              </button>
+            </div>
             {[...NAV, { href: "/settings", key: "nav.settings", Icon: Settings }].map(
               ({ href, key, Icon }) => (
                 <Link
                   key={href}
                   href={href}
+                  onClick={() => setMenuOpen(false)}
                   aria-current={isCurrent(pathname, href) ? "page" : undefined}
                 >
                   <Icon size={20} aria-hidden="true" />
@@ -164,10 +200,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               ),
             )}
           </nav>
-        ) : null}
-
-        <AlpanaDivider />
-      </header>
+        </>
+      ) : null}
 
       <main id="main" className="app-main">
         {children}
@@ -194,10 +228,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             </span>
           </Link>
           <nav aria-label={t("nav.menu")} className="footer-links footer-links-minimal">
-            <Link href="/mailbox">{t("nav.mailbox")}</Link>
-            <Link href="/feed">{t("nav.feed")}</Link>
-            <Link href="/privacy">{t("nav.privacy")}</Link>
-            <Link href="/terms">{t("nav.terms")}</Link>
+            <Link href="/mailbox" aria-current={isCurrent(pathname, "/mailbox") ? "page" : undefined}>{t("nav.mailbox")}</Link>
+            <Link href="/feed" aria-current={isCurrent(pathname, "/feed") ? "page" : undefined}>{t("nav.feed")}</Link>
+            <Link href="/privacy" aria-current={isCurrent(pathname, "/privacy") ? "page" : undefined}>{t("nav.privacy")}</Link>
+            <Link href="/terms" aria-current={isCurrent(pathname, "/terms") ? "page" : undefined}>{t("nav.terms")}</Link>
           </nav>
           <p className="small footer-copyright">© 2024–{new Date().getFullYear()} Letter Share · {t("footer.line")}</p>
         </div>
