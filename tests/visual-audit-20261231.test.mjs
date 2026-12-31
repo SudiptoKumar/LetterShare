@@ -26,7 +26,8 @@ test("karn phone fix: balanced lang pill, perfect nav circle, footer brand",()=>
 test("share icon grid + og avatar clear of stamp",()=>{
   const css=read("app/globals.css");
   assert.match(css,/\.share-icon-grid\{display:grid;grid-template-columns:repeat\(5/);
-  assert.match(css,/\.share-icon-label\{[^}]*white-space:nowrap/);
+  assert.doesNotMatch(read("components/ShareSheet.tsx"),/share-icon-label|storyCardHint/);
+  assert.match(read("components/ShareSheet.tsx"),/aria-label=\{label\}/);
   const sheet=read("components/ShareSheet.tsx");
   assert.match(sheet,/share-icon-grid/);
   assert.doesNotMatch(sheet,/share-pill-label/);
@@ -46,4 +47,23 @@ test("envelope open: letter clear, postmark/stamp fade",()=>{
   assert.match(css,/\.envelope\[data-open="true"\] \.envelope-letter\{transform:translateY\(-40%\)\}/);
   assert.match(css,/hero-postcard:has\(\.envelope\[data-open="true"\]\) \.hero-postmark\{opacity:\.14/);
   assert.match(css,/\.envelope\[data-open="true"\] \.envelope-stamp\{opacity:0/);
+});
+test("footer branding left alignment",()=>{
+  const css=read("app/globals.css");
+  assert.match(css,/\.app-footer-inner\{align-items:flex-start!important;text-align:left!important\}/);
+  assert.match(css,/\.footer-doodles\{justify-content:flex-start/);
+  assert.match(css,/\.footer-copyright\{text-align:left!important/);
+});
+test("author header 2 lines: name+username, bio fade below",()=>{
+  for(const f of ["app/feed/page.tsx","app/letters/[id]/page.tsx","app/people/page.tsx"])
+    assert.match(read(f),/author-line1/);
+  const css=read("app/globals.css");
+  assert.match(css,/\.author-line1\{display:flex;align-items:baseline/);
+  assert.match(css,/\.feed-author-bio\{[^}]*mask-image:linear-gradient/);
+});
+test("bengali doodle wallpaper all pages light/dark",()=>{
+  const css=read("app/globals.css");
+  assert.match(css,/body\{background-image:url\("\/doodle-wallpaper\.svg"\)/);
+  assert.match(css,/\[data-theme="dark"\] body\{background-image:url\("\/doodle-wallpaper-dark\.svg"\)\}/);
+  assert.match(read("public/doodle-wallpaper.svg"),/opacity="0\.075"/);
 });

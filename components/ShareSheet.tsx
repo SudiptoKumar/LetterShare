@@ -699,20 +699,17 @@ export function ShareSheet({
             target={key === "email" || key === "messenger" ? undefined : "_blank"}
             rel="noopener noreferrer">
             <span className="share-icon-circle">{Icon ? <Icon size={26} /> : <Mail size={24} aria-hidden="true" />}</span>
-            <span className="share-icon-label">{label}</span>
           </a>
         ))}
         <button type="button" className="share-icon-option" aria-label={t("share.copyLink")} title={t("share.copyLink")}
           disabled={!!pending} aria-busy={pending === "copy"}
           onClick={() => runPending("copy", copyLink)}>
           <span className="share-icon-circle">{status === t("share.copied") ? <Check size={24} aria-hidden="true" /> : <Copy size={24} aria-hidden="true" />}</span>
-          <span className="share-icon-label">{lang === "bn" ? "কপি" : "Copy"}</span>
         </button>
         <button type="button" className="share-icon-option" aria-label={lang === "bn" ? "Instagram স্টোরি কার্ড" : "Instagram story card"} title={lang === "bn" ? "Instagram স্টোরি কার্ড" : "Instagram story card"}
           disabled={!!pending} aria-busy={pending === "story"}
           onClick={() => runPending("story", downloadStory)}>
           <span className="share-icon-circle"><InstagramIcon size={26} /></span>
-          <span className="share-icon-label">{lang === "bn" ? "স্টোরি" : "Story"}</span>
         </button>
         <button type="button" className="share-icon-option" aria-label={lang === "bn" ? "বর্গ কার্ড 1080" : "Square card 1080"} title={lang === "bn" ? "বর্গ কার্ড 1080" : "Square card 1080"}
           disabled={!!pending} aria-busy={pending === "square"}
@@ -724,18 +721,14 @@ export function ShareSheet({
             } catch { setStatus(t("common.error")); }
           })}>
           <span className="share-icon-circle"><ImageDown size={24} aria-hidden="true" /></span>
-          <span className="share-icon-label">{lang === "bn" ? "বর্গ" : "Square"}</span>
         </button>
         <button type="button" className="share-icon-option" aria-label={t("share.linkCard")} title={t("share.linkCard")}
           disabled={!!pending} aria-busy={pending === "link"}
           onClick={() => runPending("link", downloadLinkCard)}>
           <span className="share-icon-circle"><QrCode size={24} aria-hidden="true" /></span>
-          <span className="share-icon-label">QR</span>
         </button>
       </div>
 
-      <p className="hint">{t("share.storyCardHint")}</p>
-      <p className="hint">{t("share.privateNote")}</p>
       <p className="share-status" role="status" aria-live="polite">{status}</p>
     </section>
   );

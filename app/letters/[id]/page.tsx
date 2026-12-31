@@ -268,13 +268,13 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
                   </Link>
                 : <AvatarDisplay avatarUrl={author?.avatarUrl} avatarId={author?.avatarId} name={authorName} size={46} />}
               <div style={{ flex: 1, minWidth: 0 }}>
-                {author?.username
-                  ? <Link className="feed-author" href={`/me/${author.username}`} style={{ color: "inherit" }}>{authorName}</Link>
-                  : <span className="feed-author">{authorName}</span>}
-                <div className="feed-meta">
-                  {author?.username ? `@${author.username} · ` : ""}
-                  <time dateTime={letter.createdAt} title={fmtDate(letter.createdAt, lang)}>{timeAgo(letter.createdAt, lang)}</time>
-                  {isPublic ? ` · ${L(lang, "পাবলিক চিঠি", "Public letter")}` : ""}
+                <div className="author-line1">
+                  {author?.username
+                    ? <Link className="feed-author" href={`/me/${author.username}`} style={{ color: "inherit" }}>{authorName}</Link>
+                    : <span className="feed-author">{authorName}</span>}
+                  <span className="feed-meta author-username">
+                    {author?.username ? `@${author.username}` : ""}
+                  </span>
                 </div>
                 {author?.bio?.trim() && <p className="feed-author-bio letter-author-bio" title={author.bio.trim()}>{author.bio.trim()}</p>}
               </div>
@@ -315,6 +315,7 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
             {error && <div style={{ marginTop: 16 }}><ErrorBox message={error} /></div>}
 
             <div className="feed-summary" aria-label={L(lang, "চিঠির হিসাব", "Letter activity")}>
+              <time dateTime={letter.createdAt} title={fmtDate(letter.createdAt, lang)}>{timeAgo(letter.createdAt, lang)}{isPublic ? ` · ${L(lang, "পাবলিক চিঠি", "Public letter")}` : ""}</time>
               {reactionTotal > 0 && <span><Heart size={15} aria-hidden="true" />{reactionTotal}</span>}
               {isPublic && comments.length > 0 && <span><MessageCircle size={15} aria-hidden="true" />{comments.length}</span>}
               {Number(letter.views || 0) > 0 && <span><Eye size={15} aria-hidden="true" />{Number(letter.views || 0)} {L(lang, "বার পড়া", "reads")}</span>}

@@ -59,11 +59,12 @@ export default function PeoplePage() {
             <div className="people-card-head">
               <AvatarDisplay avatarUrl={p.avatarUrl} avatarId={p.avatarId} name={p.displayName || p.username} size={52} />
               <div style={{ flex: "1 1 auto", minWidth: 0 }}>
-                <strong style={{ fontSize: 17 }}>{p.displayName || p.name || p.username}</strong>
-                {isSelf(p) && <span className="people-you-badge" style={{ marginLeft: 8, color: C.primary, fontWeight: 700, fontSize: 14 }}>{L(lang, "আপনি", "You")}</span>}
-                <div style={{ color: C.muted }}>@{p.username}</div>
-                {p.bio && <div className="people-bio" title={p.bio} style={{ color: C.muted, fontSize: 14, marginTop: 2 }}>{p.bio}</div>}
-                {typeof p.followers === "number" && <div style={{ color: C.muted, fontSize: 14, marginTop: 2 }}>{p.followers} {L(lang, "অনুসারী", "followers")}</div>}
+                <div className="author-line1">
+                  <strong className="people-name" style={{ fontSize: 17 }}>{p.displayName || p.name || p.username}</strong>
+                  <span className="author-username" style={{ color: C.muted }}>@{p.username}</span>
+                  {isSelf(p) && <span className="people-you-badge" style={{ color: C.primary, fontWeight: 700, fontSize: 14 }}>{L(lang, "আপনি", "You")}</span>}
+                </div>
+                {(p.bio || typeof p.followers === "number") && <div className="people-bio" title={p.bio || undefined} style={{ color: C.muted, fontSize: 14, marginTop: 2 }}>{[p.bio, typeof p.followers === "number" ? `${p.followers} ${L(lang, "অনুসারী", "followers")}` : ""].filter(Boolean).join(" · ")}</div>}
               </div>
               {!isSelf(p) && (
                 <button type="button" className="people-follow-icon" aria-pressed={!!p.following}

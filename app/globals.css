@@ -3209,3 +3209,31 @@ textarea.input,.compose-textarea{background:var(--paper);line-height:1.8}
 .people-card-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 .people-card-actions>*{justify-content:center;text-align:center}
 .people-own-card .people-card-actions{grid-template-columns:minmax(0,1fr)}
+
+/* Footer branding left alignment (Karn 2026-12-31): logo, name, tagline,
+   doodles, links and copyright share one left edge */
+.app-footer-inner{align-items:flex-start!important;text-align:left!important}
+.footer-doodles{justify-content:flex-start;gap:24px;padding-inline-start:2px}
+.footer-brand{align-self:flex-start;margin-inline-start:-8px}
+.footer-links-minimal{width:100%;justify-content:flex-start}
+.footer-links-minimal a{justify-content:flex-start;padding-inline:0}
+.footer-copyright{text-align:left!important;align-self:flex-start}
+
+/* Author header 2 lines (Karn 2026-12-31): name + username same line, bio below one-line fade */
+.author-line1{display:flex;align-items:baseline;gap:8px;min-width:0;white-space:nowrap}
+.author-line1 .feed-author,.author-line1 .people-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.author-username{flex:none;white-space:nowrap}
+.feed-author-bio{margin:2px 0 0;-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
+@media(max-width:480px){.author-line1{gap:6px}.author-username{font-size:13px}}
+
+/* Bengali doodle wallpaper (Karn 2026-12-31): WhatsApp-inbox style, subtle
+   lotus/paisley/shapla/boat/paddy tile behind every page; cards stay solid */
+body{background-image:url("/doodle-wallpaper.svg");background-size:360px 360px;background-repeat:repeat}
+[data-theme="dark"] body{background-image:url("/doodle-wallpaper-dark.svg")}
+@media(max-width:560px){body{background-size:300px 300px}}
+.author-username{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
+.author-line1 .feed-author,.author-line1 .people-name{flex:0 1 auto}
+.author-line1 .feed-author{font-size:15.5px}
+.author-line1 .people-name{font-size:15.5px!important}
+.author-username{font-size:12.5px}
+.feed-profile-top{gap:10px}

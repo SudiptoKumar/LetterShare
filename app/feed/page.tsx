@@ -158,20 +158,21 @@ function FeedCard({ letter, lang, signedIn, meUsername }: { letter: AnyRec; lang
               </Link>
             : <AvatarDisplay avatarUrl={author?.avatarUrl} avatarId={author?.avatarId} name={authorName} size={48} />}
           <div className="feed-profile-identity">
-            {author?.username
-              ? <Link className="feed-author" href={`/me/${author.username}`} style={{ color: "inherit" }}>{authorName}</Link>
-              : <span className="feed-author">{authorName}</span>}
-            <div className="feed-meta">
-              {author?.username ? `@${author.username} · ` : ""}
-              <time dateTime={letter.createdAt} title={fmtDate(letter.createdAt, lang)}>{timeAgo(letter.createdAt, lang)}</time>
+            <div className="author-line1">
+              {author?.username
+                ? <Link className="feed-author" href={`/me/${author.username}`} style={{ color: "inherit" }}>{authorName}</Link>
+                : <span className="feed-author">{authorName}</span>}
+              <span className="feed-meta author-username">
+                {author?.username ? `@${author.username}` : ""}
+              </span>
             </div>
+            {author?.bio?.trim() && <p className="feed-author-bio" title={author.bio.trim()}>{profileBioPreview(author.bio)}</p>}
           </div>
           {!isOwn && author?.username && (
             <FollowButton username={author.username} initialFollowing={!!letter.authorFollowing}
               signedIn={signedIn} lang={lang} onError={setNotice} iconOnly />
           )}
         </div>
-        {author?.bio?.trim() && <p className="feed-author-bio" title={author.bio.trim()}>{profileBioPreview(author.bio)}</p>}
       </div>
 
       <Link href={`/letters/${letter.id}`} className="feed-letter-link" aria-label={letter.subject || "Letter"}>
@@ -180,6 +181,7 @@ function FeedCard({ letter, lang, signedIn, meUsername }: { letter: AnyRec; lang
       </Link>
 
       <div className="feed-summary" aria-label={L(lang, "চিঠির হিসাব", "Letter activity")}>
+        <time dateTime={letter.createdAt} title={fmtDate(letter.createdAt, lang)}>{timeAgo(letter.createdAt, lang)}</time>
         {Number(letter.views || 0) > 0 && <span><Eye size={15} aria-hidden="true" /><strong>{Number(letter.views || 0)}</strong> {L(lang, "বার পড়া", "reads")}</span>}
       </div>
 
