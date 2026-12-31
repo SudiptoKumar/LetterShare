@@ -168,10 +168,10 @@ function FeedCard({ letter, lang, signedIn, meUsername }: { letter: AnyRec; lang
           </div>
           {!isOwn && author?.username && (
             <FollowButton username={author.username} initialFollowing={!!letter.authorFollowing}
-              signedIn={signedIn} lang={lang} onError={setNotice} />
+              signedIn={signedIn} lang={lang} onError={setNotice} iconOnly />
           )}
         </div>
-        {author?.bio?.trim() && <p className="feed-author-bio">{profileBioPreview(author.bio)}</p>}
+        {author?.bio?.trim() && <p className="feed-author-bio" title={author.bio.trim()}>{profileBioPreview(author.bio)}</p>}
       </div>
 
       <Link href={`/letters/${letter.id}`} className="feed-letter-link" aria-label={letter.subject || "Letter"}>

@@ -4,13 +4,15 @@ import { UserCheck, UserPlus } from "lucide-react";
 import { api, L } from "@/components/screens/ui";
 
 /** Desired-state follow toggle, shared by feed cards and the letter page. */
-export default function FollowButton({ username, initialFollowing, signedIn, lang, onError, onChange }: {
+export default function FollowButton({ username, initialFollowing, signedIn, lang, onError, onChange, iconOnly }: {
   username?: string | null;
   initialFollowing?: boolean;
   signedIn: boolean;
   lang: string;
   onError?: (message: string) => void;
   onChange?: (next: { following: boolean; followers?: number }) => void;
+  /** LinkedIn-style: icon-only circle at the right of the post header. */
+  iconOnly?: boolean;
 }) {
   const [following, setFollowing] = useState(!!initialFollowing);
   const [pending, setPending] = useState(false);
@@ -38,13 +40,13 @@ export default function FollowButton({ username, initialFollowing, signedIn, lan
   }
 
   return (
-    <button type="button" className="feed-action feed-follow" aria-pressed={following}
-      aria-busy={pending} disabled={pending} onClick={toggle}
+    <button type="button" className={iconOnly ? "feed-action feed-follow feed-follow-icon" : "feed-action feed-follow"} aria-pressed={following}
+      aria-busy={pending} disabled={pending} onClick={toggle} title={following ? L(lang, "অনুসরণ করছেন", "Following") : L(lang, "অনুসরণ", "Follow")}
       aria-label={following
         ? L(lang, `@${username}-কে অনুসরণ করছেন, বন্ধ করতে চাপুন`, `Following @${username}, tap to unfollow`)
         : L(lang, `@${username}-কে অনুসরণ করুন`, `Follow @${username}`)}>
-      {following ? <UserCheck size={16} aria-hidden="true" /> : <UserPlus size={16} aria-hidden="true" />}
-      <span className="feed-follow-text">{following ? L(lang, "অনুসরণ করছেন", "Following") : L(lang, "অনুসরণ", "Follow")}</span>
+      {following ? <UserCheck size={iconOnly ? 20 : 16} aria-hidden="true" /> : <UserPlus size={iconOnly ? 20 : 16} aria-hidden="true" />}
+      {!iconOnly && <span className="feed-follow-text">{following ? L(lang, "অনুসরণ করছেন", "Following") : L(lang, "অনুসরণ", "Follow")}</span>}
     </button>
   );
 }

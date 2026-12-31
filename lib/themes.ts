@@ -124,8 +124,8 @@ export const THEMES: LetterTheme[] = [
   },
   {
     id: "airmail",
-    nameBn: "এয়ারমেইল",
-    nameEn: "Airmail",
+    nameBn: "নকশি কাঁথা",
+    nameEn: "Nakshi Kantha",
     paper: "#FFFEF9",
     ink: "#292421",
     accent: "#A5232C",

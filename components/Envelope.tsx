@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useLang, type Lang } from "@/lib/i18n";
 import { WaxSeal } from "./WaxSeal";
 import { Stamp } from "./Stamp";
+import { NakshiCornerDoodle, ShaplaDoodle } from "./BengaliDoodles";
 
 type EnvelopeProps = {
   lang?: Lang;
@@ -84,6 +85,8 @@ export function Envelope({
             >
               {text}
             </span>
+            <span className="envelope-letter-doodle envelope-letter-doodle-l" aria-hidden="true"><NakshiCornerDoodle size={36} /></span>
+            <span className="envelope-letter-doodle envelope-letter-doodle-r" aria-hidden="true"><ShaplaDoodle size={36} /></span>
           </span>
         </span>
 

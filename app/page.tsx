@@ -8,12 +8,17 @@ import { Postmark } from "@/components/Postcard";
 import { useLang } from "@/lib/i18n";
 import { THEMES } from "@/lib/themes";
 import { FeatherIcon } from "@/components/FeatherIcon";
+import { BoatDoodle, LotusDoodle, PaddyDoodle, PaisleyDoodle } from "@/components/BengaliDoodles";
 
 export default function HomePage() {
   const { lang, t } = useLang();
   return (
     <>
       <section className="container hero" aria-labelledby="hero-title">
+        <span className="hero-doodle hero-doodle-tl" aria-hidden="true"><PaisleyDoodle size={52} /></span>
+        <span className="hero-doodle hero-doodle-tr" aria-hidden="true"><LotusDoodle size={52} /></span>
+        <span className="hero-doodle hero-doodle-bl" aria-hidden="true"><BoatDoodle size={52} /></span>
+        <span className="hero-doodle hero-doodle-br" aria-hidden="true"><PaddyDoodle size={52} /></span>
         <p className="eyebrow">{t("home.eyebrow")}</p>
         <h1 id="hero-title" className="hero-title">{t("home.headline")}</h1>
         <p className="hero-support">{t("home.support")}</p>

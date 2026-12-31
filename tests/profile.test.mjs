@@ -40,7 +40,7 @@ test("profile save persists and broadcasts latest identity everywhere", () => {
   assert.match(ui, /applyProfileResponse/);
   assert.match(ui, /addEventListener\("storage"/);
   const shell = read("components/AppShell.tsx");
-  assert.match(shell, /header-profile/);
+  assert.doesNotMatch(shell, /header-profile/); // Karn: avatar only in bottom nav
   assert.match(shell, /href === "\/profile" && me\?\.username/);
   for (const path of ["app/people/page.tsx", "app/messages/page.tsx", "app/mailbox/page.tsx", "app/settings/page.tsx", "app/[username]/page.tsx", "app/feed/page.tsx", "components/CommentThread.tsx"]) {
     assert.match(read(path), /AvatarDisplay/, path);

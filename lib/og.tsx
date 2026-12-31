@@ -114,8 +114,8 @@ export async function postcardOg(opts: {
   }
   const bio = truncateOgText(opts.bio || "", 90);
   const stripes = Array.from({ length: 24 }).map((_, i) => {
-    const x = 48 + i * 46;
-    return `<polygon points="${x},48 ${x + 46},48 ${x + 38},62 ${x - 8},62" fill="${i % 2 ? "#B4552D" : "#A5232C"}"/>`;
+    const x = 70 + i * 46;
+    return `<polygon points="${x},52 ${x + 11},64 ${x},76 ${x - 11},64" fill="none" stroke="#A5232C" stroke-width="2.4"/><circle cx="${x}" cy="64" r="2.6" fill="#A5232C"/><circle cx="${x + 23}" cy="64" r="2.4" fill="#B4552D"/>`;
   }).join("");
 
   const lineIsBn = /[\u0980-\u09FF]/.test(line);
@@ -133,9 +133,9 @@ export async function postcardOg(opts: {
   const bioLines = bio ? wrap(bio, 34, 610, 2) : [];
   const bioSvg = bio ? textBlock(bioLines, 100, y + lineLines.length * 54 + 18, 34, "#75604D", 1.4, "Noto Serif Bengali", 500) : "";
   const avatarSvg = avatarData
-    ? `<defs><clipPath id="avatarClip"><circle cx="930" cy="488" r="68"/></clipPath></defs>` +
-      `<image href="data:image/png;base64,${avatarData}" x="862" y="420" width="136" height="136" preserveAspectRatio="xMidYMid slice" clip-path="url(#avatarClip)"/>` +
-      `<circle cx="930" cy="488" r="68" fill="none" stroke="#A5232C" stroke-width="5"/>`
+    ? `<defs><clipPath id="avatarClip"><circle cx="950" cy="478" r="54"/></clipPath></defs>` +
+      `<image href="data:image/png;base64,${avatarData}" x="896" y="424" width="108" height="108" preserveAspectRatio="xMidYMid slice" clip-path="url(#avatarClip)"/>` +
+      `<circle cx="950" cy="478" r="54" fill="none" stroke="#A5232C" stroke-width="5"/>`
     : "";
 
   const svg = `<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg">
@@ -143,7 +143,7 @@ export async function postcardOg(opts: {
 ${stripes}
 <rect x="48" y="90" width="1104" height="492" rx="24" fill="#FFFCF2" stroke="#DFCFB3" stroke-width="3"/>
 ${eyebrow}${titleSvg}${rule}${subSvg}${lineSvg}${bioSvg}${avatarSvg}
-<image href="data:image/png;base64,${logoData.toString("base64")}" x="770" y="195" width="320" height="270" preserveAspectRatio="xMidYMid meet"/>
+<image href="data:image/png;base64,${logoData.toString("base64")}" x="820" y="140" width="260" height="220" preserveAspectRatio="xMidYMid meet"/>
 </svg>`;
   const png = await sharp(Buffer.from(svg)).png().toBuffer();
   return new Response(new Uint8Array(png), {
