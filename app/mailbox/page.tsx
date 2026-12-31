@@ -9,7 +9,7 @@ import { StampImage } from "@/components/StampPicker";
 import { Dakbaksho, toBengaliNumerals } from "@/components/Postcard";
 import { useLang } from "@/lib/i18n";
 import { resolveTheme } from "@/lib/themes";
-import { api, btn, btnGhost, card, chip, input, wrap, C, L, Loading, ErrorBox, Empty, SignInPrompt, PageHead, Toggle, pickArray, pickObj, senderLabel, useMe, AnyRec } from "@/components/screens/ui";
+import { api, btn, btnGhost, card, chip, input, wrap, C, L, Loading, ErrorBox, Empty, PageHead, Toggle, pickArray, pickObj, senderLabel, useMe, AnyRec } from "@/components/screens/ui";
 import { canonicalOrigin } from "@/lib/site";
 
 type Tab = "inbox" | "sent" | "drafts";
@@ -91,6 +91,8 @@ export default function MailboxPage() {
 
   const origin = typeof window !== "undefined" ? canonicalOrigin(window.location.origin) : "";
   const myLink = me?.username ? `${origin}/${me.username}` : "";
+  // Break the visible link only after "/" or "." so it never splits mid-word.
+  const myLinkParts = myLink.match(/[^/.]+[./]?/g) ?? (myLink ? [myLink] : []);
 
   async function copyLink() {
     try { await navigator.clipboard.writeText(myLink); setCopied(true); setTimeout(() => setCopied(false), 2000); }
@@ -158,7 +160,13 @@ export default function MailboxPage() {
     <main style={wrap}>
       <PageHead title={L(lang, "আমার ডাকবাক্স", "My mailbox")} subText={me ? (me.displayName || me.name || me.username || "") : undefined} />
       {state === "loading" && <Loading />}
-      {state === "out" && <SignInPrompt next="/mailbox" />}
+      {state === "out" && (
+        <div className="signed-out-prompt signed-out-mailbox">
+          <Empty title={L(lang, "আপনার ডাকবাক্স দেখতে সাইন ইন করুন", "Sign in to see your mailbox")}
+            body={L(lang, "আপনার চিঠি, খসড়া আর শেয়ার করার লিংক আপনার অ্যাকাউন্টেই থাকে। সাইন ইন করলেই সব এখানে পাবেন।", "Your letters, drafts, and share link live in your account. Sign in and they will all be here.")}
+            action={<span className="signed-out-actions" style={{ display: "inline-flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}><Link style={btn} href="/signin?next=%2Fmailbox">{L(lang, "সাইন ইন", "Sign in")}</Link><Link style={btnGhost} href="/register">{L(lang, "অ্যাকাউন্ট খুলুন", "Create account")}</Link></span>} />
+        </div>
+      )}
       {state === "error" && <ErrorBox message={meError} onRetry={reload} />}
       {state === "in" && me && (
         <>
@@ -177,33 +185,83 @@ export default function MailboxPage() {
             </Link>
           </div>
 
-          <section className="unread-hero" aria-label={L(lang, "না পড়া চিঠি", "Unread letters")}>
-            <div className="unread-hero-count" aria-hidden="true">{lang === "bn" ? toBengaliNumerals(unread) : unread}</div>
-            <div className="unread-hero-text">
-              <h2 className="unread-hero-title">
+          <section className="unread-hero mailbox-hero" data-has-unread={unread > 0 ? "true" : "false"} aria-label={L(lang, "না পড়া চিঠি", "Unread letters")}>
+            <div className="unread-hero-count mailbox-hero-count" aria-hidden="true">{lang === "bn" ? toBengaliNumerals(unread) : unread}</div>
+            <div className="unread-hero-text mailbox-hero-text">
+              <h2 className="unread-hero-title mailbox-hero-title">
                 {unread > 0
                   ? L(lang, `${toBengaliNumerals(unread)}টি নতুন চিঠি আপনার জন্য অপেক্ষা করছে`, `${unread} new ${unread === 1 ? "letter is" : "letters are"} waiting for you`)
                   : L(lang, "এখন কোনো নতুন চিঠি নেই", "No new letters right now")}
               </h2>
-              <p className="unread-hero-sub">
+              <p className="unread-hero-sub mailbox-hero-sub">
                 {unread > 0
                   ? L(lang, "কেউ একজন আপনাকে কিছু বলতে চেয়েছে। পড়ে দেখুন।", "Someone wanted to tell you something. Go read it.")
                   : L(lang, "আপনার লিংক শেয়ার করুন, পরের চিঠি এখানেই আসবে।", "Share your link and the next letter will land here.")}
               </p>
             </div>
             {unread > 0 && (
-              <button type="button" className="unread-hero-btn" onClick={readThem}>
+              <button type="button" className="unread-hero-btn mailbox-hero-action" onClick={readThem}>
                 <MailOpen size={19} aria-hidden="true" />
                 {L(lang, "পড়ুন", "Read them")}
               </button>
             )}
           </section>
 
-          <section className="postcard-card mailbox-postcard" style={{ ...card, marginBottom: 20, paddingTop: 28 }} aria-label={L(lang, "আপনার লিংক", "Your link")}>
+          {notice && <p role="status" className="mailbox-notice" style={{ color: C.secondary, fontWeight: 600 }}>{notice}</p>}
+          <div ref={inboxRef} className="mailbox-inbox" style={{ scrollMarginTop: 84 }}>
+            <div className="mailbox-tabs" style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14 }} role="tablist" aria-label={L(lang, "ডাকবাক্সের অংশ", "Mailbox sections")}>
+              {(["inbox", "sent", "drafts"] as Tab[]).map((t) => (
+                <button key={t} className="mailbox-tab" data-tab={t} role="tab" aria-selected={tab === t} type="button" style={chip(tab === t)} onClick={() => setTab(t)}>
+                  {t === "inbox" ? `${L(lang, "ইনবক্স", "Inbox")}${unread ? ` (${unread})` : ""}` : t === "sent" ? L(lang, "পাঠানো", "Sent") : L(lang, "খসড়া", "Drafts")}
+                </button>
+              ))}
+            </div>
+            <label style={{ display: "block", marginBottom: 16 }}>
+              <span style={{ position: "absolute", left: -9999 }}>{L(lang, "চিঠি খুঁজুন", "Search letters")}</span>
+              <input style={input} value={query} onChange={(e) => setQuery(e.target.value)} placeholder={L(lang, "চিঠি খুঁজুন…", "Search letters…")} type="search" />
+            </label>
+            {error && <ErrorBox message={error} onRetry={load} />}
+            {loading ? <Loading /> : shown.length === 0 && tab === "inbox" && !query ? (
+              <section className="dakbaksho-empty" aria-label={L(lang, "খালি ডাকবাক্স", "Empty post box")}>
+                <Dakbaksho size={118} />
+                <h3>{L(lang, "ডাকবাক্স এখনো খালি", "Your post box is still empty")}</h3>
+                <p>
+                  {L(lang,
+                    "আপনার লিংকটি স্টোরিতে বা বায়োতে দিন। প্রথম চিঠি এলে এই লাল ডাকবাক্সেই জমা হবে।",
+                    "Put your link in your story or bio. The first letter will land in this red post box.")}
+                </p>
+                <div className="dakbaksho-empty-actions">
+                  <button type="button" style={btn} onClick={copyLink}>
+                    {copied ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
+                    {copied ? L(lang, "কপি হয়েছে", "Copied") : L(lang, "লিংক কপি করুন", "Copy my link")}
+                  </button>
+                  <Link style={btnGhost} href="/compose">{L(lang, "চিঠি লিখুন", "Write a letter")}</Link>
+                </div>
+              </section>
+            ) : shown.length === 0 ? (
+              <Empty title={tab === "inbox" ? L(lang, "এখনো কোনো চিঠি আসেনি", "No letters yet") : tab === "sent" ? L(lang, "এখনো কিছু পাঠাননি", "Nothing sent yet") : L(lang, "কোনো খসড়া নেই", "No drafts")}
+                body={query ? L(lang, "খোঁজের সঙ্গে মিলল না।", "Nothing matched your search.") : tab === "inbox" ? L(lang, "আপনার লিংক শেয়ার করুন, চিঠি এখানে আসবে।", "Share your link and letters will land here.") : undefined}
+                action={<Link style={btn} href="/compose">{L(lang, "চিঠি লিখুন", "Write a letter")}</Link>} />
+            ) : (
+              <>
+                {(["today", "yesterday", "older"] as const).map((g) =>
+                  groups[g].length ? (
+                    <section key={g} aria-label={g}>
+                      <h3 className="mailbox-group-title">
+                        {g === "today" ? L(lang, "আজ", "Today") : g === "yesterday" ? L(lang, "গতকাল", "Yesterday") : L(lang, "আগের চিঠি", "Older")}
+                      </h3>
+                      {groups[g].map(renderRow)}
+                    </section>
+                  ) : null,
+                )}
+              </>
+            )}
+          </div>
+          <section className="postcard-card mailbox-postcard mailbox-share-block" style={{ ...card, marginTop: 24, marginBottom: 20, paddingTop: 28 }} aria-label={L(lang, "আপনার লিংক", "Your link")}>
             <span className="mailbox-postcard-stamp"><img src="/logo-header-128h.png" alt="Letter Share logo" width={54} height={54} style={{objectFit:"contain"}} /></span>
             <h2 style={{ margin: "0 0 6px", fontSize: 18 }}>{L(lang, "আপনার চিঠির লিংক", "Your letter link")}</h2>
             <p style={{ color: C.muted, margin: "0 0 12px", lineHeight: 1.6 }}>{L(lang, "এই লিংক শেয়ার করুন, যে কেউ বেনামী চিঠি পাঠাতে পারবে।", "Share this link and anyone can send you an anonymous letter.")}</p>
-            <code style={{ display: "block", background: C.canvas, border: `1px solid ${C.border}`, borderRadius: 8, padding: "12px 14px", wordBreak: "break-all" }}>{myLink}</code>
+            <code className="mailbox-link-url" style={{ display: "block", background: C.canvas, border: `1px solid ${C.border}`, borderRadius: 8, padding: "12px 14px", wordBreak: "normal", overflowWrap: "normal" }}>{myLinkParts.map((part, i) => <React.Fragment key={i}>{part}<wbr /></React.Fragment>)}</code>
             <div className="link-actions">
               <button type="button" style={btn} onClick={copyLink}>
                 {copied ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
@@ -251,58 +309,9 @@ export default function MailboxPage() {
               <ShareSheet title={me.displayName || `@${me.username}`} text={L(lang, "আমাকে বেনামী চিঠি লিখুন", "Write me an anonymous letter")} url={myLink} lang={lang} cardText={L(lang, "আমাকে বেনামী চিঠি লিখুন", "Write me an anonymous letter")} theme="classic" actionsRef={shareActions} username={me.username} bio={me.bio} avatarUrl={me.avatarUrl} avatarId={me.avatarId} />
             </div>
             <Toggle checked={paused} onChange={togglePause} labelText={L(lang, "লিংক বন্ধ রাখুন (pause)", "Pause my link")} hint={L(lang, "বন্ধ থাকলে নতুন চিঠি আসবে না।", "While paused, no new letters can arrive.")} />
-            {notice && <p role="status" style={{ color: C.secondary, fontWeight: 600 }}>{notice}</p>}
+            {notice && <p aria-hidden="true" className="mailbox-notice mailbox-notice-share" style={{ color: C.secondary, fontWeight: 600 }}>{notice}</p>}
           </section>
 
-          <div ref={inboxRef} style={{ scrollMarginTop: 84 }}>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14 }} role="tablist" aria-label={L(lang, "ডাকবাক্সের অংশ", "Mailbox sections")}>
-              {(["inbox", "sent", "drafts"] as Tab[]).map((t) => (
-                <button key={t} role="tab" aria-selected={tab === t} type="button" style={chip(tab === t)} onClick={() => setTab(t)}>
-                  {t === "inbox" ? `${L(lang, "ইনবক্স", "Inbox")}${unread ? ` (${unread})` : ""}` : t === "sent" ? L(lang, "পাঠানো", "Sent") : L(lang, "খসড়া", "Drafts")}
-                </button>
-              ))}
-            </div>
-            <label style={{ display: "block", marginBottom: 16 }}>
-              <span style={{ position: "absolute", left: -9999 }}>{L(lang, "চিঠি খুঁজুন", "Search letters")}</span>
-              <input style={input} value={query} onChange={(e) => setQuery(e.target.value)} placeholder={L(lang, "চিঠি খুঁজুন…", "Search letters…")} type="search" />
-            </label>
-            {error && <ErrorBox message={error} onRetry={load} />}
-            {loading ? <Loading /> : shown.length === 0 && tab === "inbox" && !query ? (
-              <section className="dakbaksho-empty" aria-label={L(lang, "খালি ডাকবাক্স", "Empty post box")}>
-                <Dakbaksho size={118} />
-                <h3>{L(lang, "ডাকবাক্স এখনো খালি", "Your post box is still empty")}</h3>
-                <p>
-                  {L(lang,
-                    "আপনার লিংকটি স্টোরিতে বা বায়োতে দিন। প্রথম চিঠি এলে এই লাল ডাকবাক্সেই জমা হবে।",
-                    "Put your link in your story or bio. The first letter will land in this red post box.")}
-                </p>
-                <div className="dakbaksho-empty-actions">
-                  <button type="button" style={btn} onClick={copyLink}>
-                    {copied ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
-                    {copied ? L(lang, "কপি হয়েছে", "Copied") : L(lang, "লিংক কপি করুন", "Copy my link")}
-                  </button>
-                  <Link style={btnGhost} href="/compose">{L(lang, "চিঠি লিখুন", "Write a letter")}</Link>
-                </div>
-              </section>
-            ) : shown.length === 0 ? (
-              <Empty title={tab === "inbox" ? L(lang, "এখনো কোনো চিঠি আসেনি", "No letters yet") : tab === "sent" ? L(lang, "এখনো কিছু পাঠাননি", "Nothing sent yet") : L(lang, "কোনো খসড়া নেই", "No drafts")}
-                body={query ? L(lang, "খোঁজের সঙ্গে মিলল না।", "Nothing matched your search.") : tab === "inbox" ? L(lang, "আপনার লিংক শেয়ার করুন, চিঠি এখানে আসবে।", "Share your link and letters will land here.") : undefined}
-                action={<Link style={btn} href="/compose">{L(lang, "চিঠি লিখুন", "Write a letter")}</Link>} />
-            ) : (
-              <>
-                {(["today", "yesterday", "older"] as const).map((g) =>
-                  groups[g].length ? (
-                    <section key={g} aria-label={g}>
-                      <h3 className="mailbox-group-title">
-                        {g === "today" ? L(lang, "আজ", "Today") : g === "yesterday" ? L(lang, "গতকাল", "Yesterday") : L(lang, "আগের চিঠি", "Older")}
-                      </h3>
-                      {groups[g].map(renderRow)}
-                    </section>
-                  ) : null,
-                )}
-              </>
-            )}
-          </div>
         </>
       )}
     </main>

@@ -2,11 +2,12 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useLang } from "@/lib/i18n";
-import { api, btn, btnGhost, card, input, wrap, C, L, Loading, ErrorBox, Empty, PageHead, pickArray, AnyRec } from "@/components/screens/ui";
+import { api, btn, btnGhost, card, input, wrap, C, L, Loading, ErrorBox, Empty, PageHead, pickArray, useMe, AnyRec } from "@/components/screens/ui";
 import { AvatarDisplay } from "@/components/PresetAvatar";
 
 export default function PeoplePage() {
   const { lang } = useLang();
+  const { me } = useMe();
   const [q, setQ] = useState("");
   const [people, setPeople] = useState<AnyRec[]>([]);
   const [loading, setLoading] = useState(true);
@@ -22,9 +23,14 @@ export default function PeoplePage() {
   useEffect(() => { search(""); }, [search]);
   useEffect(() => { const id = setTimeout(() => search(q.trim()), 350); return () => clearTimeout(id); }, [q, search]);
 
+  const isSelf = (person: AnyRec) => Boolean(me && (
+    (me.username && person.username && String(me.username).toLowerCase() === String(person.username).toLowerCase())
+    || (me.id && (person.id === me.id || person.userId === me.id))
+  ));
+
   async function toggleFollow(person: AnyRec) {
     const username = String(person.username || "");
-    if (!username || followBusy) return;
+    if (!username || followBusy || isSelf(person)) return;
     setFollowBusy(username); setNotice("");
     try {
       const d = await api("/api/people", { method: "POST", body: JSON.stringify({ username, desired: !person.following }) });
@@ -48,20 +54,27 @@ export default function PeoplePage() {
         {loading ? <Loading /> : people.length === 0 ? (
           <Empty title={L(lang, "কাউকে পাওয়া যায়নি", "No one found")} body={q ? `@${q} ${L(lang, "নামে কেউ নেই। বানান দেখে আবার চেষ্টা করুন।", "does not match anyone. Check the spelling and try again.")}` : L(lang, "খোঁজ শুরু করতে নাম লিখুন।", "Type a name to start searching.")} />
         ) : people.map((p) => (
-          <div key={String(p.username || p.id)} style={{ ...card, display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap", marginBottom: 12 }}>
+          <div key={String(p.username || p.id)} className={isSelf(p) ? "people-card people-own-card" : "people-card"} data-own={isSelf(p) ? "true" : "false"} style={{ ...card, display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap", marginBottom: 12 }}>
 <AvatarDisplay avatarUrl={p.avatarUrl} avatarId={p.avatarId} name={p.displayName || p.username} size={52} />
             <div style={{ flex: "1 1 180px" }}>
               <strong style={{ fontSize: 17 }}>{p.displayName || p.name || p.username}</strong>
+              {isSelf(p) && <span className="people-you-badge" style={{ marginLeft: 8, color: C.primary, fontWeight: 700, fontSize: 14 }}>{L(lang, "আপনি", "You")}</span>}
               <div style={{ color: C.muted }}>@{p.username}</div>
               {p.bio && <div style={{ color: C.muted, fontSize: 14, marginTop: 2 }}>{p.bio}</div>}
               {typeof p.followers === "number" && <div style={{ color: C.muted, fontSize: 14, marginTop: 2 }}>{p.followers} {L(lang, "অনুসারী", "followers")}</div>}
             </div>
-            <button type="button" style={p.following ? btn : btnGhost} aria-pressed={!!p.following}
-              disabled={followBusy === p.username} onClick={() => toggleFollow(p)}>
-              {p.following ? L(lang, "অনুসরণ করছেন", "Following") : L(lang, "অনুসরণ করুন", "Follow")}
-            </button>
-            <Link style={btnGhost} href={`/me/${p.username}`}>{L(lang, "প্রোফাইল", "Profile")}</Link>
-            <Link style={btn} href={`/compose?to=${encodeURIComponent(p.username)}`}>{L(lang, "চিঠি লিখুন", "Write")}</Link>
+            {isSelf(p) ? (
+              <Link className="people-card-action people-profile-action" style={btn} href={`/me/${p.username}`}>{L(lang, "প্রোফাইল", "Profile")}</Link>
+            ) : (
+              <>
+                <button type="button" className="people-card-action people-follow-action" style={p.following ? btn : btnGhost} aria-pressed={!!p.following}
+                  disabled={followBusy === p.username} onClick={() => toggleFollow(p)}>
+                  {p.following ? L(lang, "অনুসরণ করছেন", "Following") : L(lang, "অনুসরণ করুন", "Follow")}
+                </button>
+                <Link className="people-card-action people-profile-action" style={btnGhost} href={`/me/${p.username}`}>{L(lang, "প্রোফাইল", "Profile")}</Link>
+                <Link className="people-card-action people-write-action" style={btn} href={`/compose?to=${encodeURIComponent(p.username)}`}>{L(lang, "চিঠি লিখুন", "Write")}</Link>
+              </>
+            )}
           </div>
         ))}
       </main>

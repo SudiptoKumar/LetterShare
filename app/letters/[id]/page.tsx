@@ -7,7 +7,7 @@ import { AvatarDisplay } from "@/components/PresetAvatar";
 import { StampPicker, StampImage } from "@/components/StampPicker";
 import { HintCard } from "@/components/HintCard";
 import ShareSheet, { createStoryCardBlob, downloadBlob } from "@/components/ShareSheet";
-import { Bookmark, Eye, Flag, Frown, Heart, ImagePlus, MessageCircle, Pause, Play, Share2, Smile, Sparkles } from "lucide-react";
+import { Ban, Bookmark, Eye, Flag, Heart, HeartHandshake, ImagePlus, MessageCircle, Pause, Play, Share2, Star, ThumbsUp } from "lucide-react";
 import FollowButton from "@/components/FollowButton";
 import { useLang } from "@/lib/i18n";
 import { api, btn, btnGhost, card, chip, input, label, narrow, C, L, ErrorBox, Empty, SignInPrompt, pickArray, pickObj, senderLabel, useMe, fmtDate, AnyRec, themeFromApi } from "@/components/screens/ui";
@@ -234,9 +234,9 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
   const replayDurationSeconds = Math.ceil(duration / 1000);
   const REACTIONS = [
     { kind: "love", Icon: Heart, bn: "ভালোবাসা", en: "Love" },
-    { kind: "like", Icon: Smile, bn: "পছন্দ", en: "Like" },
-    { kind: "sad", Icon: Frown, bn: "যত্ন", en: "Care" },
-    { kind: "wow", Icon: Sparkles, bn: "অবাক", en: "Wow" },
+    { kind: "like", Icon: ThumbsUp, bn: "পছন্দ", en: "Like" },
+    { kind: "sad", Icon: HeartHandshake, bn: "যত্ন", en: "Care" },
+    { kind: "wow", Icon: Star, bn: "অবাক", en: "Wow" },
   ];
 
   return (
@@ -314,16 +314,16 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
             {error && <div style={{ marginTop: 16 }}><ErrorBox message={error} /></div>}
 
             <div className="feed-summary" aria-label={L(lang, "চিঠির হিসাব", "Letter activity")}>
-              <span><Heart size={15} aria-hidden="true" />{reactionTotal}</span>
-              {isPublic && <span><MessageCircle size={15} aria-hidden="true" />{comments.length}</span>}
-              <span><Eye size={15} aria-hidden="true" />{Number(letter.views || 0)} {L(lang, "বার পড়া", "reads")}</span>
+              {reactionTotal > 0 && <span><Heart size={15} aria-hidden="true" />{reactionTotal}</span>}
+              {isPublic && comments.length > 0 && <span><MessageCircle size={15} aria-hidden="true" />{comments.length}</span>}
+              {Number(letter.views || 0) > 0 && <span><Eye size={15} aria-hidden="true" />{Number(letter.views || 0)} {L(lang, "বার পড়া", "reads")}</span>}
             </div>
             <div className="feed-reactions" role="group" aria-label={L(lang, "রিঅ্যাকশন", "Reactions")}>
               {REACTIONS.map(({ kind, Icon, bn, en }) => (
                 <button key={kind} type="button" className="feed-action feed-reaction"
                   aria-pressed={myReactions.includes(kind)} disabled={busy === "reaction"}
                   aria-label={`${L(lang, bn, en)} ${counts[kind] || 0}`} onClick={() => onReact(kind)}>
-                  <Icon size={18} aria-hidden="true" /><span className="feed-action-label">{L(lang, bn, en)}</span><strong>{counts[kind] || 0}</strong>
+                  <Icon size={18} aria-hidden="true" /><span className="feed-action-label">{L(lang, bn, en)}</span>{(counts[kind] || 0) > 0 && <strong>{counts[kind]}</strong>}
                 </button>
               ))}
             </div>
@@ -334,7 +334,7 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
                 </a>
               )}
               <button type="button" className="feed-action feed-icon-action" title={L(lang, "শেয়ার", "Share")} aria-label={L(lang, "শেয়ার", "Share")} aria-expanded={shareOpen} onClick={() => setShareOpen(!shareOpen)}>
-                <Share2 size={18} aria-hidden="true" /><span className="feed-action-label">{L(lang, "শেয়ার", "Share")}</span>{isPublic && shareCount !== null ? <strong>{shareCount}</strong> : null}
+                <Share2 size={18} aria-hidden="true" /><span className="feed-action-label">{L(lang, "শেয়ার", "Share")}</span>{isPublic && shareCount ? <strong>{shareCount}</strong> : null}
               </button>
               <button type="button" className="feed-action feed-icon-action" title={saved ? L(lang, "সংরক্ষিত", "Saved") : L(lang, "সংরক্ষণ", "Save")} aria-label={saved ? L(lang, "সংরক্ষিত", "Saved") : L(lang, "সংরক্ষণ", "Save")} aria-pressed={saved} disabled={busy === "save"} onClick={onSave}>
                 <Bookmark size={18} aria-hidden="true" fill={saved ? "currentColor" : "none"} /><span className="feed-action-label">{saved ? L(lang, "সংরক্ষিত", "Saved") : L(lang, "সংরক্ষণ", "Save")}</span>
@@ -342,7 +342,7 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
               <button type="button" className="feed-action feed-icon-action" title={L(lang, "রিপোর্ট", "Report")} aria-label={L(lang, "রিপোর্ট", "Report")} disabled={busy === "report"} onClick={onReport}>
                 <Flag size={18} aria-hidden="true" /><span className="feed-action-label">{L(lang, "রিপোর্ট", "Report")}</span>
               </button>
-              {!isPublic && <button type="button" className="feed-action feed-icon-action" title={L(lang, "প্রেরক ব্লক", "Block sender")} aria-label={L(lang, "প্রেরক ব্লক", "Block sender")} disabled={busy === "block"} onClick={onBlock}><span aria-hidden="true">⊘</span><span className="feed-action-label">{L(lang, "প্রেরক ব্লক", "Block sender")}</span></button>}
+              {!isPublic && <button type="button" className="feed-action feed-icon-action" title={L(lang, "প্রেরক ব্লক", "Block sender")} aria-label={L(lang, "প্রেরক ব্লক", "Block sender")} disabled={busy === "block"} onClick={onBlock}><Ban size={18} aria-hidden="true" /><span className="feed-action-label">{L(lang, "প্রেরক ব্লক", "Block sender")}</span></button>}
             </div>
 
             <div className="story-share-actions">

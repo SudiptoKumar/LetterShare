@@ -8,7 +8,7 @@ import {
 import { C, chip, input, label } from "@/components/screens/ui";
 
 const PAGE = 48;
-const selectStyle = { ...input, width: "auto", minHeight: 40, flex: "1 1 120px", fontSize: 13 } as const;
+const selectStyle = { ...input, width: "100%", minWidth: 0, minHeight: 42, padding: "8px 4px", fontSize: 12.5 } as const;
 
 /** Real stamp image with perforated white edge. */
 export function StampImage({ stampId, size = 72 }: { stampId?: string | null; size?: number; lang?: string }) {
@@ -55,7 +55,7 @@ export function StampPicker({ value, onChange, multiple = false }: { value: stri
       </div>
       <input style={{ ...input, marginTop: 10 }} value={q} onChange={(e) => { setQ(e.target.value); reset(); }}
         placeholder="ডাকটিকিট খুঁজুন: নাম, সাল, বিষয়…" aria-label="ডাকটিকিট খুঁজুন" />
-      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
+      <div className="stamp-filters stamp-filters--compact" style={{ display: "grid", gridTemplateColumns: "repeat(4,minmax(0,1fr))", gap: 6, marginTop: 8 }}>
         <select style={selectStyle} value={year} onChange={(e) => { setYear(e.target.value); reset(); }}
           aria-label="সাল বাছুন">
           <option value="all">সব সাল</option>
@@ -80,7 +80,7 @@ export function StampPicker({ value, onChange, multiple = false }: { value: stri
       <p style={{ color: C.muted, fontSize: 12, margin: "8px 0 0" }} aria-live="polite">
         {bnDigits(visible.length)} / {bnDigits(list.length)}
       </p>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(76px,1fr))", gap: 8, marginTop: 8, maxHeight: 330, overflowY: "auto", padding: 2 }}>
+      <div className="stamp-grid stamp-grid--equal" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(76px,1fr))", gridAutoRows: "1fr", gap: 8, marginTop: 8, maxHeight: 330, overflowY: "auto", padding: 2 }}>
         {visible.map((s) => (
           <button key={s.id} type="button" aria-pressed={selectedIds.includes(s.id)} onClick={() => {
               if (!multiple) { onChange(s.id); return; }
@@ -88,13 +88,13 @@ export function StampPicker({ value, onChange, multiple = false }: { value: stri
               onChange(next.length ? next.join(",") : "random");
             }}
             title={`${s.nameBn} · ${bnDigits(s.year)}`}
-            style={{ border: selectedIds.includes(s.id) ? `2.5px solid ${C.primary}` : `1px solid ${C.border}`, background: "#FFFCF2", borderRadius: 8, padding: 6, cursor: "pointer", minHeight: 44 }}>
+            className="stamp-card stamp-card--equal"
+            style={{ border: selectedIds.includes(s.id) ? `2.5px solid ${C.primary}` : `1px solid ${C.border}`, background: "#FFFCF2", borderRadius: 8, padding: 6, cursor: "pointer", minHeight: 44, height: "100%", boxSizing: "border-box", display: "flex", flexDirection: "column", alignItems: "stretch", minWidth: 0 }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={s.image} alt={s.nameBn} loading="lazy" decoding="async"
               style={{ width: "100%", height: 64, objectFit: "contain", display: "block" }} />
-            <span style={{ display: "block", fontSize: 11, color: C.muted, marginTop: 4, lineHeight: 1.35 }}>
-              {s.nameBn}<br />{bnDigits(s.year)}
-            </span>
+            <span className="stamp-card-name" title={s.nameBn} style={{ display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 2, minHeight: "2.7em", fontSize: 11, color: C.muted, marginTop: 4, lineHeight: 1.35, overflow: "hidden" }}>{s.nameBn}</span>
+            <span className="stamp-card-meta" style={{ display: "block", fontSize: 11, color: C.muted, marginTop: "auto", paddingTop: 2, lineHeight: 1.35 }}>{bnDigits(s.year)}</span>
           </button>
         ))}
         {list.length === 0 && <p style={{ color: C.muted }}>কোনো ডাকটিকিট মিলল না।</p>}

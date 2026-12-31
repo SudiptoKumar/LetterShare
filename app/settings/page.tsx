@@ -116,10 +116,12 @@ export default function SettingsPage() {
                   {me.bio?.trim() ? <span style={{ display: "block", color: C.muted, fontSize: 14, lineHeight: 1.55 }}>{me.bio.trim()}</span> : null}
                 </span>
               </div>
-              <UsernameField id="un" value={newUsername} lang={lang} disabled={busy}
-                currentUsername={me.username} usernameChangedAt={me.usernameChangedAt}
-                onChange={(v) => { dirty.current = true; setNewUsername(v); }} onState={setUsernameState} />
-              <button type="button" style={{ ...btnGhost, minHeight: 44 }} disabled={busy || usernameState !== "available"}
+              <div className="username-status-plain">
+                <UsernameField id="un" value={newUsername} lang={lang} disabled={busy}
+                  currentUsername={me.username} usernameChangedAt={me.usernameChangedAt}
+                  onChange={(v) => { dirty.current = true; setNewUsername(v); }} onState={setUsernameState} />
+              </div>
+              <button type="button" className="settings-action settings-action--full" style={{ ...btnGhost, display: "flex", width: "100%", boxSizing: "border-box", minHeight: 48 }} disabled={busy || usernameState !== "available"}
                 onClick={async () => { const ok = await patch({ username: newUsername.trim().toLowerCase() }, L(lang, "ব্যবহারকারীর নাম বদলেছে। পুরোনো লিংক নতুন লিংকে পাঠাবে।", "Username changed. Old link redirects to the new one.")); if (ok) loadedFor.current = newUsername.trim().toLowerCase(); }}>
                 {L(lang, "নাম বদলান", "Change username")}
               </button>
@@ -127,7 +129,7 @@ export default function SettingsPage() {
               <input id="dn" style={input} value={displayName} onChange={(e) => { dirty.current = true; setDisplayName(e.target.value); }} maxLength={DISPLAY_NAME_MAX} />
               <label style={label} htmlFor="bio">{L(lang, "নিজের সম্পর্কে", "Bio")}</label>
               <textarea id="bio" style={{ ...input, minHeight: 90, lineHeight: 1.7 }} value={bio} onChange={(e) => { dirty.current = true; setBio(e.target.value); }} maxLength={BIO_MAX} placeholder={L(lang, "খালি রাখলেও চলবে", "You can leave it empty")} />
-              <button type="button" style={{ ...btn, marginTop: 16 }} disabled={busy}
+              <button type="button" className="settings-action settings-action--full" style={{ ...btn, display: "flex", width: "100%", boxSizing: "border-box", minHeight: 48, marginTop: 16 }} disabled={busy}
                 onClick={() => patch({ displayName: displayName.trim(), name: displayName.trim(), bio: bio.trim() }, L(lang, "প্রোফাইল সংরক্ষিত হয়েছে।", "Profile saved."))}>
                 {L(lang, "সংরক্ষণ করুন", "Save")}
               </button>
@@ -135,9 +137,9 @@ export default function SettingsPage() {
 
             <section style={{ ...card, marginBottom: 18 }}>
               <h2 style={{ margin: "0 0 10px", fontSize: 19 }}>{L(lang, "ভাষা", "Language")}</h2>
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                <button type="button" style={chip(lang === "bn")} aria-pressed={lang === "bn"} onClick={() => setLang("bn" as any)}>বাংলা</button>
-                <button type="button" style={chip(lang === "en")} aria-pressed={lang === "en"} onClick={() => setLang("en" as any)}>English</button>
+              <div className="settings-button-grid" style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gridAutoRows: "1fr", gap: 8 }}>
+                <button type="button" className="settings-action" style={{ ...chip(lang === "bn"), width: "100%", height: "100%", minHeight: 48, boxSizing: "border-box" }} aria-pressed={lang === "bn"} onClick={() => setLang("bn" as any)}>বাংলা</button>
+                <button type="button" className="settings-action" style={{ ...chip(lang === "en"), width: "100%", height: "100%", minHeight: 48, boxSizing: "border-box" }} aria-pressed={lang === "en"} onClick={() => setLang("en" as any)}>English</button>
               </div>
               <h2 style={{ margin: "24px 0 10px", fontSize: 19 }}>{L(lang, "পছন্দের কাগজের থিম", "Default paper theme")}</h2>
               <TemplatePicker value={theme} onChange={async (t: any) => {
@@ -173,7 +175,7 @@ export default function SettingsPage() {
                   <p role="alert" style={{ color: C.primary, lineHeight: 1.65, margin: "0 0 10px" }}>
                     {L(lang, "ব্লকের তালিকা আনা যায়নি।", "The blocked list could not be loaded.")} {blockedError}
                   </p>
-                  <button type="button" style={btnGhost} onClick={loadBlocked}>{L(lang, "আবার চেষ্টা করুন", "Try again")}</button>
+                  <button type="button" className="settings-action settings-action--full" style={{ ...btnGhost, display: "flex", width: "100%", boxSizing: "border-box", minHeight: 48 }} onClick={loadBlocked}>{L(lang, "আবার চেষ্টা করুন", "Try again")}</button>
                 </>
               ) : blocked.length === 0 ? (
                 <p style={{ color: C.muted, lineHeight: 1.7, margin: 0 }}>
@@ -184,13 +186,13 @@ export default function SettingsPage() {
                 const key = String(person.username || person.id || b.id || i);
                 const pending = unblocking === key;
                 return (
-                  <div key={key} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", padding: "10px 0", borderTop: i ? `1px solid ${C.border}` : "none" }}>
+                  <div key={key} className="settings-blocked-row" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr)", gap: 10, padding: "12px 0", borderTop: i ? `1px solid ${C.border}` : "none" }}>
                     <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>
                       {person.displayName || person.username || L(lang, "বেনামী প্রেরক", "Anonymous sender")}
                       {person.username ? <span style={{ color: C.muted }}> @{person.username}</span> : null}
                       {(b.createdAt || b.blockedAt) ? <span style={{ color: C.muted, display: "block", fontSize: 13 }}>{new Date(b.createdAt || b.blockedAt).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB")}</span> : null}
                     </span>
-                    <button type="button" style={{ ...btnGhost, opacity: pending ? 0.6 : 1 }} disabled={pending} aria-busy={pending} onClick={() => unblock(b)}>
+                    <button type="button" className="settings-action settings-action--full" style={{ ...btnGhost, display: "flex", width: "100%", boxSizing: "border-box", minHeight: 48, opacity: pending ? 0.6 : 1 }} disabled={pending} aria-busy={pending} onClick={() => unblock(b)}>
                       {pending ? L(lang, "সরাচ্ছি…", "Unblocking…") : L(lang, "ব্লক সরান", "Unblock")}
                     </button>
                   </div>
@@ -198,9 +200,9 @@ export default function SettingsPage() {
               })}
             </section>
 
-            <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-              <Link style={btnGhost} href="/profile">{L(lang, "প্রোফাইল", "Profile")}</Link>
-              <button type="button" style={btnGhost} onClick={signOut}>{L(lang, "সাইন আউট", "Sign out")}</button>
+            <div className="settings-actions-stack" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr)", gap: 10 }}>
+              <Link className="settings-action settings-action--full" style={{ ...btnGhost, display: "flex", width: "100%", boxSizing: "border-box", minHeight: 48 }} href="/profile">{L(lang, "প্রোফাইল", "Profile")}</Link>
+              <button type="button" className="settings-action settings-action--full settings-sign-out sign-out-full" style={{ ...btnGhost, display: "flex", width: "100%", boxSizing: "border-box", minHeight: 48 }} onClick={signOut}>{L(lang, "সাইন আউট", "Sign out")}</button>
             </div>
           </>
         )}

@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import { useLang } from "@/lib/i18n";
-import { narrow, h1, C, L } from "@/components/screens/ui";
+import { narrow, h1, card, C, L } from "@/components/screens/ui";
 
 export default function TermsPage() {
   const { lang } = useLang();
@@ -21,17 +21,21 @@ export default function TermsPage() {
     ["Changes", "The service is provided as-is and features may change. Important changes will be noted on this page."],
   ];
   return (
-    <>
-      <main style={narrow}>
-        <h1 style={h1}>{L(lang, "শর্তাবলি", "Terms of use")}</h1>
-        <p style={{ color: C.muted, lineHeight: 1.7 }}>{L(lang, "দূরত্ব থাকুক, অনুভূতি নয়।", "Let distance remain, not feelings apart.")}</p>
-        {sections.map(([t, b]) => (
-          <section key={t} style={{ marginTop: 28 }}>
-            <h2 style={{ fontSize: 20, margin: "0 0 8px" }}>{t}</h2>
-            <p style={{ lineHeight: 1.75, margin: 0 }}>{b}</p>
-          </section>
-        ))}
-      </main>
-    </>
+    <main style={narrow} className="legal-page legal-terms">
+      <article className="legal-card" style={{ ...card, padding: "28px 24px" }}>
+        <header className="legal-head">
+          <h1 style={h1} className="legal-title">{L(lang, "শর্তাবলি", "Terms of use")}</h1>
+          <p className="legal-intro" style={{ color: C.muted, lineHeight: 1.7, margin: "0 0 8px" }}>{L(lang, "দূরত্ব থাকুক, অনুভূতি নয়।", "Let distance remain, not feelings apart.")}</p>
+        </header>
+        <div className="legal-sections">
+          {sections.map(([t, b], i) => (
+            <section key={t} className="legal-section" data-index={i + 1} style={{ marginTop: 28 }}>
+              <h2 className="legal-section-title" style={{ fontSize: 20, margin: "0 0 8px" }}>{t}</h2>
+              <p className="legal-section-body" style={{ lineHeight: 1.75, margin: 0 }}>{b}</p>
+            </section>
+          ))}
+        </div>
+      </article>
+    </main>
   );
 }

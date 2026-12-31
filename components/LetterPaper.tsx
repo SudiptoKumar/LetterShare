@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import type { Lang } from "@/lib/i18n";
 import { resolveTheme, type LetterTheme, type ThemeId } from "@/lib/themes";
 import { StampImage } from "./StampPicker";
-import { JuteThreadDivider, PostcardBack, RegisteredLabel, RubberDateStamp } from "./Postcard";
+import { JuteThreadDivider, RegisteredLabel, RubberDateStamp } from "./Postcard";
 
 type LetterPaperProps = {
   theme: ThemeId | LetterTheme;
@@ -237,13 +237,12 @@ export function LetterPaper({
       data-theme-id={theme.id}
     >
       <EdgeStrip theme={theme} position="top" />
-      {stamps.length > 1 ? null : <Motif theme={theme} />}
+      {stamps.length > 0 || compact ? null : <Motif theme={theme} />}
       {stamps.length > 0 ? (
         <span className={`letter-stamp-wrap${stamps.length > 1 ? " letter-stamp-wrap-multiple" : ""}`} style={{ position: "absolute", top: compact ? 8 : 14, right: compact ? 8 : 16, zIndex: 2 }}>
           {stamps.map((id, index) => (
             <span className="letter-stamp-item" key={`${id}-${index}`}>
               <StampImage stampId={id} size={stampSize} lang={lang} />
-              {!compact && index === 0 && <span className="letter-stamp-postmark" aria-hidden>হৃদয়ের<br />ডাকঘর</span>}
             </span>
           ))}
         </span>
@@ -282,7 +281,6 @@ export function LetterPaper({
       ) : null}
 
       {theme.id === "inland" && !compact ? <JuteThreadDivider /> : null}
-      {!compact ? <PostcardBack lang={lang} /> : null}
       <EdgeStrip theme={theme} position="bottom" />
     </article>
   );

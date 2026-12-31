@@ -2,12 +2,28 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useLang } from "@/lib/i18n";
-import { api, btn, btnGhost, card, chip, wrap, C, L, Loading, ErrorBox, Empty, SignInPrompt, PageHead, pickArray, fmtDate, useMe, AnyRec } from "@/components/screens/ui";
+import { api, btn, btnGhost, card, chip, wrap, C, L, Loading, ErrorBox, Empty, PageHead, pickArray, fmtDate, useMe, AnyRec } from "@/components/screens/ui";
 
 type Filter = "all" | "unread" | "read";
 
+// The server stores notification text in English only (notify() call sites in
+// app/api/**). Map every known stored sentence to Bangla/English here, fall
+// back to the kind, and only show raw stored text for an unknown kind.
+const KNOWN_TEXT: Record<string, [string, string]> = {
+  "You received a new letter.": ["আপনার ডাকবাক্সে নতুন চিঠি এসেছে।", "A new letter arrived in your mailbox."],
+  "You received a reply to a letter.": ["আপনার চিঠির উত্তর এসেছে।", "You received a reply to your letter."],
+  "Someone commented on your letter.": ["আপনার চিঠিতে মন্তব্য এসেছে।", "Someone commented on your letter."],
+  "Someone replied to your comment.": ["আপনার মন্তব্যের উত্তর এসেছে।", "Someone replied to your comment."],
+  "Someone replied in the comments on your letter.": ["আপনার চিঠির মন্তব্যে উত্তর এসেছে।", "Someone replied in the comments on your letter."],
+  "Someone reacted to your letter.": ["আপনার চিঠিতে প্রতিক্রিয়া এসেছে।", "Someone reacted to your letter."],
+  "Someone reacted to your comment.": ["আপনার মন্তব্যে প্রতিক্রিয়া এসেছে।", "Someone reacted to your comment."],
+  "You received a new message.": ["নতুন বার্তা এসেছে।", "You have a new message."],
+  "Someone started following your mailbox.": ["কেউ আপনার ডাকবাক্স অনুসরণ শুরু করেছেন।", "Someone started following your mailbox."],
+};
 function textFor(n: AnyRec, lang: string) {
-  if (n.text || n.message || n.title) return n.text || n.message || n.title;
+  const stored = String(n.text || n.message || n.title || "").trim();
+  const known = KNOWN_TEXT[stored];
+  if (known) return L(lang, known[0], known[1]);
   switch (n.type || n.kind) {
     case "letter": case "new_letter": return L(lang, "আপনার ডাকবাক্সে নতুন চিঠি এসেছে।", "A new letter arrived in your mailbox.");
     case "reply": return L(lang, "আপনার চিঠির উত্তর এসেছে।", "You received a reply to your letter.");
@@ -16,7 +32,8 @@ function textFor(n: AnyRec, lang: string) {
     case "message": return L(lang, "নতুন বার্তা এসেছে।", "You have a new message.");
     case "follow": return L(lang, "কেউ আপনার ডাকবাক্স অনুসরণ শুরু করেছেন।", "Someone started following your mailbox.");
     case "comment_reaction": return L(lang, "আপনার মন্তব্যে প্রতিক্রিয়া এসেছে।", "Someone reacted to your comment.");
-    default: return L(lang, "নতুন খবর আছে।", "You have an update.");
+    case "report": return L(lang, "একটি রিপোর্ট সম্পর্কে খবর আছে।", "There is an update about a report.");
+    default: return stored || L(lang, "নতুন খবর আছে।", "You have an update.");
   }
 }
 function hrefFor(n: AnyRec) {
@@ -88,7 +105,7 @@ export default function NotificationsPage() {
 
   const tabs: { id: Filter; label: string }[] = [
     { id: "all", label: L(lang, "সব", "All") },
-    { id: "unread", label: `${L(lang, "না পড়া", "Unread")}${unreadCount ? ` (${unreadCount})` : ""}` },
+    { id: "unread", label: `${L(lang, "না পড়া", "Unread")}${unreadCount ? ` (${unreadCount.toLocaleString(lang === "bn" ? "bn-BD" : "en-GB")})` : ""}` },
     { id: "read", label: L(lang, "পড়া", "Read") },
   ];
   const hasUnread = (unreadCount ?? items.filter(isUnread).length) > 0;
@@ -96,19 +113,28 @@ export default function NotificationsPage() {
   return (
     <main style={{ ...wrap, maxWidth: 820 }}>
       <PageHead title={L(lang, "খবর", "Notifications")}
-        subText={unreadCount ? `${unreadCount} ${L(lang, "টি না পড়া খবর আছে।", "unread notification(s).")}` : undefined} />
+        subText={unreadCount ? `${unreadCount.toLocaleString(lang === "bn" ? "bn-BD" : "en-GB")} ${L(lang, "টি না পড়া খবর আছে।", "unread notification(s).")}` : undefined} />
       {state === "loading" && <Loading />}
-      {state === "out" && <SignInPrompt next="/notifications" />}
+      {state === "out" && (
+        <div className="signed-out-prompt signed-out-notifications">
+          <Empty title={L(lang, "খবর দেখতে সাইন ইন করুন", "Sign in to see your notifications")}
+            body={L(lang, "নতুন চিঠি, উত্তর আর মন্তব্যের খবর আপনার অ্যাকাউন্টেই আসে। সাইন ইন করলেই সব এখানে পাবেন।", "News about new letters, replies, and comments goes to your account. Sign in and it will all be here.")}
+            action={<span className="signed-out-actions" style={{ display: "inline-flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}><Link style={btn} href="/signin?next=%2Fnotifications">{L(lang, "সাইন ইন", "Sign in")}</Link><Link style={btnGhost} href="/register">{L(lang, "অ্যাকাউন্ট খুলুন", "Create account")}</Link></span>} />
+        </div>
+      )}
       {state === "error" && <ErrorBox message={meError} onRetry={reload} />}
       {state === "in" && (
         <>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginBottom: 16 }} role="group" aria-label={L(lang, "খবর ছাঁকুন", "Filter notifications")}>
-            {tabs.map((t) => (
-              <button key={t.id} type="button" style={chip(filter === t.id)} aria-pressed={filter === t.id}
-                onClick={() => setFilter(t.id)}>{t.label}</button>
-            ))}
+          <div className="notifications-toolbar" style={{ display: "flex", gap: 8, flexWrap: "nowrap", alignItems: "stretch", marginBottom: 16 }}>
+            <div className="notifications-filters" role="group" aria-label={L(lang, "খবর ছাঁকুন", "Filter notifications")}
+              style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8, flex: "1 1 auto", minWidth: 0 }}>
+              {tabs.map((t) => (
+                <button key={t.id} type="button" className="notifications-filter" data-filter={t.id} style={{ ...chip(filter === t.id), width: "100%", minWidth: 0 }} aria-pressed={filter === t.id}
+                  onClick={() => setFilter(t.id)}>{t.label}</button>
+              ))}
+            </div>
             {hasUnread && (
-              <button type="button" style={{ ...btn, marginLeft: "auto", opacity: markingAll ? 0.65 : 1 }}
+              <button type="button" className="notifications-mark-all" style={{ ...btn, flex: "0 1 auto", opacity: markingAll ? 0.65 : 1 }}
                 disabled={markingAll} aria-busy={markingAll} onClick={markAll}>
                 {markingAll ? L(lang, "চিহ্নিত করছি…", "Marking…") : L(lang, "সব পড়া চিহ্নিত করুন", "Mark all as read")}
               </button>
@@ -127,7 +153,7 @@ export default function NotificationsPage() {
             const unread = isUnread(n);
             const pending = markingId === String(n.id || "");
             return (
-              <div key={String(n.id || i)} style={{ ...card, marginBottom: 10, borderLeft: unread ? `4px solid ${C.primary}` : `1px solid ${C.border}` }}>
+              <div key={String(n.id || i)} className="notification-item" data-unread={unread ? "true" : "false"} data-kind={String(n.type || n.kind || "")} style={{ ...card, marginBottom: 10, borderLeft: unread ? `4px solid ${C.primary}` : `1px solid ${C.border}` }}>
                 <Link href={hrefFor(n)} style={{ display: "block", textDecoration: "none", color: C.ink }}>
                   <span style={{ lineHeight: 1.65, fontWeight: unread ? 600 : 400 }}>{textFor(n, lang)}</span>
                   <span style={{ display: "block", color: C.muted, fontSize: 13, marginTop: 4 }}>
