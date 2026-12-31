@@ -3322,3 +3322,18 @@ body{background-image:url("/doodle-wallpaper.svg");background-size:360px 360px;b
 .footer-links-minimal a[aria-current="page"]{background:rgba(245,233,212,.16);color:#fff8e9}
 .footer-links-minimal a:focus-visible{outline:2px solid var(--footer-ink);outline-offset:2px}
 @media(max-width:420px){.footer-links-minimal{gap:4px}.footer-links-minimal a{padding-inline:6px;font-size:14px}}
+
+/* Compact menu panel (Karn 2026-12-31): only the space the seven items
+   need, anchored under the header like a dropdown, in the same paper /
+   alpana Letter Share style. Not a full-screen drawer. Custom Bengali
+   culture SVG icons sit in small parchment circles. */
+.mobile-menu-scrim{background:rgba(34,26,18,.16)}
+.mobile-menu{top:calc(var(--header-height) + 16px);right:12px;bottom:auto;left:auto;width:min(292px,calc(100vw - 24px));height:auto;max-height:calc(100dvh - var(--header-height) - 28px);padding:8px;gap:2px;background-color:var(--paper);background-image:url("/doodle-wallpaper.svg");background-size:240px 240px;border:1px solid var(--border-strong);border-top:3px solid var(--primary);border-radius:18px;box-shadow:0 18px 44px rgba(70,48,24,.24),0 3px 10px rgba(70,48,24,.12);overflow-y:auto;transform-origin:top right;animation:menuPanelIn .18s var(--ease) both}
+[data-theme="dark"] .mobile-menu{background-image:url("/doodle-wallpaper-dark.svg")}
+.mobile-menu a{min-height:48px;padding:7px 10px 7px 8px;gap:11px;border-bottom:0;border-radius:12px;font-size:16px}
+.mobile-menu a:hover,.mobile-menu a:active{background:var(--parchment)}
+.mobile-menu a[aria-current="page"]{background:var(--parchment);color:var(--primary)}
+.mobile-menu-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 34px;width:34px;height:34px;border:1px solid var(--border);border-radius:50%;background:var(--canvas);color:var(--primary)}
+.mobile-menu a[aria-current="page"] .mobile-menu-icon{background:var(--primary);border-color:var(--primary);color:var(--paper)}
+@keyframes menuPanelIn{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.mobile-menu{animation:none}}
