@@ -232,9 +232,9 @@ export function LetterPaper({
       <EdgeStrip theme={theme} position="top" />
       <Motif theme={theme} />
       {stampId ? (
-        <span style={{ position: "absolute", top: compact ? 8 : 14, right: compact ? 8 : 16, zIndex: 2 }}>
+        <span className="letter-stamp-wrap" style={{ position: "absolute", top: compact ? 8 : 14, right: compact ? 8 : 16, zIndex: 2 }}>
           <StampImage stampId={stampId} size={compact ? 44 : 76} lang={lang} />
-          {!compact && <span aria-hidden style={{ position: "absolute", left: -26, top: 18, width: 62, height: 62, border: "2px solid rgba(41,36,33,.45)", borderRadius: "50%", transform: "rotate(-12deg)", display: "grid", placeItems: "center", fontSize: 8.5, fontWeight: 700, color: "rgba(41,36,33,.55)", textAlign: "center", lineHeight: 1.3 }}>হৃদয়ের<br />ডাকঘর</span>}
+          {!compact && <span className="letter-stamp-postmark" aria-hidden>হৃদয়ের<br />ডাকঘর</span>}
         </span>
       ) : null}
 

@@ -111,6 +111,8 @@ export interface Letter {
   clientRequestId?: string | null;
   tags: string[];
   views: number;
+  /** Real saved count of actual shares (native/copy/channel/card), never sheet opens. */
+  shareCount?: number;
   readAt: string | null;
   createdAt: string;
   updatedAt: string;

@@ -195,16 +195,14 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
             <nav
               aria-label={t("nav.menu")}
-              className="row"
-              style={{ gap: 4, maxWidth: 520 }}
+              className="footer-links"
             >
               <Link href="/mailbox">{t("nav.mailbox")}</Link>
               <Link href="/feed">{t("nav.feed")}</Link>
               <Link href="/compose">{t("nav.write")}</Link>
               <Link href="/people">{t("nav.people")}</Link>
-              <Link href="/messages">{t("nav.messages")}</Link>
-              <Link href="/stamps">{t("nav.stamps")}</Link>
-              <Link href="/settings">{t("nav.settings")}</Link>
+            </nav>
+            <nav aria-label={t("nav.menu")} className="footer-legal-links">
               <Link href="/privacy">{t("nav.privacy")}</Link>
               <Link href="/terms">{t("nav.terms")}</Link>
             </nav>

@@ -1,6 +1,7 @@
 import { apiError, getSessionUser, json, publicProfile, readJson, storageGuard } from "@/lib/auth";
+import { redactLetterForRecipient } from "@/lib/validate";
 import {
-  followState, getProfileByPreviousUsername, getProfileByUsername, listFollowingIds,
+  followState, getProfileByPreviousUsername, getProfileByUsername, listFollowingIds, listPublicLettersBySender,
   notify, searchProfiles, setFollow, StoreConflictError,
 } from "@/lib/store";
 
@@ -15,9 +16,19 @@ export async function GET(req: Request) {
   if (url.searchParams.get("username")) {
     const wanted = url.searchParams.get("username")!;
     const profile = await getProfileByUsername(wanted);
-    if (profile) return json({ profile: publicProfile(profile), ...(await followState(viewerId, profile.userId)) });
+    if (profile) {
+      const profileView = publicProfile(profile);
+      const publicLetters = (await listPublicLettersBySender(profile.userId, 50, viewerId))
+        .map((letter) => redactLetterForRecipient(letter, { senderProfile: profileView }));
+      return json({ profile: profileView, publicLetters, ...(await followState(viewerId, profile.userId)) });
+    }
     const moved = await getProfileByPreviousUsername(wanted);
-    if (moved) return json({ profile: publicProfile(moved), redirectTo: moved.username, movedFrom: wanted.trim().toLowerCase(), ...(await followState(viewerId, moved.userId)) });
+    if (moved) {
+      const profileView = publicProfile(moved);
+      const publicLetters = (await listPublicLettersBySender(moved.userId, 50, viewerId))
+        .map((letter) => redactLetterForRecipient(letter, { senderProfile: profileView }));
+      return json({ profile: profileView, publicLetters, redirectTo: moved.username, movedFrom: wanted.trim().toLowerCase(), ...(await followState(viewerId, moved.userId)) });
+    }
     return json({ profile: null }, 404);
   }
   const people = await searchProfiles(q, 20);

@@ -112,6 +112,7 @@ CREATE TABLE IF NOT EXISTS letters (
                  CHECK (status IN ('draft', 'delivered', 'published', 'hidden', 'deleted')),
   tags           TEXT[] NOT NULL DEFAULT '{}',
   views          BIGINT NOT NULL DEFAULT 0,
+  shares         BIGINT NOT NULL DEFAULT 0,
   read_at        TIMESTAMPTZ,
   created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -126,6 +127,9 @@ CREATE INDEX IF NOT EXISTS letters_public_feed_idx
 CREATE INDEX IF NOT EXISTS letters_inbox_idx
   ON letters (recipient_id, created_at DESC) WHERE status = 'delivered';
 CREATE INDEX IF NOT EXISTS letters_sent_idx ON letters (sender_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS letters_sender_public_idx
+  ON letters (sender_id, created_at DESC)
+  WHERE visibility = 'public' AND status = 'published' AND identity = 'visible';
 CREATE INDEX IF NOT EXISTS letters_drafts_idx
   ON letters (sender_id, updated_at DESC) WHERE status = 'draft';
 

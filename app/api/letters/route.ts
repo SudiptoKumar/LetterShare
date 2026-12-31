@@ -131,6 +131,7 @@ export async function POST(req: Request) {
     clientRequestId: typeof body.clientRequestId === "string" && body.clientRequestId ? body.clientRequestId.slice(0, 80) : null,
     tags: value.tags,
     views: 0,
+    shareCount: 0,
     readAt: null,
     createdAt: now,
     updatedAt: now,

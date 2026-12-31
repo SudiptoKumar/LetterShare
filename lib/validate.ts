@@ -284,6 +284,7 @@ export function redactLetterForRecipient(letter: Letter, opts: RedactOptions = {
     status: letter.status,
     tags: letter.tags,
     views: letter.views,
+    shareCount: Number(letter.shareCount ?? 0),
     readAt: letter.readAt,
     createdAt: letter.createdAt,
     updatedAt: letter.updatedAt,

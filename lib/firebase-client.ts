@@ -222,6 +222,13 @@ export function firebaseErrorText(err: unknown, lang: "bn" | "en"): string {
     "email_unverified": ["আগে ইমেইল যাচাই করুন। আমরা যে যাচাই চিঠি পাঠিয়েছি, সেটি খুলুন।", "Please verify your email first. Open the verification letter we sent."],
   };
   if (table[code]) return bn ? table[code][0] : table[code][1];
-  const message = (err as { message?: string })?.message;
+  const message = (err as { message?: string })?.message || "";
+  // Firebase occasionally sends a raw internal DB timeout instead of a
+  // friendly auth code. Never expose that provider diagnostic in the UI.
+  if (code === "auth/internal-error" || /DB_TIMEOUT|internal AuthError|auth\/internal-error/i.test(message)) {
+    return bn
+      ? "সাইন-ইন সেবা এই মুহূর্তে সাড়া দিচ্ছে না। একটু পরে আবার চেষ্টা করুন।"
+      : "The sign-in service is temporarily unavailable. Please try again in a moment.";
+  }
   return message || (bn ? "কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।" : "Something went wrong. Please try again.");
 }

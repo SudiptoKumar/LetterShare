@@ -1,8 +1,8 @@
-import { apiError, getSessionUser, json, publicProfile, readJson, storageGuard, tooManyRequests } from "@/lib/auth";
+import { apiError, clientKey, getSessionUser, json, publicProfile, readJson, storageGuard, tooManyRequests } from "@/lib/auth";
 import { canInteract, canReadLetter, isDeletedFor, isParticipant } from "@/lib/access";
 import {
   checkRateLimit, createBlock, createComment, createReport, deleteBlock, followState, getComment, getLetterById,
-  getProfileByUserId, incrementViews, isSaved, listCommentReactions, listComments, listReactions, listReplies,
+  getProfileByUserId, incrementShares, incrementViews, isSaved, listCommentReactions, listComments, listReactions, listReplies,
   newId, notify, revokeShareToken, rotateShareToken, setCommentReaction, setLetterDeletedFor, setReaction,
   setSave, StoreConflictError, toggleCommentReaction, toggleReaction, toggleSave, updateLetter,
 } from "@/lib/store";
@@ -177,6 +177,19 @@ export async function POST(req: Request, ctx: Ctx) {
       if (result.active && target.authorId !== session.user.id)
         await notify(target.authorId, "comment_reaction", "Someone reacted to your comment.", letter.id);
       return json({ commentId: target.id, kind, active: result.active, reactionCounts: counts, myReactions: all.filter((r) => r.userId === session.user.id).map((r) => r.kind) });
+    }
+    case "share": {
+      // A real share happened (native share completed, link copied, channel
+      // chosen, or share card downloaded). Opening the sheet never counts.
+      if (letter.visibility !== "public" || letter.status !== "published")
+        return apiError("Sharing count is for published public letters.", 400);
+      const channel = ["native", "copy", "whatsapp", "facebook", "x", "telegram", "messenger", "email", "story-card", "square-card", "link-card"].includes(String(body.channel))
+        ? String(body.channel) : "native";
+      const limit = await checkRateLimit(`share:${userId ?? clientKey(req)}:${letter.id}`, 30, 60 * 60_000);
+      if (!limit.allowed) return tooManyRequests("Too many shares in a short time. Please wait a little.", limit);
+      const shareCount = await incrementShares(letter.id);
+      if (shareCount === null) return apiError("Letter not found.", 404);
+      return json({ ok: true, channel, shareCount });
     }
     case "save": {
       if (!session) return apiError("Sign in to save letters.", 401);

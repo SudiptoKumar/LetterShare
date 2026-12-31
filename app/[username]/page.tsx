@@ -1,20 +1,47 @@
 "use client";
 import React, { use, useEffect, useState } from "react";
 import Link from "next/link";
+import { Eye, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
 import ShareSheet from "@/components/ShareSheet";
 import { AvatarDisplay } from "@/components/PresetAvatar";
+import LetterPaper from "@/components/LetterPaper";
+import FollowButton from "@/components/FollowButton";
+import { FeatherIcon } from "@/components/FeatherIcon";
 import { useLang } from "@/lib/i18n";
-import { api, btn, btnGhost, card, narrow, C, L, Loading, ErrorBox, Empty, pickArray, pickObj, LetterRow, AnyRec, serif } from "@/components/screens/ui";
+import { api, btn, btnGhost, narrow, L, Loading, ErrorBox, Empty, pickArray, pickObj, fmtDate, AnyRec, useMe } from "@/components/screens/ui";
 import { canonicalOrigin } from "@/lib/site";
 
 const RESERVED = ["admin","api","app","help","support","lettershare","letter-share","mailbox","inbox","sent","drafts","write","compose","people","messages","notifications","settings","login","signin","register","share","letter","letters","feed","profile","public","about","privacy","terms","safety"];
 
+function PublicLetterCard({ letter, lang }: { letter: AnyRec; lang: string }) {
+  return (
+    <article className="public-letter-card">
+      <div className="public-letter-card-meta">
+        <span><Eye size={15} aria-hidden="true" /> {Number(letter.views || 0)} {L(lang, "বার পড়া", "reads")}</span>
+        <time dateTime={letter.createdAt}>{fmtDate(letter.createdAt, lang)}</time>
+      </div>
+      <Link href={`/letters/${letter.id}`} className="public-letter-link" aria-label={letter.subject || L(lang, "পাবলিক চিঠি", "Public letter")}>
+        <LetterPaper
+          theme={letter.theme || "classic"}
+          lang={lang as "bn" | "en"}
+          compact
+          subject={letter.subject || L(lang, "একটি চিঠি", "A letter")}
+          body={letter.body || ""}
+          stampId={letter.stampId}
+        />
+      </Link>
+    </article>
+  );
+}
+
 export default function PublicMailboxPage({ params }: { params: Promise<{ username: string }> }) {
   const { username } = use(params);
   const { lang } = useLang(); const router = useRouter();
+  const { me } = useMe();
   const [profile, setProfile] = useState<AnyRec | null>(null);
   const [publicLetters, setPublicLetters] = useState<AnyRec[]>([]);
+  const [relationship, setRelationship] = useState({ following: false, followers: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notFound, setNotFound] = useState(false);
@@ -27,16 +54,20 @@ export default function PublicMailboxPage({ params }: { params: Promise<{ userna
       const exact = pickObj(d, ["profile", "user", "person"]);
       if (!exact || (!exact.username && !exact.displayName)) { setNotFound(true); return; }
       setProfile(exact);
-      setPublicLetters(pickArray(d, ["letters", "publicLetters"]));
+      setPublicLetters(pickArray(d, ["publicLetters", "letters"]));
+      setRelationship({ following: !!d.following, followers: Number(d.followers || 0) });
     }).catch((e: any) => { if (e.status === 404) setNotFound(true); else setError(e.message); })
       .finally(() => setLoading(false));
   }, [username, reserved, router]);
 
   const origin = typeof window !== "undefined" ? canonicalOrigin(window.location.origin) : "";
   const paused = profile?.paused || profile?.mailboxPaused;
+  const profileUsername = profile?.username || username;
+  const profileName = profile?.displayName || profile?.name || profileUsername;
+  const isOwn = !!me?.username && me.username === profileUsername;
   return (
     <>
-      <main style={narrow}>
+      <main style={narrow} className="public-profile-page">
         {loading && <Loading />}
         {error && <ErrorBox message={error} />}
         {!loading && notFound && (
@@ -46,36 +77,53 @@ export default function PublicMailboxPage({ params }: { params: Promise<{ userna
         )}
         {profile && (
           <>
-            <section style={{ ...card, textAlign: "center", padding: "40px 24px", marginBottom: 20 }}>
-              <div style={{ width: 72, height: 72, margin: "0 auto 14px" }}>
-                <AvatarDisplay avatarUrl={profile.avatarUrl} avatarId={profile.avatarId} name={profile.displayName || profile.username} size={72} />
-              </div>
-              <h1 style={{ fontFamily: serif, fontSize: 30, margin: "0 0 4px" }}>{profile.displayName || profile.name || profile.username}</h1>
-              <p style={{ color: C.muted, margin: "0 0 10px" }}>@{profile.username || username}</p>
-              {profile.bio?.trim() && <p style={{ lineHeight: 1.7, margin: "0 0 16px", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{profile.bio.trim()}</p>}
-              {paused ? (
-                <p role="status" style={{ color: C.primary, fontWeight: 600, lineHeight: 1.7 }}>{L(lang, "এই ডাকবাক্স এখন বন্ধ আছে, নতুন চিঠি নেওয়া হচ্ছে না।", "This mailbox is paused and not accepting new letters right now.")}</p>
-              ) : (
-                <>
-                  <Link style={{ ...btn, width: "100%", maxWidth: 360 }} href={`/compose?to=${encodeURIComponent(profile.username || username)}`}>
-                    {L(lang, "চিঠি লিখুন", "Write a letter")}
-                  </Link>
-                  <p style={{ color: C.muted, fontSize: 14, lineHeight: 1.7, margin: "14px auto 0", maxWidth: 440 }}>
-                    {L(lang, "আপনি বেনামীভাবে লিখতে পারেন, প্রাপক আপনার নাম দেখবেন না। অ্যাকাউন্ট ছাড়াও পাঠানো যায়।", "You can write anonymously; the recipient will not see your name. No account is needed to send.")}
-                  </p>
-                </>
-              )}
-              <div style={{ marginTop: 18 }}>
-                <ShareSheet title={profile.displayName || `@${profile.username || username}`} text={L(lang, "আমাকে বেনামী চিঠি লিখুন", "Write me an anonymous letter")} url={`${origin}/${profile.username || username}`} lang={lang} cardText={L(lang, "আমাকে বেনামী চিঠি লিখুন", "Write me an anonymous letter")} theme="classic" username={profile.username || username} bio={profile.bio} avatarUrl={profile.avatarUrl} avatarId={profile.avatarId} />
+            <section className="public-profile-card" aria-labelledby="public-profile-name">
+              <div className="public-profile-cover" aria-hidden="true"><span /><span /><span /></div>
+              <div className="public-profile-body">
+                <div className="public-profile-identity-row">
+                  <div className="public-profile-avatar">
+                    <AvatarDisplay avatarUrl={profile.avatarUrl} avatarId={profile.avatarId} name={profileName} size={82} />
+                  </div>
+                  <div className="public-profile-copy">
+                    <div className="public-profile-title-row">
+                      <div>
+                        <h1 id="public-profile-name">{profileName}</h1>
+                        <p className="public-profile-handle">@{profileUsername}</p>
+                      </div>
+                      <div className="public-profile-actions">
+                        {!isOwn && profileUsername && (
+                          <FollowButton username={profileUsername} initialFollowing={relationship.following}
+                            signedIn={!!me} lang={lang} onError={setError}
+                            onChange={(next) => setRelationship((r) => ({ following: next.following, followers: typeof next.followers === "number" ? next.followers : r.followers }))} />
+                        )}
+                        {!paused && <Link className="btn btn-primary public-profile-write" href={`/compose?to=${encodeURIComponent(profileUsername)}`}><FeatherIcon size={18} />{L(lang, "চিঠি লিখুন", "Write")}</Link>}
+                      </div>
+                    </div>
+                    {profile.bio?.trim() && <p className="public-profile-bio">{profile.bio.trim()}</p>}
+                    <div className="public-profile-stats">
+                      <span><Users size={15} aria-hidden="true" />{relationship.followers} {L(lang, "অনুসরণকারী", "followers")}</span>
+                      <span>{publicLetters.length} {L(lang, "পাবলিক চিঠি", "public letters")}</span>
+                    </div>
+                  </div>
+                </div>
+                {paused && <p role="status" className="public-profile-paused">{L(lang, "এই ডাকবাক্স এখন বন্ধ আছে, নতুন চিঠি নেওয়া হচ্ছে না।", "This mailbox is paused and not accepting new letters right now.")}</p>}
+                <div className="public-profile-share">
+                  <ShareSheet title={profileName} text={L(lang, "আমাকে বেনামী চিঠি লিখুন", "Write me an anonymous letter")} url={`${origin}/${profileUsername}`} lang={lang} cardText={L(lang, "আমাকে বেনামী চিঠি লিখুন", "Write me an anonymous letter")} theme="classic" username={profileUsername} bio={profile.bio} avatarUrl={profile.avatarUrl} avatarId={profile.avatarId} />
+                </div>
               </div>
             </section>
-            {publicLetters.length > 0 && (
-              <section>
-                <h2 style={{ fontFamily: serif, fontSize: 22 }}>{L(lang, "পাবলিক চিঠি", "Public letters")}</h2>
-                {publicLetters.map((l) => <LetterRow key={String(l.id)} l={l} href={`/letters/${l.id}`} />)}
-              </section>
-            )}
-            <p style={{ textAlign: "center" }}><Link style={btnGhost} href="/register">{L(lang, "নিজের ডাকবাক্স খুলুন", "Get your own mailbox")}</Link></p>
+            <section className="public-profile-posts" aria-labelledby="public-posts-title">
+              <div className="public-profile-posts-heading">
+                <div>
+                  <h2 id="public-posts-title">{L(lang, "পাবলিক চিঠি", "Public letters")}</h2>
+                  <p>{L(lang, "এই প্রোফাইল থেকে প্রকাশিত চিঠি", "Letters published from this profile")}</p>
+                </div>
+              </div>
+              {publicLetters.length > 0
+                ? publicLetters.map((letter) => <PublicLetterCard key={String(letter.id)} letter={letter} lang={lang} />)
+                : <div className="public-profile-empty"><p>{L(lang, "এখনো কোনো পাবলিক চিঠি নেই।", "No public letters yet.")}</p>{!isOwn && <span>{L(lang, "এই মানুষকে একটি চিঠি লিখে শুরু করুন।", "Start by writing this person a letter.")}</span>}</div>}
+            </section>
+            {!isOwn && <p className="public-profile-register"><Link style={btnGhost} href="/register">{L(lang, "নিজের ডাকবাক্স খুলুন", "Get your own mailbox")}</Link></p>}
           </>
         )}
       </main>
