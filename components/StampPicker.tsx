@@ -80,7 +80,7 @@ export function StampPicker({ value, onChange, multiple = false }: { value: stri
       <p style={{ color: C.muted, fontSize: 12, margin: "8px 0 0" }} aria-live="polite">
         {bnDigits(visible.length)} / {bnDigits(list.length)}
       </p>
-      <div className="stamp-grid stamp-grid--equal" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(76px,1fr))", gridAutoRows: "1fr", gap: 8, marginTop: 8, maxHeight: 330, overflowY: "auto", padding: 2 }}>
+      <div className="stamp-list" style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 8, maxHeight: 430, overflowY: "auto", padding: 2 }}>
         {visible.map((s) => (
           <button key={s.id} type="button" aria-pressed={selectedIds.includes(s.id)} onClick={() => {
               if (!multiple) { onChange(s.id); return; }
@@ -88,13 +88,15 @@ export function StampPicker({ value, onChange, multiple = false }: { value: stri
               onChange(next.length ? next.join(",") : "random");
             }}
             title={`${s.nameBn} · ${bnDigits(s.year)}`}
-            className="stamp-card stamp-card--equal"
-            style={{ border: selectedIds.includes(s.id) ? `2.5px solid ${C.primary}` : `1px solid ${C.border}`, background: "#FFFCF2", borderRadius: 8, padding: 6, cursor: "pointer", minHeight: 44, height: "100%", boxSizing: "border-box", display: "flex", flexDirection: "column", alignItems: "stretch", minWidth: 0 }}>
+            className="stamp-list-row"
+            style={{ border: selectedIds.includes(s.id) ? `2.5px solid ${C.primary}` : `1px solid ${C.border}`, background: "#FFFCF2", borderRadius: 10, padding: "8px 12px", cursor: "pointer", minHeight: 80, boxSizing: "border-box", display: "flex", flexDirection: "row", alignItems: "center", gap: 14, minWidth: 0, width: "100%", textAlign: "left", flex: "none" }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={s.image} alt={s.nameBn} loading="lazy" decoding="async"
-              style={{ width: "100%", height: 64, objectFit: "contain", display: "block" }} />
-            <span className="stamp-card-name" title={s.nameBn} style={{ display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 2, minHeight: "2.7em", fontSize: 11, color: C.muted, marginTop: 4, lineHeight: 1.35, overflow: "hidden" }}>{s.nameBn}</span>
-            <span className="stamp-card-meta" style={{ display: "block", fontSize: 11, color: C.muted, marginTop: "auto", paddingTop: 2, lineHeight: 1.35 }}>{bnDigits(s.year)}</span>
+              style={{ width: 64, height: 64, objectFit: "contain", display: "block", flex: "none" }} />
+            <span style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
+              <span className="stamp-list-name" title={s.nameBn} style={{ fontSize: 15, fontWeight: 600, color: C.ink, lineHeight: 1.45, overflowWrap: "anywhere" }}>{s.nameBn}</span>
+              <span className="stamp-list-meta" style={{ fontSize: 13, color: C.muted, lineHeight: 1.4 }}>{bnDigits(s.year)}</span>
+            </span>
           </button>
         ))}
         {list.length === 0 && <p style={{ color: C.muted }}>কোনো ডাকটিকিট মিলল না।</p>}
