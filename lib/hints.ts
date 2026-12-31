@@ -30,6 +30,7 @@ import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { databasePoolConfig, ensureMigrated, getPool } from "./db.ts";
+import { normalizeDeviceModel } from "./device-models.ts";
 
 export { databasePoolConfig };
 import type { Letter } from "./types";
@@ -166,8 +167,8 @@ export interface HintResult {
   /** True only when the sender stored allowHints === true for this letter. */
   allowed: boolean;
   /** Coarse fields, null where nothing was captured. Null when not allowed. */
-  hints: { deviceClass: DeviceClass | null; networkType: NetworkType | null; coarseArea: string | null } | null;
-  /** How many of the three fields actually have a value. */
+  hints: { deviceClass: DeviceClass | null; networkType: NetworkType | null; coarseArea: string | null; deviceModel?: string | null } | null;
+  /** How many of the optional, sender-consented fields actually have a value. */
   available: number;
 }
 
@@ -176,13 +177,15 @@ export interface HintResult {
  * the sender never consented under the disclosure (legacy letter), so it
  * is private. Sender identity fields are never read here.
  */
-export function hintResult(letter: Pick<Letter, "allowHints" | "hintMeta">): HintResult {
+export function hintResult(letter: Pick<Letter, "allowHints" | "hintMeta" | "deviceModel">): HintResult {
   if (letter.allowHints !== true) return { allowed: false, hints: null, available: 0 };
   const meta = sanitizeHintMeta(letter.hintMeta ?? null);
+  const deviceModel = normalizeDeviceModel(letter.deviceModel);
   const hints = {
     deviceClass: meta.deviceClass && meta.deviceClass !== "unknown" ? meta.deviceClass : null,
     networkType: meta.networkType ?? null,
     coarseArea: meta.coarseArea ?? null,
+    ...(deviceModel ? { deviceModel } : {}),
   };
   const available = Object.values(hints).filter((v) => v !== null).length;
   return { allowed: true, hints, available };
@@ -620,14 +623,16 @@ async function loadLetter(letterId: string): Promise<Letter | null> {
     // No try/catch: with DATABASE_URL set, a DB/migration failure must
     // surface loudly, not masquerade as "no hint consent stored".
     const rows = await dbQuery(
-      `SELECT allow_hints, hint_meta FROM letters WHERE id = $1`, [letterId],
+      `SELECT allow_hints, hint_meta, device_model FROM letters WHERE id = $1`, [letterId],
     );
     if (rows[0]) {
       letter.allowHints = rows[0].allow_hints === true;
       letter.hintMeta = rows[0].hint_meta ?? null;
+      letter.deviceModel = rows[0].device_model ?? null;
     } else {
       letter.allowHints = false;
       letter.hintMeta = null;
+      letter.deviceModel = null;
     }
   }
   return letter;

@@ -166,11 +166,12 @@ export function validateReplayEvents(raw: unknown): ReplayEvent[] {
     if (!item || typeof item !== "object") continue;
     const e = item as Record<string, unknown>;
     const t = typeof e.t === "number" && Number.isFinite(e.t) ? Math.max(0, Math.min(e.t, 3_600_000)) : 0;
+    const pos = typeof e.pos === "number" && Number.isFinite(e.pos) ? Math.max(0, Math.min(Math.floor(e.pos), 6_000)) : null;
     if (e.type === "insert" && typeof e.text === "string" && e.text.length > 0) {
-      events.push({ t, type: "insert", text: stripHtml(e.text).slice(0, 500) });
+      events.push({ t, type: "insert", text: stripHtml(e.text).slice(0, 500), ...(pos === null ? {} : { pos }) });
     } else if (e.type === "delete") {
       const count = typeof e.count === "number" ? Math.max(1, Math.min(Math.floor(e.count), 500)) : 1;
-      events.push({ t, type: "delete", count });
+      events.push({ t, type: "delete", count, ...(pos === null ? {} : { pos }) });
     }
   }
   return events.sort((a, b) => a.t - b.t);

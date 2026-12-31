@@ -16,7 +16,7 @@ Two modes, chosen by environment:
 2. Put the connection string in the server environment as `DATABASE_URL`
    (see `.env.example`). Never commit it.
 3. Nothing to apply by hand: on first database use the server auto-applies
-   `db/schema.sql` + `db/migrations/001`-`006` (embedded in
+   `db/schema.sql` + `db/migrations/001`-`007` (embedded in
    `lib/migrations.generated.ts`, regenerate with `npm run db:generate`
    after editing any `db/*.sql`) in one advisory-locked transaction,
    recording checksums in `schema_migrations`. Unchanged steps are
@@ -87,7 +87,7 @@ defaults), and client idempotency keys (`letters.client_request_id`,
 `comments.client_request_id`, unique per author) so a retried post or
 comment never duplicates. Reactions, saves, follows and comment
 reactions are desired-state writes: repeating the same request is a
-no-op. Auto-migration applies `db/schema.sql` then migrations `001` to `006` in
+no-op. Auto-migration applies `db/schema.sql` then migrations `001` to `007` in
 order, all idempotent, on fresh and existing databases alike. No seed
 rows anywhere.
 
@@ -97,3 +97,7 @@ rows anywhere.
 actual share (native share completed, link copied, channel chosen, or
 share card downloaded), never when the share sheet opens. The migration
 also adds the by-sender public-letters index used by profile pages.
+
+## Device model hint (migration 007)
+
+`letters.device_model` is an optional sanitized model label captured only when the sender allows hints. It is revealed only through the paid hint flow and never contains an IP address or precise location.

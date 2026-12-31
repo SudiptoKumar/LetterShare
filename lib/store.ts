@@ -101,7 +101,7 @@ function loadLocal(): LocalDb {
   // Older local files may predate newer fields; fill defaults, never crash.
   const empty = seedDb();
   for (const k of Object.keys(empty) as (keyof LocalDb)[]) if (!Array.isArray(cache[k])) (cache as any)[k] = [];
-  for (const l of cache.letters) { l.fontId = l.fontId ?? "galada"; l.stampId = l.stampId ?? null; l.deletedFor = l.deletedFor ?? []; l.clientRequestId = l.clientRequestId ?? null; l.shareCount = Number(l.shareCount ?? 0); }
+  for (const l of cache.letters) { l.fontId = l.fontId ?? "galada"; l.stampId = l.stampId ?? null; l.deviceModel = l.deviceModel ?? null; l.shareCount = Number(l.shareCount ?? 0); l.deletedFor = l.deletedFor ?? []; l.clientRequestId = l.clientRequestId ?? null; }
   for (const c of cache.comments) { c.parentId = c.parentId ?? null; c.clientRequestId = c.clientRequestId ?? null; }
   for (const m of cache.messages) m.deletedFor = m.deletedFor ?? [];
   for (const c of cache.conversations) c.deletedFor = c.deletedFor ?? [];
@@ -167,7 +167,7 @@ const mapProfile = (r: Row): Profile => ({
 });
 const mapLetter = (r: Row): Letter => ({
   id: r.id, visibility: r.visibility, senderId: r.sender_id, senderKey: r.sender_key,
-  recipientId: r.recipient_id, subject: r.subject ?? "", body: r.body, theme: r.theme, fontId: r.font_id ?? "galada", stampId: r.stamp_id ?? null, deletedFor: r.deleted_for ?? [],
+  recipientId: r.recipient_id, subject: r.subject ?? "", body: r.body, theme: r.theme, fontId: r.font_id ?? "galada", stampId: r.stamp_id ?? null, deviceModel: r.device_model ?? null, deletedFor: r.deleted_for ?? [],
   identity: r.identity, replyAllowed: !!r.reply_allowed, allowHints: !!r.allow_hints, hintMeta: r.hint_meta ?? null, replayEnabled: !!r.replay_enabled,
   replayEvents: r.replay_events ?? [], shareToken: r.share_token, receiptToken: r.receipt_token,
   status: r.status, clientRequestId: r.client_request_id ?? null, tags: r.tags ?? [], views: Number(r.views ?? 0), shareCount: Number(r.shares ?? 0), readAt: isoOrNull(r.read_at),
@@ -560,11 +560,11 @@ export async function createLetter(letter: Letter): Promise<Letter> {
   });
   const rows = await q(
     `INSERT INTO letters (id, visibility, sender_id, sender_key, recipient_id, subject, body, theme, font_id, stamp_id, deleted_for,
-       identity, reply_allowed, allow_hints, hint_meta, replay_enabled, replay_events, share_token, receipt_token, status, client_request_id, tags, views, read_at, created_at, updated_at)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15::jsonb,$16,$17::jsonb,$18,$19,$20,$21,$22,0,NULL,now(),now())
+       identity, reply_allowed, allow_hints, hint_meta, device_model, replay_enabled, replay_events, share_token, receipt_token, status, client_request_id, tags, views, read_at, created_at, updated_at)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15::jsonb,$16,$17,$18::jsonb,$19,$20,$21,$22,$23,0,NULL,now(),now())
      ON CONFLICT DO NOTHING RETURNING *`,
     [letter.id, letter.visibility, letter.senderId, letter.senderKey, letter.recipientId, letter.subject,
-     letter.body, letter.theme, letter.fontId ?? "galada", letter.stampId ?? null, letter.deletedFor ?? [], letter.identity, letter.replyAllowed, letter.allowHints ?? false, letter.hintMeta ? JSON.stringify(letter.hintMeta) : null, letter.replayEnabled,
+     letter.body, letter.theme, letter.fontId ?? "galada", letter.stampId ?? null, letter.deletedFor ?? [], letter.identity, letter.replyAllowed, letter.allowHints ?? false, letter.hintMeta ? JSON.stringify(letter.hintMeta) : null, letter.deviceModel ?? null, letter.replayEnabled,
      JSON.stringify(letter.replayEvents), letter.shareToken, letter.receiptToken, letter.status, letter.clientRequestId ?? null, letter.tags]);
   if (rows[0]) return mapLetter(rows[0]);
   if (letter.clientRequestId) {
@@ -605,20 +605,6 @@ export async function listPublicLetters(query = "", limit = 50, viewerId: string
        AND ($1 = '' OR lower(subject) LIKE $2 OR lower(body) LIKE $2)
        AND ($4::text IS NULL OR NOT ($4 = ANY(deleted_for)))
      ORDER BY created_at DESC LIMIT $3`, [term, `%${term}%`, limit, viewerId]);
-  return rows.map(mapLetter);
-}
-/** Public visible letters of one sender, queried by sender (never a global latest-N filter). */
-export async function listPublicLettersBySender(senderId: string, limit = 50, viewerId: string | null = null): Promise<Letter[]> {
-  if (isLocal()) {
-    return loadLocal().letters
-      .filter((l) => l.senderId === senderId && l.visibility === "public" && l.status === "published" && l.identity === "visible")
-      .filter((l) => !viewerId || !(l.deletedFor ?? []).includes(viewerId))
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit);
-  }
-  const rows = await q(
-    `SELECT * FROM letters WHERE sender_id=$1 AND visibility='public' AND status='published' AND identity='visible'
-       AND ($3::text IS NULL OR NOT ($3 = ANY(deleted_for)))
-     ORDER BY created_at DESC LIMIT $2`, [senderId, limit, viewerId]);
   return rows.map(mapLetter);
 }
 export async function listInbox(userId: string): Promise<Letter[]> {
@@ -698,18 +684,6 @@ export async function revokeShareToken(id: string): Promise<Letter | null> {
 export async function incrementViews(id: string): Promise<void> {
   if (isLocal()) return mutate((d) => { const l = d.letters.find((x) => x.id === id); if (l) l.views += 1; });
   await q(`UPDATE letters SET views = views + 1 WHERE id = $1`, [id]);
-}
-/** Record one actual share of a published public letter; returns the saved total. */
-export async function incrementShares(id: string): Promise<number | null> {
-  if (isLocal()) return mutate((d) => {
-    const l = d.letters.find((x) => x.id === id && x.visibility === "public" && x.status === "published");
-    if (!l) return null;
-    l.shareCount = Number(l.shareCount ?? 0) + 1;
-    return l.shareCount;
-  });
-  const rows = await q(
-    `UPDATE letters SET shares = shares + 1 WHERE id = $1 AND visibility='public' AND status='published' RETURNING shares`, [id]);
-  return rows[0] ? Number(rows[0].shares) : null;
 }
 
 // ------------------------------------------------------- replies and comments
@@ -1144,3 +1118,32 @@ export async function getProfileByPreviousUsername(username: string): Promise<Pr
   const rows = await q(`SELECT * FROM profiles WHERE $1 = ANY(previous_usernames) LIMIT 1`, [name]);
   return rows[0] ? mapProfile(rows[0]) : null;
 }
+
+export async function listPublicLettersBySender(senderId: string, limit = 50, viewerId: string | null = null): Promise<Letter[]> {
+  if (isLocal()) {
+    return loadLocal().letters
+      .filter((l) => l.senderId === senderId && l.visibility === "public" && l.status === "published" && l.identity === "visible")
+      .filter((l) => !viewerId || !(l.deletedFor ?? []).includes(viewerId))
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit);
+  }
+  const rows = await q(
+    `SELECT * FROM letters WHERE sender_id=$1 AND visibility='public' AND status='published' AND identity='visible'
+       AND ($3::text IS NULL OR NOT ($3 = ANY(deleted_for)))
+     ORDER BY created_at DESC LIMIT $2`, [senderId, limit, viewerId]);
+  return rows.map(mapLetter);
+}
+/** Record one actual share of a published public letter; returns the saved total. */
+export async function incrementShares(id: string): Promise<number | null> {
+  if (isLocal()) return mutate((d) => {
+    const l = d.letters.find((x) => x.id === id && x.visibility === "public" && x.status === "published");
+    if (!l) return null;
+    l.shareCount = Number(l.shareCount ?? 0) + 1;
+    return l.shareCount;
+  });
+  const rows = await q(
+    `UPDATE letters SET shares = shares + 1 WHERE id = $1 AND visibility='public' AND status='published' RETURNING shares`, [id]);
+  return rows[0] ? Number(rows[0].shares) : null;
+}
+
+
+// ------------------------------------------------------- replies and comments

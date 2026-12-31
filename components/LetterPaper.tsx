@@ -17,6 +17,8 @@ type LetterPaperProps = {
   /** Blinking cursor after the body text (writing replay). */
   replayCursor?: boolean;
   stampId?: string | null;
+  /** Optional additional stamps, kept in a tidy row at the same postal corner. */
+  stampIds?: string[];
   children?: ReactNode;
 };
 
@@ -200,9 +202,11 @@ export function LetterPaper({
   compact = false,
   replayCursor = false,
   stampId,
+  stampIds,
   children,
 }: LetterPaperProps) {
   const theme = resolveTheme(themeProp);
+  const stamps = Array.from(new Set([...(stampIds ?? []), ...(stampId ? [stampId] : [])].flatMap((value) => String(value).split(/[|,]/)).map((value) => value.trim()).filter(Boolean))).slice(0, 3);
 
   // Bangla handwriting face for Bangla, Latin handwriting for English.
   const fontClass =
@@ -222,6 +226,9 @@ export function LetterPaper({
     ...(theme.id === "torn" ? { clipPath: TORN_CLIP, borderRadius: 0 } : null),
   } as CSSProperties;
 
+  const stampSize = compact ? (stamps.length > 2 ? 30 : stamps.length > 1 ? 36 : 44) : (stamps.length > 2 ? 48 : stamps.length > 1 ? 58 : 76);
+  const stampReserve = stamps.length ? stamps.length * stampSize + (stamps.length - 1) * 5 + 12 : 0;
+
   const paper = (
     <article
       className={`letter-paper${compact ? " letter-paper-compact" : ""}`}
@@ -230,11 +237,15 @@ export function LetterPaper({
       data-theme-id={theme.id}
     >
       <EdgeStrip theme={theme} position="top" />
-      <Motif theme={theme} />
-      {stampId ? (
-        <span className="letter-stamp-wrap" style={{ position: "absolute", top: compact ? 8 : 14, right: compact ? 8 : 16, zIndex: 2 }}>
-          <StampImage stampId={stampId} size={compact ? 44 : 76} lang={lang} />
-          {!compact && <span className="letter-stamp-postmark" aria-hidden>হৃদয়ের<br />ডাকঘর</span>}
+      {stamps.length > 1 ? null : <Motif theme={theme} />}
+      {stamps.length > 0 ? (
+        <span className={`letter-stamp-wrap${stamps.length > 1 ? " letter-stamp-wrap-multiple" : ""}`} style={{ position: "absolute", top: compact ? 8 : 14, right: compact ? 8 : 16, zIndex: 2 }}>
+          {stamps.map((id, index) => (
+            <span className="letter-stamp-item" key={`${id}-${index}`}>
+              <StampImage stampId={id} size={stampSize} lang={lang} />
+              {!compact && index === 0 && <span className="letter-stamp-postmark" aria-hidden>হৃদয়ের<br />ডাকঘর</span>}
+            </span>
+          ))}
         </span>
       ) : null}
 
@@ -248,13 +259,13 @@ export function LetterPaper({
       ) : null}
 
       {subject ? (
-        <h3 className={`letter-subject ${fontClass}`} style={{ color: theme.accent, paddingRight: stampId ? (compact ? 58 : 96) : undefined }}>
+        <h3 className={`letter-subject ${fontClass}`} style={{ color: theme.accent, paddingRight: stamps.length ? stampReserve : undefined, minHeight: stamps.length ? stampSize : undefined }}>
           {subject}
         </h3>
       ) : null}
 
       {body || replayCursor ? (
-        <p className={`letter-body ${fontClass}`} style={stampId && !compact ? { paddingRight: 40 } : undefined}>
+        <p className={`letter-body ${fontClass}`} style={stamps.length && !subject ? { paddingRight: stampReserve } : undefined}>
           {body}
           {replayCursor ? <span className="replay-cursor" aria-hidden="true" /> : null}
         </p>

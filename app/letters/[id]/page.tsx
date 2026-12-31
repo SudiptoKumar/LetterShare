@@ -19,8 +19,15 @@ function applyEvents(events: ReplayEvent[], uptoMs: number): string {
   let text = "";
   for (const ev of events) {
     if (ev.t > uptoMs) break;
-    if (ev.type === "delete") text = text.slice(0, Math.max(0, text.length - (ev.count || ev.len || 1)));
-    else text += ev.text || "";
+    const fallbackPos = ev.type === "delete" ? Math.max(0, text.length - (ev.count || ev.len || 1)) : text.length;
+    const pos = Math.max(0, Math.min(text.length, Number.isFinite(ev.pos) ? Number(ev.pos) : fallbackPos));
+    if (ev.type === "delete") {
+      const count = Math.max(1, ev.count || ev.len || 1);
+      text = text.slice(0, pos) + text.slice(pos + count);
+    } else {
+      const inserted = ev.text || "";
+      text = text.slice(0, pos) + inserted + text.slice(pos);
+    }
   }
   return text;
 }
@@ -123,8 +130,9 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
     rafRef.current = requestAnimationFrame(tick);
   }
   function changeSpeed(v: number) {
-    setSpeed(v);
-    speedRef.current = v;
+    const next = Math.max(0.5, Math.min(4, v));
+    setSpeed(next);
+    speedRef.current = next;
   }
 
   async function act(action: string, extra: AnyRec = {}) {
@@ -143,13 +151,6 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
       setMyReactions(Array.isArray(res.myReactions) ? res.myReactions
         : res.active ? [...new Set([...myReactions, kind])] : myReactions.filter((k) => k !== kind));
     }
-  }
-  async function recordShare(channel: string) {
-    if (!letter || letter.visibility !== "public") return;
-    try {
-      const d = await api(`/api/letters/${encodeURIComponent(id)}`, { method: "POST", body: JSON.stringify({ action: "share", channel }) });
-      if (typeof d?.shareCount === "number") setShareCount(d.shareCount);
-    } catch { /* keep last saved total */ }
   }
   async function onSave() {
     if (!me) { setNotice(L(lang, "সংরক্ষণ করতে সাইন ইন করুন।", "Sign in to save.")); return; }
@@ -176,6 +177,13 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
     } catch (err: any) { setError(err.message); } finally { setBusy(""); }
   }
 
+  async function recordShare(channel: string) {
+    if (!letter || letter.visibility !== "public") return;
+    try {
+      const d = await api(`/api/letters/${encodeURIComponent(id)}`, { method: "POST", body: JSON.stringify({ action: "share", channel }) });
+      if (typeof d?.shareCount === "number") setShareCount(d.shareCount);
+    } catch { /* keep last saved total */ }
+  }
   async function shareStoryCard(background: "dark" | HTMLImageElement, kind: string) {
     if (!letter) return;
     setStoryBusy(kind); setNotice(""); setError("");
@@ -194,12 +202,12 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
       const file = new File([blob], "letter-share-story.png", { type: "image/png" });
       if (typeof navigator !== "undefined" && navigator.canShare?.({ files: [file] })) {
         await navigator.share({ title: L(lang, "একটি চিঠি", "A letter"), files: [file] });
-        void recordShare("story-card");
         setNotice(L(lang, "স্টোরি কার্ড শেয়ার করা হয়েছে।", "Story card shared."));
       } else {
         downloadBlob(blob, "letter-share-story.png");
         setNotice(L(lang, "স্টোরি কার্ড নামানো হয়েছে। স্টোরিতে যোগ করুন।", "Story card downloaded. Add it to your story."));
       }
+      void recordShare("story-card");
     } catch (e: any) {
       if (e?.name !== "AbortError") setError(L(lang, "স্টোরি কার্ড তৈরি হয়নি। আবার চেষ্টা করুন।", "Could not make the story card. Please try again."));
     } finally { setStoryBusy(""); }
@@ -222,10 +230,12 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
   const author = !anonymous ? (letter?.sender || letter?.author || null) : null;
   const authorName = author?.displayName || author?.username || senderLabel(letter || {}, lang);
   const reactionTotal = ["love", "like", "sad", "wow"].reduce((sum, k) => sum + Number(counts[k] || 0), 0);
+  const replayPositionSeconds = Math.floor((replayMs ?? duration) / 1000);
+  const replayDurationSeconds = Math.ceil(duration / 1000);
   const REACTIONS = [
     { kind: "love", Icon: Heart, bn: "ভালোবাসা", en: "Love" },
     { kind: "like", Icon: Smile, bn: "পছন্দ", en: "Like" },
-    { kind: "sad", Icon: Frown, bn: "কষ্ট", en: "Sad" },
+    { kind: "sad", Icon: Frown, bn: "যত্ন", en: "Care" },
     { kind: "wow", Icon: Sparkles, bn: "অবাক", en: "Wow" },
   ];
 
@@ -253,13 +263,13 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
           <>
             <div className="feed-head social-letter-head">
               {author?.username
-                ? <Link href={`/${author.username}`} aria-label={authorName} style={{ flex: "none", lineHeight: 0 }}>
+                ? <Link href={`/me/${author.username}`} aria-label={authorName} style={{ flex: "none", lineHeight: 0 }}>
                     <AvatarDisplay avatarUrl={author.avatarUrl} avatarId={author.avatarId} name={authorName} size={46} />
                   </Link>
                 : <AvatarDisplay avatarUrl={author?.avatarUrl} avatarId={author?.avatarId} name={authorName} size={46} />}
               <div style={{ flex: 1, minWidth: 0 }}>
                 {author?.username
-                  ? <Link className="feed-author" href={`/${author.username}`} style={{ color: "inherit" }}>{authorName}</Link>
+                  ? <Link className="feed-author" href={`/me/${author.username}`} style={{ color: "inherit" }}>{authorName}</Link>
                   : <span className="feed-author">{authorName}</span>}
                 <div className="feed-meta">
                   {author?.username ? `@${author.username} · ` : ""}
@@ -278,23 +288,24 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
               replayCursor={replayMs !== null && events.length > 0} stampId={letter.stampId} />
 
             {events.length > 0 && (
-              <div style={{ ...card, marginTop: 16 }}>
-                <p style={{ margin: "0 0 10px", fontWeight: 600 }}>{L(lang, "লেখার রিপ্লে", "Writing replay")}</p>
-                <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-                  <button type="button" style={btn} onClick={playReplay} aria-label={playing ? L(lang, "থামান", "Pause replay") : L(lang, "ওর টাইপ করা দেখুন", "Watch them type")}>
-                    {playing ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}
-                    {playing ? L(lang, "থামান", "Pause") : replayMs !== null && replayMs < duration ? L(lang, "আবার চালান", "Resume") : L(lang, "ওর টাইপ করা দেখুন", "Watch them type")}
-                  </button>
-                  {replayMs !== null && <button type="button" style={btnGhost} onClick={() => { stopReplay(); setReplayMs(null); posRef.current = 0; }}>{L(lang, "পুরো চিঠি", "Full letter")}</button>}
-                  <span style={{ color: C.muted, fontSize: 14 }}>{Math.ceil(duration / 1000)}s</span>
+              <div className="replay-player" aria-label={L(lang, "লেখার রিপ্লে প্লেয়ার", "Writing replay player")}>
+                <div className="replay-player-head">
+                  <div><p className="replay-player-title">{L(lang, "লেখার রিপ্লে", "Writing replay")}</p><p className="replay-player-sub">{L(lang, "চিঠিটি যেভাবে লেখা হয়েছিল সেভাবেই দেখুন", "Watch the letter as it was written")}</p></div>
+                  <span className="replay-player-time">{replayPositionSeconds}s / {replayDurationSeconds}s</span>
                 </div>
-                <input aria-label={L(lang, "রিপ্লের অবস্থান", "Replay position")} type="range" min={0} max={Math.max(duration, 1)} value={replayMs ?? duration}
-                  onChange={(e) => { stopReplay(); const v = Number(e.target.value); posRef.current = v; setReplayMs(v); }} style={{ width: "100%", minHeight: 44, accentColor: C.primary }} />
-                <div className="replay-speeds" role="group" aria-label={L(lang, "রিপ্লের গতি", "Replay speed")}>
-                  <span style={{ color: C.muted, fontSize: 14, fontWeight: 600 }}>{L(lang, "গতি", "Speed")}</span>
-                  {[0.5, 1, 2, 4].map((v) => (
-                    <button key={v} type="button" className="replay-speed" aria-pressed={speed === v} onClick={() => changeSpeed(v)}>{v}x</button>
-                  ))}
+                <div className="replay-player-controls">
+                  <button type="button" className="replay-play" onClick={playReplay} aria-label={playing ? L(lang, "থামান", "Pause replay") : L(lang, "ওর টাইপ করা দেখুন", "Watch them type")}>
+                    {playing ? <Pause size={20} aria-hidden="true" /> : <Play size={20} aria-hidden="true" />}
+                  </button>
+                  <input aria-label={L(lang, "রিপ্লের অবস্থান", "Replay position")} type="range" min={0} max={Math.max(duration, 1)} value={replayMs ?? duration}
+                    onChange={(e) => { stopReplay(); const v = Number(e.target.value); posRef.current = v; setReplayMs(v); }} />
+                  {replayMs !== null && <button type="button" className="replay-reset" onClick={() => { stopReplay(); setReplayMs(null); posRef.current = 0; }}>{L(lang, "পুরোটা", "Full")}</button>}
+                </div>
+                <div className="replay-speed-row" role="group" aria-label={L(lang, "রিপ্লের গতি", "Replay speed")}>
+                  <span>{L(lang, "গতি", "Speed")}</span>
+                  <button type="button" className="replay-speed-step" onClick={() => changeSpeed(speed - 0.5)} aria-label={L(lang, "গতি কমান", "Slow down")}>−</button>
+                  {[0.5, 1, 2, 4].map((v) => <button key={v} type="button" className="replay-speed" aria-pressed={speed === v} onClick={() => changeSpeed(v)}>{v}×</button>)}
+                  <button type="button" className="replay-speed-step" onClick={() => changeSpeed(speed + 0.5)} aria-label={L(lang, "গতি বাড়ান", "Speed up")}>+</button>
                 </div>
               </div>
             )}

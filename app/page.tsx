@@ -21,7 +21,7 @@ export default function HomePage() {
         <p className="hero-support">{t("home.support")}</p>
         <div className="hero-postcard">
           <span className="hero-postmark"><Postmark size={88} /></span>
-          <Envelope lang={lang} />
+          <Envelope lang={lang} recipientName={lang === "bn" ? "তোমার জন্য" : "For you"} subject={lang === "bn" ? "প্রিয় তুমি," : "Dear you,"} body={lang === "bn" ? "কিছু অনুভূতি মুখে বলা যায় না।\nতাই আজ এই চিঠি।" : "Some feelings are never said aloud.\nSo today, this letter."} />
         </div>
         <div className="hero-ctas">
           <Link href="/compose" className="btn btn-primary">

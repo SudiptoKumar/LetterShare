@@ -11,6 +11,7 @@ import CommentThread from "@/components/CommentThread";
 import FollowButton from "@/components/FollowButton";
 import { api, btn, wrap, L, ErrorBox, Empty, PageHead, pickArray, fmtDate, AnyRec } from "@/components/screens/ui";
 import { canonicalOrigin } from "@/lib/site";
+import { profileBioPreview } from "@/lib/profile";
 
 function timeAgo(v: string | number | undefined, lang: string): string {
   if (!v) return "";
@@ -29,7 +30,7 @@ function timeAgo(v: string | number | undefined, lang: string): string {
 const REACTIONS = [
   { kind: "love", Icon: Heart, bn: "ভালোবাসা", en: "Love" },
   { kind: "like", Icon: Smile, bn: "পছন্দ", en: "Like" },
-  { kind: "sad", Icon: Frown, bn: "কষ্ট", en: "Sad" },
+  { kind: "sad", Icon: Frown, bn: "যত্ন", en: "Care" },
   { kind: "wow", Icon: Sparkles, bn: "অবাক", en: "Wow" },
 ];
 
@@ -152,13 +153,13 @@ function FeedCard({ letter, lang, signedIn, meUsername }: { letter: AnyRec; lang
       <div className="feed-profile-head">
         <div className="feed-profile-top">
           {author?.username
-            ? <Link href={`/${author.username}`} aria-label={authorName} className="feed-avatar-link">
+            ? <Link href={`/me/${author.username}`} aria-label={authorName} className="feed-avatar-link">
                 <AvatarDisplay avatarUrl={author?.avatarUrl} avatarId={author?.avatarId} name={authorName} size={48} />
               </Link>
             : <AvatarDisplay avatarUrl={author?.avatarUrl} avatarId={author?.avatarId} name={authorName} size={48} />}
           <div className="feed-profile-identity">
             {author?.username
-              ? <Link className="feed-author" href={`/${author.username}`} style={{ color: "inherit" }}>{authorName}</Link>
+              ? <Link className="feed-author" href={`/me/${author.username}`} style={{ color: "inherit" }}>{authorName}</Link>
               : <span className="feed-author">{authorName}</span>}
             <div className="feed-meta">
               {author?.username ? `@${author.username} · ` : ""}
@@ -170,7 +171,7 @@ function FeedCard({ letter, lang, signedIn, meUsername }: { letter: AnyRec; lang
               signedIn={signedIn} lang={lang} onError={setNotice} />
           )}
         </div>
-        {author?.bio?.trim() && <p className="feed-author-bio">{author.bio.trim()}</p>}
+        {author?.bio?.trim() && <p className="feed-author-bio">{profileBioPreview(author.bio)}</p>}
       </div>
 
       <Link href={`/letters/${letter.id}`} className="feed-letter-link" aria-label={letter.subject || "Letter"}>
@@ -231,7 +232,7 @@ function FeedCard({ letter, lang, signedIn, meUsername }: { letter: AnyRec; lang
               aria-busy={pendingReactions.includes(kind)}
               disabled={pendingReactions.includes(kind)} onClick={() => { setShowMoreReactions(false); void react(kind); }}>
               <Icon size={17} aria-hidden="true" fill={mine.includes(kind) ? "currentColor" : "none"} />
-              <span>{L(lang, bn, en)}</span><strong>{counts[kind] || 0}</strong>
+              <span className="feed-action-label">{L(lang, bn, en)}</span><strong>{counts[kind] || 0}</strong>
             </button>
           ))}
         </div>

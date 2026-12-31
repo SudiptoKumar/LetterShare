@@ -98,6 +98,8 @@ export interface Letter {
   replyAllowed: boolean;
   allowHints?: boolean;
   hintMeta?: { deviceClass?: string; networkType?: string; coarseArea?: string } | null;
+  /** Sanitized model label captured only when the sender allows hints. */
+  deviceModel?: string | null;
   replayEnabled: boolean;
   replayEvents: ReplayEvent[];
   /** Unpredictable token for the share link. Null = share link revoked. */

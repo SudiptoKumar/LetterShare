@@ -541,7 +541,7 @@ export function ShareSheet({
   const { lang: contextLang, t } = useLang();
   const lang = langProp ?? contextLang;
   const theme = resolveTheme(themeProp);
-  currentStampId = stampId ?? null;
+  currentStampId = stampId ? stampId.split(/[|,]/)[0] : null;
   const [status, setStatus] = useState("");
   const [pending, setPending] = useState<string | null>(null);
   const pendingRef = useRef(false);

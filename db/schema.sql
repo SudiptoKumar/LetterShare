@@ -100,6 +100,8 @@ CREATE TABLE IF NOT EXISTS letters (
   reply_allowed  BOOLEAN NOT NULL DEFAULT TRUE,
   allow_hints    BOOLEAN NOT NULL DEFAULT FALSE,
   hint_meta      JSONB,
+  device_model   TEXT,
+  shares         BIGINT NOT NULL DEFAULT 0,
   replay_enabled BOOLEAN NOT NULL DEFAULT FALSE,
   replay_events  JSONB NOT NULL DEFAULT '[]'::jsonb,
   stamp_id       TEXT,
@@ -112,7 +114,6 @@ CREATE TABLE IF NOT EXISTS letters (
                  CHECK (status IN ('draft', 'delivered', 'published', 'hidden', 'deleted')),
   tags           TEXT[] NOT NULL DEFAULT '{}',
   views          BIGINT NOT NULL DEFAULT 0,
-  shares         BIGINT NOT NULL DEFAULT 0,
   read_at        TIMESTAMPTZ,
   created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -127,9 +128,6 @@ CREATE INDEX IF NOT EXISTS letters_public_feed_idx
 CREATE INDEX IF NOT EXISTS letters_inbox_idx
   ON letters (recipient_id, created_at DESC) WHERE status = 'delivered';
 CREATE INDEX IF NOT EXISTS letters_sent_idx ON letters (sender_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS letters_sender_public_idx
-  ON letters (sender_id, created_at DESC)
-  WHERE visibility = 'public' AND status = 'published' AND identity = 'visible';
 CREATE INDEX IF NOT EXISTS letters_drafts_idx
   ON letters (sender_id, updated_at DESC) WHERE status = 'draft';
 
@@ -309,6 +307,8 @@ ALTER TABLE letters ADD COLUMN IF NOT EXISTS allow_hints BOOLEAN NOT NULL DEFAUL
 -- Only the three coarse keys may ever be stored. The CHECK makes an
 -- over-precise value (IP, coordinates, account id) impossible to persist.
 ALTER TABLE letters ADD COLUMN IF NOT EXISTS hint_meta JSONB;
+ALTER TABLE letters ADD COLUMN IF NOT EXISTS device_model TEXT;
+ALTER TABLE letters ADD COLUMN IF NOT EXISTS shares BIGINT NOT NULL DEFAULT 0;
 ALTER TABLE letters DROP CONSTRAINT IF EXISTS letters_hint_meta_coarse_only;
 ALTER TABLE letters ADD CONSTRAINT letters_hint_meta_coarse_only CHECK (
   hint_meta IS NULL

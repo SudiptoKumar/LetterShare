@@ -167,7 +167,7 @@ export default function SettingsPage() {
             <section style={{ ...card, marginBottom: 18 }}>
               <h2 style={{ margin: "0 0 10px", fontSize: 19 }}>{L(lang, "ব্লক করা প্রেরক", "Blocked senders")}</h2>
               {blockedState === "loading" ? (
-                <p role="status" style={{ color: C.muted, margin: 0 }}>{L(lang, "ব্লকের তালিকা লোড হচ্ছে…", "Loading blocked senders…")}</p>
+                <div role="status" aria-label={L(lang, "তথ্য প্রস্তুত হচ্ছে", "Preparing information")} className="stable-skeleton" style={{ height: 28, margin: 0 }} />
               ) : blockedState === "error" ? (
                 <>
                   <p role="alert" style={{ color: C.primary, lineHeight: 1.65, margin: "0 0 10px" }}>

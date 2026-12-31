@@ -6,7 +6,8 @@
 // coarse hints the sender allowed for this letter. No money, no purchase
 // button, ever. If the sender turned hints off, this card explains that
 // and no credit can be spent. Revealed hints are coarse only: broad
-// device class, network type, coarse area. Never identity or exact place.
+// device class, an optional browser-provided model label, network type, and
+// coarse area. Never identity or exact place.
 //
 // Coordinator integration:
 //   <HintCard letterId={letter.id} allowHints={letter.allowHints} />
@@ -24,6 +25,7 @@ interface HintValues {
   deviceClass: string | null;
   networkType: string | null;
   coarseArea: string | null;
+  deviceModel?: string | null;
 }
 interface LedgerEntry {
   id: string;
@@ -266,7 +268,7 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
           </button>
         </div>
       ) : !view ? (
-        <p className="small muted" style={{ margin: 0 }}>{L("অপেক্ষা করুন…", "Loading…")}</p>
+        <div className="stable-skeleton" role="status" aria-label={L("তথ্য প্রস্তুত হচ্ছে", "Preparing information")} style={{ height: 24, margin: 0 }} />
       ) : senderPrivate && !revealed ? (
         <div className="stack stack-2">
           <p className="small" style={{ margin: 0 }}>
@@ -279,8 +281,8 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
         <div className="stack stack-2 hint-result">
           <HintRow icon={<Smartphone size={18} aria-hidden="true" />}
             label={L("ডিভাইস", "Device")}
-            source={L("আনুমানিক ধারণা", "Estimated")}
-            value={deviceLabel(revealed.deviceClass)}
+            source={revealed.deviceModel ? L("UA কোড থেকে মিলানো", "Mapped from UA code") : L("আনুমানিক ধারণা", "Estimated")}
+            value={revealed.deviceModel || deviceLabel(revealed.deviceClass)}
             missing={L("জানা নেই", "Not available")} />
           <HintRow icon={<Wifi size={18} aria-hidden="true" />}
             label={L("নেটওয়ার্ক", "Network")}

@@ -178,38 +178,14 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <footer className="app-footer">
         <div className="app-footer-inner">
-          <div
-            className="row"
-            style={{ justifyContent: "space-between", alignItems: "flex-start", gap: 24 }}
-          >
-            <div className="stack stack-3">
-              <span style={{ color: "var(--footer-ink)" }}>
-                <BrandLogo size={44} mono />
-              </span>
-              <p className="footer-line" lang="bn">
-                দূরত্ব থাকুক, অনুভূতি নয়।
-              </p>
-              <p className="small" style={{ opacity: 0.85 }}>
-                {t("brand.tagline")} · {t("footer.madeIn")}
-              </p>
-            </div>
-            <nav
-              aria-label={t("nav.menu")}
-              className="footer-links"
-            >
-              <Link href="/mailbox">{t("nav.mailbox")}</Link>
-              <Link href="/feed">{t("nav.feed")}</Link>
-              <Link href="/compose">{t("nav.write")}</Link>
-              <Link href="/people">{t("nav.people")}</Link>
-            </nav>
-            <nav aria-label={t("nav.menu")} className="footer-legal-links">
-              <Link href="/privacy">{t("nav.privacy")}</Link>
-              <Link href="/terms">{t("nav.terms")}</Link>
-            </nav>
-          </div>
-          <p className="small" style={{ opacity: 0.75 }}>
-            © 2024–{new Date().getFullYear()} Letter Share · {t("footer.line")}
-          </p>
+          <nav aria-label={t("nav.menu")} className="footer-links footer-links-minimal">
+            <Link href="/mailbox">{t("nav.mailbox")}</Link>
+            <Link href="/feed">{t("nav.feed")}</Link>
+            <Link href="/compose">{t("nav.write")}</Link>
+            <Link href="/privacy">{t("nav.privacy")}</Link>
+            <Link href="/terms">{t("nav.terms")}</Link>
+          </nav>
+          <p className="small footer-copyright">© 2024–{new Date().getFullYear()} Letter Share · {t("footer.line")}</p>
         </div>
       </footer>
 

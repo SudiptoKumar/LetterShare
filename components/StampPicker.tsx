@@ -21,7 +21,7 @@ export function StampImage({ stampId, size = 72 }: { stampId?: string | null; si
   );
 }
 
-export function StampPicker({ value, onChange }: { value: string; onChange: (v: string) => void; lang: string }) {
+export function StampPicker({ value, onChange, multiple = false }: { value: string; onChange: (v: string) => void; lang: string; multiple?: boolean }) {
   const [q, setQ] = useState("");
   const [theme, setTheme] = useState("all");
   const [year, setYear] = useState("all");
@@ -31,7 +31,8 @@ export function StampPicker({ value, onChange }: { value: string; onChange: (v: 
   const list = useMemo(() => filterStamps(q, year, theme, category, type),
     [q, year, theme, category, type]);
   const visible = list.slice(0, shown);
-  const selected = getStamp(value);
+  const selectedIds = value === "random" ? [] : value.split(/[|,]/).map((id) => id.trim()).filter(Boolean);
+  const selected = getStamp(selectedIds[0]);
   const reset = () => setShown(PAGE);
   return (
     <div>
@@ -47,8 +48,8 @@ export function StampPicker({ value, onChange }: { value: string; onChange: (v: 
         </button>
         {selected && (
           <span style={{ display: "inline-flex", gap: 8, alignItems: "center", color: C.muted, fontSize: 14 }}>
-            <StampImage stampId={selected.id} size={40} />
-            {selected.nameBn} · {bnDigits(selected.year)}
+            {selectedIds.slice(0, 3).map((id) => <StampImage key={id} stampId={id} size={40} />)}
+            {multiple && selectedIds.length > 1 ? `${selectedIds.length}টি ডাকটিকিট` : `${selected.nameBn} · ${bnDigits(selected.year)}`}
           </span>
         )}
       </div>
@@ -81,9 +82,13 @@ export function StampPicker({ value, onChange }: { value: string; onChange: (v: 
       </p>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(76px,1fr))", gap: 8, marginTop: 8, maxHeight: 330, overflowY: "auto", padding: 2 }}>
         {visible.map((s) => (
-          <button key={s.id} type="button" aria-pressed={value === s.id} onClick={() => onChange(s.id)}
+          <button key={s.id} type="button" aria-pressed={selectedIds.includes(s.id)} onClick={() => {
+              if (!multiple) { onChange(s.id); return; }
+              const next = selectedIds.includes(s.id) ? selectedIds.filter((id) => id !== s.id) : [...selectedIds, s.id].slice(0, 3);
+              onChange(next.length ? next.join(",") : "random");
+            }}
             title={`${s.nameBn} · ${bnDigits(s.year)}`}
-            style={{ border: value === s.id ? `2.5px solid ${C.primary}` : `1px solid ${C.border}`, background: "#FFFCF2", borderRadius: 8, padding: 6, cursor: "pointer", minHeight: 44 }}>
+            style={{ border: selectedIds.includes(s.id) ? `2.5px solid ${C.primary}` : `1px solid ${C.border}`, background: "#FFFCF2", borderRadius: 8, padding: 6, cursor: "pointer", minHeight: 44 }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={s.image} alt={s.nameBn} loading="lazy" decoding="async"
               style={{ width: "100%", height: 64, objectFit: "contain", display: "block" }} />
