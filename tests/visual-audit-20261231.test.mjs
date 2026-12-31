@@ -89,11 +89,17 @@ test("follow icon perfect circle, no oval stretch",()=>{
   assert.match(css,/\.feed-follow-icon,\.people-follow-icon\{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;max-width:44px;max-height:44px;aspect-ratio:1\/1;flex:0 0 44px!important/);
   assert.match(css,/\.share-icon-circle\{width:54px;height:54px;min-width:54px;min-height:54px;aspect-ratio:1\/1;flex:0 0 54px/);
 });
-test("stamp picker single-column list, no clipped grid",()=>{
+test("stamp picker balanced 3 or 4 per row grid, full stamp visible",()=>{
   const picker=read("components/StampPicker.tsx");
-  assert.match(picker,/className="stamp-list"/);
-  assert.match(picker,/stamp-list-row/);
-  assert.match(picker,/flexDirection: "column", gap: 8/);
-  assert.doesNotMatch(picker,/stamp-grid|WebkitLineClamp|gridAutoRows/);
-  assert.match(picker,/width: 64, height: 64, objectFit: "contain"/);
+  const css=read("app/globals.css");
+  assert.match(picker,/className="stamp-picker-grid"/);
+  assert.match(picker,/stamp-picker-card/);
+  assert.match(picker,/stamp-picker-image/);
+  assert.match(picker,/stamp-picker-name/);
+  assert.doesNotMatch(picker,/stamp-list|WebkitLineClamp|gridAutoRows/);
+  assert.match(css,/\.stamp-picker-grid\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(css,/@media\(min-width:560px\)\{\.stamp-picker-grid\{grid-template-columns:repeat\(4,minmax\(0,1fr\)\)\}\}/);
+  assert.match(css,/\.stamp-picker-image img\{[^}]*object-fit:contain/);
+  assert.match(css,/\.stamp-picker-name\{[^}]*overflow-wrap:anywhere/);
+  assert.doesNotMatch(css,/\.stamp-picker-name\{[^}]*line-clamp/);
 });

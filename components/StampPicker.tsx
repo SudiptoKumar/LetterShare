@@ -80,7 +80,7 @@ export function StampPicker({ value, onChange, multiple = false }: { value: stri
       <p style={{ color: C.muted, fontSize: 12, margin: "8px 0 0" }} aria-live="polite">
         {bnDigits(visible.length)} / {bnDigits(list.length)}
       </p>
-      <div className="stamp-list" style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 8, maxHeight: 430, overflowY: "auto", padding: 2 }}>
+      <div className="stamp-picker-grid" style={{ marginTop: 8, maxHeight: 520, overflowY: "auto", padding: 2 }}>
         {visible.map((s) => (
           <button key={s.id} type="button" aria-pressed={selectedIds.includes(s.id)} onClick={() => {
               if (!multiple) { onChange(s.id); return; }
@@ -88,18 +88,17 @@ export function StampPicker({ value, onChange, multiple = false }: { value: stri
               onChange(next.length ? next.join(",") : "random");
             }}
             title={`${s.nameBn} · ${bnDigits(s.year)}`}
-            className="stamp-list-row"
-            style={{ border: selectedIds.includes(s.id) ? `2.5px solid ${C.primary}` : `1px solid ${C.border}`, background: "#FFFCF2", borderRadius: 10, padding: "8px 12px", cursor: "pointer", minHeight: 80, boxSizing: "border-box", display: "flex", flexDirection: "row", alignItems: "center", gap: 14, minWidth: 0, width: "100%", textAlign: "left", flex: "none" }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={s.image} alt={s.nameBn} loading="lazy" decoding="async"
-              style={{ width: 64, height: 64, objectFit: "contain", display: "block", flex: "none" }} />
-            <span style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
-              <span className="stamp-list-name" title={s.nameBn} style={{ fontSize: 15, fontWeight: 600, color: C.ink, lineHeight: 1.45, overflowWrap: "anywhere" }}>{s.nameBn}</span>
-              <span className="stamp-list-meta" style={{ fontSize: 13, color: C.muted, lineHeight: 1.4 }}>{bnDigits(s.year)}</span>
+            className="stamp-picker-card"
+            style={{ border: selectedIds.includes(s.id) ? `2.5px solid ${C.primary}` : `1px solid ${C.border}`, background: "#FFFCF2" }}>
+            <span className="stamp-picker-image">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={s.image} alt={s.nameBn} loading="lazy" decoding="async" />
             </span>
+            <span className="stamp-picker-name" title={s.nameBn} style={{ color: C.ink }}>{s.nameBn}</span>
+            <span className="stamp-picker-meta" style={{ color: C.muted }}>{bnDigits(s.year)}</span>
           </button>
         ))}
-        {list.length === 0 && <p style={{ color: C.muted }}>কোনো ডাকটিকিট মিলল না।</p>}
+        {list.length === 0 && <p style={{ color: C.muted, gridColumn: "1 / -1", margin: 0 }}>কোনো ডাকটিকিট মিলল না।</p>}
       </div>
       {shown < list.length && (
         <p style={{ textAlign: "center", marginTop: 8 }}>

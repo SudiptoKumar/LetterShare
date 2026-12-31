@@ -3062,6 +3062,14 @@ textarea.input,.compose-textarea{background:var(--paper);line-height:1.8}
 .stamp-card{display:flex;flex-direction:column;height:100%}
 .stamp-card img{aspect-ratio:4/5;object-fit:contain;width:100%}
 .stamp-card-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em;font-size:13.5px;line-height:1.35}
+/* Stamp picker: previous balanced grid, 3 per row on phone and 4 when space allows */
+.stamp-picker-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:stretch}
+@media(min-width:560px){.stamp-picker-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.stamp-picker-card{display:flex;flex-direction:column;align-items:stretch;gap:6px;width:100%;height:100%;min-width:0;box-sizing:border-box;border-radius:12px;padding:8px;cursor:pointer;text-align:center;font:inherit}
+.stamp-picker-image{display:grid;place-items:center;width:100%;aspect-ratio:4/5;min-height:0;overflow:hidden}
+.stamp-picker-image img{display:block;width:100%;height:100%;min-height:0;max-width:100%;max-height:100%;object-fit:contain}
+.stamp-picker-name{display:block;flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+.stamp-picker-meta{display:block;margin-top:auto;font-size:12px;line-height:1.35}
 /* Auth: no overlapping postmark */
 .stable-auth-card{position:relative;overflow:hidden}
 .stable-auth-card .postmark,.auth-postmark{opacity:.5;transform:scale(.8)}
