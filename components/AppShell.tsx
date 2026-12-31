@@ -23,7 +23,6 @@ import { BrandLogo } from "./BrandLogo";
 import { LanguageToggle } from "./LanguageToggle";
 import { AvatarDisplay } from "./PresetAvatar";
 import { FeatherIcon } from "./FeatherIcon";
-import { BoatDoodle, LotusDoodle, NakshiCornerDoodle, PaddyDoodle, PaisleyDoodle, ShaplaDoodle } from "./BengaliDoodles";
 import { useMe } from "./screens/ui";
 
 const NAV = [
@@ -176,17 +175,6 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <footer className="app-footer">
         <div className="app-footer-inner">
-          <div className="footer-doodles" aria-hidden="true">
-            <ShaplaDoodle size={32} />
-            <PaisleyDoodle size={30} />
-            <LotusDoodle size={34} />
-            <PaddyDoodle size={30} />
-            <BoatDoodle size={32} />
-            <NakshiCornerDoodle size={30} />
-            <PaisleyDoodle size={30} />
-            <ShaplaDoodle size={32} />
-            <LotusDoodle size={30} />
-          </div>
           <Link href="/" className="footer-brand" aria-label="Letter Share">
             <img
               src="/logo-header-128h.png"

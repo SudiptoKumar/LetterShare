@@ -3265,3 +3265,24 @@ body{background-image:url("/doodle-wallpaper.svg");background-size:360px 360px;b
   .footer-brand-subtitle{font-size:14px}
   .footer-brand-line1{gap:8px}
 }
+
+/* Footer equal brand size + full doodle background (Karn 2026-12-31):
+   Letter Share and Bangla subtitle same font size on one line; Bengali
+   doodles in varied directions across the whole footer, not only a top
+   row. A soft dark veil keeps links readable over the pattern. */
+.app-footer{background-color:var(--footer-bg);background-image:linear-gradient(rgba(60,24,16,.55),rgba(60,24,16,.55)),url("/footer-doodle-wallpaper.svg");background-size:auto,300px 300px;background-repeat:no-repeat,repeat;background-position:center,0 0}
+.footer-brand-name,.footer-brand-subtitle{font-size:20px;line-height:1.25}
+.footer-brand-subtitle{opacity:.95}
+@media(max-width:420px){
+  .app-footer{background-size:auto,260px 260px}
+  .footer-brand-name,.footer-brand-subtitle{font-size:19px}
+  .footer-brand-line1{gap:8px}
+}
+
+/* Perfect icon circles (Karn 2026-12-31): follow icon was oval because
+   .feed-action min-height:48px stretched the 44px button. Lock equal
+   width/height, aspect-ratio and flex basis; sweep all icon circles. */
+.feed-follow-icon,.people-follow-icon{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;max-width:44px;max-height:44px;aspect-ratio:1/1;flex:0 0 44px!important;align-self:center;box-sizing:border-box;padding:0!important}
+.share-icon-circle{width:54px;height:54px;min-width:54px;min-height:54px;aspect-ratio:1/1;flex:0 0 54px;box-sizing:border-box}
+.icon-btn{aspect-ratio:1/1;flex:none}
+.avatar-choice{aspect-ratio:1/1;flex:none}

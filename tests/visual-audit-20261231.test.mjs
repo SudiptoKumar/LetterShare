@@ -51,7 +51,7 @@ test("envelope open: letter clear, postmark/stamp fade",()=>{
 test("footer branding left alignment",()=>{
   const css=read("app/globals.css");
   assert.match(css,/\.app-footer-inner\{align-items:flex-start!important;text-align:left!important\}/);
-  assert.match(css,/\.footer-doodles\{justify-content:flex-start/);
+  assert.match(css,/\.footer-links-minimal a\{justify-content:flex-start/);
   assert.match(css,/\.footer-copyright\{text-align:left!important/);
 });
 test("author header 2 lines: name+username, bio fade below",()=>{
@@ -69,11 +69,31 @@ test("bengali doodle wallpaper all pages light/dark",()=>{
 });
 test("footer compact: many varied doodles, brand one line",()=>{
   const shell=read("components/AppShell.tsx");
-  const doodles=shell.match(/<(?:Shapla|Lotus|Boat|Paisley|Paddy|NakshiCorner)Doodle/g)||[];
-  assert.ok(doodles.length>=9,`footer doodles ${doodles.length}`);
   assert.match(shell,/footer-brand-line1/);
   const css=read("app/globals.css");
-  assert.match(css,/\.footer-doodles\{width:100%;justify-content:space-between/);
   assert.match(css,/\.footer-brand-line1\{display:flex;align-items:baseline/);
   assert.match(css,/\.app-footer-inner\{gap:10px;padding:16px 20px 14px\}/);
+});
+test("footer equal brand size + full doodle background",()=>{
+  const css=read("app/globals.css");
+  assert.match(css,/\.footer-brand-name,\.footer-brand-subtitle\{font-size:20px/);
+  assert.match(css,/\.footer-brand-name,\.footer-brand-subtitle\{font-size:19px\}/);
+  assert.match(css,/\.app-footer\{background-color:var\(--footer-bg\);background-image:linear-gradient\(rgba\(60,24,16,\.55\),rgba\(60,24,16,\.55\)\),url\("\/footer-doodle-wallpaper\.svg"\)/);
+  const svg=read("public/footer-doodle-wallpaper.svg");
+  assert.match(svg,/stroke="#f5e9d4"/);
+  assert.match(svg,/scale\(-0\.85 0\.85\)/);
+  assert.doesNotMatch(read("components/AppShell.tsx"),/footer-doodles/);
+});
+test("follow icon perfect circle, no oval stretch",()=>{
+  const css=read("app/globals.css");
+  assert.match(css,/\.feed-follow-icon,\.people-follow-icon\{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;max-width:44px;max-height:44px;aspect-ratio:1\/1;flex:0 0 44px!important/);
+  assert.match(css,/\.share-icon-circle\{width:54px;height:54px;min-width:54px;min-height:54px;aspect-ratio:1\/1;flex:0 0 54px/);
+});
+test("stamp picker single-column list, no clipped grid",()=>{
+  const picker=read("components/StampPicker.tsx");
+  assert.match(picker,/className="stamp-list"/);
+  assert.match(picker,/stamp-list-row/);
+  assert.match(picker,/flexDirection: "column", gap: 8/);
+  assert.doesNotMatch(picker,/stamp-grid|WebkitLineClamp|gridAutoRows/);
+  assert.match(picker,/width: 64, height: 64, objectFit: "contain"/);
 });
