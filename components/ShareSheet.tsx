@@ -662,31 +662,37 @@ export function ShareSheet({
         {pending === "primary" ? (lang === "bn" ? "অপেক্ষা করুন…" : "Working…") : primaryLabel}
       </button>
 
-      <div className="share-card-preview" aria-label={lang === "bn" ? "শেয়ার কার্ড প্রিভিউ" : "Share card preview"}>
-        <span className="share-card-preview-stamp"><img src="/logo-header-128h.png" alt="Letter Share logo" width={64} height={64} style={{objectFit:"contain"}} /></span>
-        <span className="share-card-preview-postmark"><Postmark size={72} /></span>
-        <p className="share-card-preview-brand">হৃদয়ের ডাকঘর · Letter Share</p>
-        {(avatarUrl || avatarId) && (
-          <div style={{ margin: "8px 0 4px" }}>
-            <AvatarDisplay avatarUrl={avatarUrl} avatarId={avatarId} name={title} size={64} />
+      <div className="share-card-preview share-card-preview--no-collide" aria-label={lang === "bn" ? "শেয়ার কার্ড প্রিভিউ" : "Share card preview"} style={{ minWidth: 0, boxSizing: "border-box" }}>
+        <div className="share-card-preview-head" style={{ display: "flex", alignItems: "flex-start", gap: 10, minWidth: 0 }}>
+          <div className="share-card-preview-identity" style={{ flex: "1 1 auto", minWidth: 0, textAlign: "left" }}>
+            <p className="share-card-preview-brand" style={{ margin: "2px 0 4px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>হৃদয়ের ডাকঘর · Letter Share</p>
+            {(avatarUrl || avatarId) && (
+              <div style={{ margin: "8px 0 4px" }}>
+                <AvatarDisplay avatarUrl={avatarUrl} avatarId={avatarId} name={title} size={56} />
+              </div>
+            )}
+            <p className="share-card-preview-title share-card-preview-name" title={title} style={{ margin: "0 0 6px", maxWidth: "100%", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", overflowWrap: "normal" }}>{title}</p>
+            {username && <p className="share-card-preview-text share-card-preview-username" title={`@${username}`} style={{ fontWeight: 700, margin: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>@{username}</p>}
           </div>
-        )}
-        <p className="share-card-preview-title">{title}</p>
-        {username && <p className="share-card-preview-text" style={{ fontWeight: 700 }}>@{username}</p>}
-        {bio?.trim() && <p className="share-card-preview-text">{bio.trim()}</p>}
+          <div className="share-card-preview-marks" aria-hidden="true" style={{ display: "flex", alignItems: "flex-start", gap: 6, flex: "none" }}>
+            <span className="share-card-preview-postmark" style={{ position: "static", display: "block", width: 56, height: 56, flex: "none" }}><Postmark size={56} /></span>
+            <span className="share-card-preview-stamp" style={{ position: "static", display: "block", width: 56, height: 56, flex: "none" }}><img src="/logo-header-128h.png" alt="" width={56} height={56} style={{ objectFit: "contain", display: "block", width: 56, height: 56 }} /></span>
+          </div>
+        </div>
+        {bio?.trim() && <p className="share-card-preview-text" style={{ textAlign: "left", margin: "8px 0 0", minWidth: 0 }}>{bio.trim()}</p>}
         {singleLineShareText(cardText ?? text) !== singleLineShareText(title) && (
-          <p className="share-card-preview-text">{cardText ?? text}</p>
+          <p className="share-card-preview-text" style={{ textAlign: "left", margin: "8px 0 0", minWidth: 0 }}>{cardText ?? text}</p>
         )}
-        <p className="share-card-preview-url">{absoluteUrl.replace(/^https?:\/\//, "")}</p>
+        <p className="share-card-preview-url share-url-plain" title={absoluteUrl} style={{ color: "var(--ink)", textDecoration: "none", textAlign: "left", maxWidth: "100%", whiteSpace: "normal", overflowWrap: "anywhere", wordBreak: "break-word" }}>{absoluteUrl.replace(/^https?:\/\//, "")}</p>
       </div>
 
-      <div className="share-grid">
+      <div className="share-grid share-grid--equal-pills" style={{ display: "grid", gridAutoRows: "1fr" }}>
         {channels.map(({ key, label, href, Icon }) => (
-          <a key={key} className="share-option" href={href} onClick={() => onShared?.(key)}
+          <a key={key} className="share-option share-pill" style={{ height: "100%", minHeight: 56, boxSizing: "border-box", minWidth: 0 }} href={href} onClick={() => onShared?.(key)}
             target={key === "email" || key === "messenger" ? undefined : "_blank"}
             rel="noopener noreferrer">
             {Icon ? <Icon size={24} /> : <Mail size={22} aria-hidden="true" />}
-            {label}
+            <span className="share-pill-label" style={{ minWidth: 0, lineHeight: 1.25, overflowWrap: "anywhere" }}>{label}</span>
           </a>
         ))}
       </div>
@@ -694,7 +700,7 @@ export function ShareSheet({
       {canNativeShare && (
         <div className="share-link-row">
           <label className="visually-hidden" htmlFor={inputId}>{t("share.copyLink")}</label>
-          <input id={inputId} className="input" readOnly value={absoluteUrl} />
+          <input id={inputId} className="input share-url-input share-url-plain" readOnly value={absoluteUrl} style={{ color: "var(--ink)", textDecoration: "none", minWidth: 0 }} />
           <button type="button" className="btn btn-outline btn-sm" disabled={!!pending} aria-busy={pending === "copy"}
             onClick={() => runPending("copy", copyLink)}>
             {status === t("share.copied") ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
@@ -703,13 +709,13 @@ export function ShareSheet({
         </div>
       )}
 
-      <div className="share-grid">
-        <button type="button" className="share-option" disabled={!!pending} aria-busy={pending === "story"}
+      <div className="share-grid share-grid--equal-pills" style={{ display: "grid", gridAutoRows: "1fr" }}>
+        <button type="button" className="share-option share-pill" style={{ height: "100%", minHeight: 56, boxSizing: "border-box", minWidth: 0 }} disabled={!!pending} aria-busy={pending === "story"}
           onClick={() => runPending("story", downloadStory)}>
           <InstagramIcon size={20} />
           {lang === "bn" ? "Instagram স্টোরি কার্ড" : "Instagram story card"}
         </button>
-        <button type="button" className="share-option" disabled={!!pending} aria-busy={pending === "square"}
+        <button type="button" className="share-option share-pill" style={{ height: "100%", minHeight: 56, boxSizing: "border-box", minWidth: 0 }} disabled={!!pending} aria-busy={pending === "square"}
           onClick={() => runPending("square", async () => {
             try {
               downloadBlob(await drawSquareCard(title, absoluteUrl, cardText ?? text, theme, lang, identity), "letter-share-square.png");
@@ -720,7 +726,7 @@ export function ShareSheet({
           <ImageDown size={19} aria-hidden="true" />
           {lang === "bn" ? "বর্গ কার্ড 1080" : "Square card 1080"}
         </button>
-        <button type="button" className="share-option" disabled={!!pending} aria-busy={pending === "link"}
+        <button type="button" className="share-option share-pill" style={{ height: "100%", minHeight: 56, boxSizing: "border-box", minWidth: 0 }} disabled={!!pending} aria-busy={pending === "link"}
           onClick={() => runPending("link", downloadLinkCard)}>
           <QrCode size={19} aria-hidden="true" />
           {t("share.linkCard")}

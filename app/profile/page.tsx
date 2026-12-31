@@ -171,27 +171,32 @@ export default function ProfilePage() {
       {state === "in" && me && (
         <>
           <section className="profile-social-card" style={card} aria-labelledby="profile-name">
-            <div className="profile-social-cover" aria-hidden="true"><span /><span /><span /></div>
+            <div className="profile-social-cover profile-cover--alpana" aria-hidden="true" style={{ display: "grid", placeItems: "center", overflow: "hidden" }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="profile-cover-alpana" src="/alpona-hero.svg" alt="" width={360} height={360} style={{ width: 360, height: 360, maxWidth: "none", objectFit: "cover", objectPosition: "center 42%", opacity: 0.55, display: "block" }} />
+            </div>
             <div className="profile-social-body">
               <div className="profile-social-identity">
-                <AvatarDisplay avatarUrl={avatarPreview || avatarUrl} avatarId={avatarId} name={shownName} size={88} />
+                <span className="profile-avatar-wrap" style={{ position: "relative", display: "inline-flex", flex: "none" }}>
+                  <AvatarDisplay avatarUrl={avatarPreview || avatarUrl} avatarId={avatarId} name={shownName} size={88} />
+                  <button type="button" className="icon-btn profile-edit-trigger profile-edit-trigger--avatar" onClick={beginEdit} aria-label={L(lang, "প্রোফাইল সম্পাদনা", "Edit profile")} title={L(lang, "প্রোফাইল সম্পাদনা", "Edit profile")} style={{ position: "absolute", right: -4, bottom: -2, zIndex: 4, display: "grid", placeItems: "center", width: 36, height: 36, minWidth: 36, minHeight: 36, padding: 0, borderRadius: "50%", border: "1px solid var(--border)", background: "var(--paper)", color: "var(--primary)", boxShadow: "0 4px 12px rgba(90,58,28,.18)", cursor: "pointer" }}>
+                    <Pencil size={16} aria-hidden="true" />
+                  </button>
+                </span>
                 <div className="profile-social-copy">
                   <div className="profile-social-title-row">
                     <div style={{ minWidth: 0 }}>
-                      <h1 id="profile-name">{shownName}</h1>
+                      <h1 id="profile-name" className="profile-name-line" title={shownName} style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%" }}>{shownName}</h1>
                       <p>@{me.username}{me.role === "admin" ? ` · ${L(lang, "অ্যাডমিন", "Admin")}` : ""}</p>
                     </div>
-                    <button type="button" className="icon-btn profile-edit-trigger" onClick={beginEdit} aria-label={L(lang, "প্রোফাইল সম্পাদনা", "Edit profile")} title={L(lang, "প্রোফাইল সম্পাদনা", "Edit profile")}>
-                      <Pencil size={18} aria-hidden="true" />
-                    </button>
                   </div>
                   {shownBio && <p className="profile-social-bio">{bioPreview}</p>}
                 </div>
               </div>
-              <div className="profile-social-links">
-                <Link style={btn} href="/mailbox">{L(lang, "ডাকবাক্স", "Mailbox")}</Link>
-                {me.username && <Link style={btnGhost} href={`/me/${me.username}`}>{L(lang, "পাবলিক প্রোফাইল", "Public profile")}</Link>}
-                <Link style={btnGhost} href="/settings">{L(lang, "সেটিংস", "Settings")}</Link>
+              <div className="profile-social-links profile-button-grid" style={{ display: "grid", gridTemplateColumns: `repeat(${me.username ? 3 : 2},minmax(0,1fr))`, gridAutoRows: "1fr", gap: 8 }}>
+                <Link className="profile-button-grid-item" style={{ ...btn, width: "100%", height: "100%", minWidth: 0, boxSizing: "border-box", paddingInline: 8, textAlign: "center", overflowWrap: "anywhere" }} href="/mailbox">{L(lang, "ডাকবাক্স", "Mailbox")}</Link>
+                {me.username && <Link className="profile-button-grid-item" style={{ ...btnGhost, width: "100%", height: "100%", minWidth: 0, boxSizing: "border-box", paddingInline: 8, textAlign: "center", overflowWrap: "anywhere" }} href={`/me/${me.username}`}>{L(lang, "পাবলিক প্রোফাইল", "Public profile")}</Link>}
+                <Link className="profile-button-grid-item" style={{ ...btnGhost, width: "100%", height: "100%", minWidth: 0, boxSizing: "border-box", paddingInline: 8, textAlign: "center", overflowWrap: "anywhere" }} href="/settings">{L(lang, "সেটিংস", "Settings")}</Link>
               </div>
               {me.username && <div className="profile-social-share">
                 <ShareSheet title={shownName || `@${me.username}`} text={L(lang, "আমাকে বেনামী চিঠি লিখুন", "Write me an anonymous letter")}
@@ -217,14 +222,14 @@ export default function ProfilePage() {
               <label style={label} htmlFor="avatar">{L(lang, "নিজের ছবি দিন (PNG/JPG/WebP)", "Upload your own picture (PNG/JPG/WebP)")}</label>
               <input id="avatar" type="file" accept="image/png,image/jpeg,image/webp" disabled={avatarBusy}
                 onChange={(e) => pickAvatar(e.target.files?.[0] || null)} style={{ maxWidth: "100%", fontSize: 14 }} />
-              <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 10 }}>
+              <div className="profile-button-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,160px),1fr))", gridAutoRows: "1fr", gap: 10, marginTop: 10 }}>
                 {avatarFile && (
-                  <button type="button" style={{ ...btn, opacity: avatarBusy ? 0.65 : 1 }} disabled={avatarBusy} aria-busy={avatarBusy} onClick={uploadAvatar}>
+                  <button type="button" className="profile-button-grid-item" style={{ ...btn, width: "100%", height: "100%", boxSizing: "border-box", opacity: avatarBusy ? 0.65 : 1 }} disabled={avatarBusy} aria-busy={avatarBusy} onClick={uploadAvatar}>
                     {avatarBusy ? L(lang, "আপলোড হচ্ছে…", "Uploading…") : L(lang, "ছবিটি আপলোড করুন", "Upload this picture")}
                   </button>
                 )}
                 {(avatarUrl || avatarId) && !avatarFile && (
-                  <button type="button" style={{ ...btnGhost, opacity: avatarBusy ? 0.65 : 1 }} disabled={avatarBusy} onClick={removeAvatar}>
+                  <button type="button" className="profile-button-grid-item" style={{ ...btnGhost, width: "100%", height: "100%", boxSizing: "border-box", opacity: avatarBusy ? 0.65 : 1 }} disabled={avatarBusy} onClick={removeAvatar}>
                     {L(lang, "ছবি সরান", "Remove picture")}
                   </button>
                 )}
@@ -233,22 +238,24 @@ export default function ProfilePage() {
               <label style={label} htmlFor="dn">{L(lang, "দেখানো নাম", "Display name")}</label>
               <input id="dn" style={input} value={displayName} maxLength={DISPLAY_NAME_MAX} onChange={(e) => { dirty.current = true; setDisplayName(e.target.value); }} />
               <p className="profile-counter">{Array.from(displayName).length}/{DISPLAY_NAME_MAX}</p>
-              <UsernameField id="un" value={username} lang={lang} disabled={busy} currentUsername={me.username} usernameChangedAt={me.usernameChangedAt}
-                onChange={(v) => { dirty.current = true; setUsername(v); }} onState={setUsernameState} />
+              <div className="username-status-plain">
+                <UsernameField id="un" value={username} lang={lang} disabled={busy} currentUsername={me.username} usernameChangedAt={me.usernameChangedAt}
+                  onChange={(v) => { dirty.current = true; setUsername(v); }} onState={setUsernameState} />
+              </div>
               <label style={label} htmlFor="bio">{L(lang, "নিজের সম্পর্কে", "Bio")}</label>
               <textarea id="bio" style={{ ...input, minHeight: 90, lineHeight: 1.7 }} value={bio} maxLength={BIO_MAX}
                 placeholder={L(lang, "নিজের সম্পর্কে এক লাইন লিখুন", "One line about you")} onChange={(e) => { dirty.current = true; setBio(e.target.value); }} />
               <p className="profile-counter">{Array.from(bio).length}/{BIO_MAX}</p>
-              <div className="profile-edit-actions">
-                <button type="button" style={btnGhost} onClick={cancelEdit}>{L(lang, "বাতিল", "Cancel")}</button>
-                <button type="submit" style={{ ...btn, opacity: busy || usernameBlocked ? 0.65 : 1 }} disabled={busy || usernameBlocked} aria-busy={busy}>
+              <div className="profile-edit-actions profile-button-grid" style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gridAutoRows: "1fr", gap: 10 }}>
+                <button type="button" className="profile-button-grid-item" style={{ ...btnGhost, width: "100%", height: "100%", minWidth: 0, boxSizing: "border-box" }} onClick={cancelEdit}>{L(lang, "বাতিল", "Cancel")}</button>
+                <button type="submit" className="profile-button-grid-item" style={{ ...btn, width: "100%", height: "100%", minWidth: 0, boxSizing: "border-box", opacity: busy || usernameBlocked ? 0.65 : 1 }} disabled={busy || usernameBlocked} aria-busy={busy}>
                   {busy ? L(lang, "সংরক্ষণ হচ্ছে…", "Saving…") : L(lang, "সংরক্ষণ করুন", "Save profile")}
                 </button>
               </div>
             </form>
           )}
           {!editing && notice && <p role="status" className="profile-notice">{notice}</p>}
-          <button type="button" style={{ ...btnGhost, marginTop: 18 }} onClick={signOut} disabled={busy}>{L(lang, "সাইন আউট", "Sign out")}</button>
+          <button type="button" className="profile-sign-out sign-out-full" style={{ ...btnGhost, display: "flex", width: "100%", boxSizing: "border-box", marginTop: 18 }} onClick={signOut} disabled={busy}>{L(lang, "সাইন আউট", "Sign out")}</button>
         </>
       )}
     </main>

@@ -4,11 +4,14 @@ import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Ellipsis,
+  Home,
   Mailbox,
   Menu,
   MessageCircle,
   Moon,
+  Settings,
+  Stamp,
+  UserRound,
   Newspaper,
   Sun,
   Users,
@@ -28,15 +31,15 @@ const NAV = [
   { href: "/compose", key: "nav.write", Icon: FeatherIcon },
   { href: "/people", key: "nav.people", Icon: Users },
   { href: "/messages", key: "nav.messages", Icon: MessageCircle },
-  { href: "/stamps", key: "nav.stamps", Icon: Mailbox },
+  { href: "/stamps", key: "nav.stamps", Icon: Stamp },
 ];
 
 const BOTTOM_NAV = [
-  { href: "/", key: "nav.home", Icon: Mailbox },
+  { href: "/", key: "nav.home", Icon: Home },
   { href: "/feed", key: "nav.feed", Icon: Newspaper },
   { href: "/compose", key: "nav.write", Icon: FeatherIcon },
   { href: "/mailbox", key: "nav.mailbox", Icon: Mailbox },
-  { href: "/profile", key: "nav.profile", Icon: Users },
+  { href: "/profile", key: "nav.profile", Icon: UserRound },
 ];
 
 function isCurrent(pathname: string | null, href: string): boolean {
@@ -154,7 +157,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         {menuOpen ? (
           <nav id="mobile-menu" className="mobile-menu" aria-label={t("nav.menu")}>
-            {[...NAV, { href: "/settings", key: "nav.settings", Icon: Ellipsis }].map(
+            {[...NAV, { href: "/settings", key: "nav.settings", Icon: Settings }].map(
               ({ href, key, Icon }) => (
                 <Link
                   key={href}
@@ -181,7 +184,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           <nav aria-label={t("nav.menu")} className="footer-links footer-links-minimal">
             <Link href="/mailbox">{t("nav.mailbox")}</Link>
             <Link href="/feed">{t("nav.feed")}</Link>
-            <Link href="/compose">{t("nav.write")}</Link>
             <Link href="/privacy">{t("nav.privacy")}</Link>
             <Link href="/terms">{t("nav.terms")}</Link>
           </nav>

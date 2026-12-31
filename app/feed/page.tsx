@@ -1,7 +1,7 @@
 "use client";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Bookmark, Eye, Heart, MessageCircle, Search, Share2, Smile, Frown, Sparkles } from "lucide-react";
+import { Bookmark, Eye, Heart, HeartHandshake, MessageCircle, Search, Share2, Star, ThumbsUp } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { LetterPaper } from "@/components/LetterPaper";
 import { FeatherIcon } from "@/components/FeatherIcon";
@@ -29,9 +29,9 @@ function timeAgo(v: string | number | undefined, lang: string): string {
 
 const REACTIONS = [
   { kind: "love", Icon: Heart, bn: "ভালোবাসা", en: "Love" },
-  { kind: "like", Icon: Smile, bn: "পছন্দ", en: "Like" },
-  { kind: "sad", Icon: Frown, bn: "যত্ন", en: "Care" },
-  { kind: "wow", Icon: Sparkles, bn: "অবাক", en: "Wow" },
+  { kind: "like", Icon: ThumbsUp, bn: "পছন্দ", en: "Like" },
+  { kind: "sad", Icon: HeartHandshake, bn: "যত্ন", en: "Care" },
+  { kind: "wow", Icon: Star, bn: "অবাক", en: "Wow" },
 ];
 
 function FeedCard({ letter, lang, signedIn, meUsername }: { letter: AnyRec; lang: string; signedIn: boolean; meUsername?: string }) {
@@ -180,7 +180,7 @@ function FeedCard({ letter, lang, signedIn, meUsername }: { letter: AnyRec; lang
       </Link>
 
       <div className="feed-summary" aria-label={L(lang, "চিঠির হিসাব", "Letter activity")}>
-        <span><Eye size={15} aria-hidden="true" /><strong>{Number(letter.views || 0)}</strong> {L(lang, "বার পড়া", "reads")}</span>
+        {Number(letter.views || 0) > 0 && <span><Eye size={15} aria-hidden="true" /><strong>{Number(letter.views || 0)}</strong> {L(lang, "বার পড়া", "reads")}</span>}
       </div>
 
       <div className="feed-actions feed-primary-actions" role="group" aria-label={L(lang, "পোস্টের কাজ", "Post actions")}>
@@ -203,19 +203,19 @@ function FeedCard({ letter, lang, signedIn, meUsername }: { letter: AnyRec; lang
           }}
           onClick={choosePrimaryReaction}>
           <PrimaryIcon size={19} aria-hidden="true" fill={mine.length ? "currentColor" : "none"} />
-          <strong>{reactionTotal}</strong>
+          {reactionTotal > 0 && <strong>{reactionTotal}</strong>}
         </button>
         <button type="button" className="feed-action feed-primary-action"
           title={L(lang, "মন্তব্য", "Comments")}
           aria-label={`${L(lang, "মন্তব্য", "Comments")} ${commentCount}`}
           aria-expanded={open} aria-busy={loadingComments} disabled={loadingComments} onClick={toggleComments}>
-          <MessageCircle size={19} aria-hidden="true" /><strong>{commentCount}</strong>
+          <MessageCircle size={19} aria-hidden="true" />{commentCount > 0 && <strong>{commentCount}</strong>}
         </button>
         <button type="button" className="feed-action feed-primary-action"
           title={L(lang, "শেয়ার", "Share")}
           aria-label={`${L(lang, "শেয়ার", "Share")} ${shareCount}`}
           aria-expanded={shareOpen} onClick={toggleShare}>
-          <Share2 size={19} aria-hidden="true" /><strong>{shareCount}</strong>
+          <Share2 size={19} aria-hidden="true" />{shareCount > 0 && <strong>{shareCount}</strong>}
         </button>
         <button type="button" className="feed-action feed-primary-action feed-save-action"
           title={saved ? L(lang, "সংরক্ষিত", "Saved") : L(lang, "সংরক্ষণ", "Save")}
@@ -232,7 +232,7 @@ function FeedCard({ letter, lang, signedIn, meUsername }: { letter: AnyRec; lang
               aria-busy={pendingReactions.includes(kind)}
               disabled={pendingReactions.includes(kind)} onClick={() => { setShowMoreReactions(false); void react(kind); }}>
               <Icon size={17} aria-hidden="true" fill={mine.includes(kind) ? "currentColor" : "none"} />
-              <span className="feed-action-label">{L(lang, bn, en)}</span><strong>{counts[kind] || 0}</strong>
+              <span className="feed-action-label">{L(lang, bn, en)}</span>{(counts[kind] || 0) > 0 && <strong>{counts[kind]}</strong>}
             </button>
           ))}
         </div>
@@ -296,7 +296,7 @@ export default function FeedPage() {
   ];
 
   return (
-    <main className="social-feed" style={{ ...wrap, maxWidth: 700, paddingBottom: 24 }}>
+    <main className="social-feed" style={{ ...wrap, maxWidth: 880, paddingBottom: 24 }}>
       <PageHead title={L(lang, "চিঠির আসর", "The letter feed")} subText={L(lang, "সবার জন্য লেখা চিঠি, সবার পড়ার জন্য।", "Letters written for everyone to read.")} />
       <div className="feed-toolbar">
         <label className="feed-search">

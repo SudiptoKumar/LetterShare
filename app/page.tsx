@@ -1,6 +1,5 @@
 "use client";
 import Link from "next/link";
-import Image from "next/image";
 import { Mailbox } from "lucide-react";
 import { AlpanaDivider } from "@/components/AlpanaDivider";
 import { Envelope } from "@/components/Envelope";
@@ -15,7 +14,6 @@ export default function HomePage() {
   return (
     <>
       <section className="container hero" aria-labelledby="hero-title">
-        <Image className="hero-alpona" src="/alpona-hero.svg" alt="" width={700} height={700} aria-hidden="true" priority />
         <p className="eyebrow">{t("home.eyebrow")}</p>
         <h1 id="hero-title" className="hero-title">{t("home.headline")}</h1>
         <p className="hero-support">{t("home.support")}</p>
@@ -48,9 +46,6 @@ export default function HomePage() {
             </Link>
           ))}
         </div>
-        <p className="center">
-          <Link href="/compose" className="btn btn-outline btn-sm">{t("home.ctaWrite")}</Link>
-        </p>
       </section>
 
     </>

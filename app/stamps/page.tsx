@@ -8,7 +8,7 @@ import {
 import { C, btn, card, chip, input, wrap, PageHead } from "@/components/screens/ui";
 
 const PAGE = 60;
-const selectStyle = { ...input, width: "auto", minHeight: 42, flex: "1 1 140px" } as const;
+const selectStyle = { ...input, width: "100%", minWidth: 0, minHeight: 42, padding: "8px 4px", fontSize: 12.5 } as const;
 
 export default function StampsPage() {
   const [q, setQ] = useState("");
@@ -27,7 +27,7 @@ export default function StampsPage() {
       <PageHead title="ডাকটিকিটের সংগ্রহ" />
       <input style={input} value={q} onChange={(e) => { setQ(e.target.value); reset(); }}
         placeholder="খুঁজুন: নাম, সাল, বিষয়…" aria-label="ডাকটিকিট খুঁজুন" />
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
+      <div className="stamp-filters stamp-filters--compact" style={{ display: "grid", gridTemplateColumns: "repeat(4,minmax(0,1fr))", gap: 6, marginTop: 8 }}>
         <select style={selectStyle} value={year} onChange={(e) => { setYear(e.target.value); reset(); }}
           aria-label="সাল বাছুন">
           <option value="all">সব সাল</option>
@@ -70,17 +70,16 @@ export default function StampsPage() {
           </div>
         </section>
       )}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(104px,1fr))", gap: 12 }}>
+      <div className="stamp-grid stamp-grid--equal" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(104px,1fr))", gridAutoRows: "1fr", gap: 12 }}>
         {visible.map((s) => (
           <button key={s.id} type="button" onClick={() => setDetail(s)} aria-pressed={detail?.id === s.id}
-            style={{ ...card, padding: 10, cursor: "pointer", textAlign: "center", minHeight: 44, border: detail?.id === s.id ? `2.5px solid ${C.primary}` : undefined }}>
+            className="stamp-card stamp-card--equal"
+            style={{ ...card, padding: 10, cursor: "pointer", textAlign: "center", minHeight: 44, height: "100%", boxSizing: "border-box", display: "flex", flexDirection: "column", alignItems: "stretch", minWidth: 0, border: detail?.id === s.id ? `2.5px solid ${C.primary}` : undefined }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={s.image} alt={s.nameBn} loading="lazy" decoding="async"
               style={{ width: "100%", height: 92, objectFit: "contain", display: "block" }} />
-            <span style={{ display: "block", fontWeight: 600, fontSize: 13, lineHeight: 1.4, marginTop: 6 }}>
-              {s.nameBn}
-            </span>
-            <span style={{ display: "block", color: C.muted, fontSize: 12 }}>{bnDigits(s.year)} · {s.theme}</span>
+            <span className="stamp-card-name" title={s.nameBn} style={{ display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 2, minHeight: "2.8em", fontWeight: 600, fontSize: 13, lineHeight: 1.4, marginTop: 6, overflow: "hidden" }}>{s.nameBn}</span>
+            <span className="stamp-card-meta" title={`${bnDigits(s.year)} · ${s.theme}`} style={{ display: "block", color: C.muted, fontSize: 12, lineHeight: 1.4, marginTop: "auto", paddingTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{bnDigits(s.year)} · {s.theme}</span>
           </button>
         ))}
       </div>

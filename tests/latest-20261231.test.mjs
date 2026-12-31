@@ -43,7 +43,8 @@ test("latest: replay events keep caret position", () => {
 });
 
 test("latest: profile routes and preserved production fixes", () => {
-  assert.match(read("app/[username]/page.tsx"), /<ComposePage initialTo=\{username\} \/>/);
+  assert.match(read("app/[username]/page.tsx"), /<ComposePage initialTo=\{check\.username\} \/>/);
+  assert.match(read("app/[username]/page.tsx"), /direct-letter-missing/);
   assert.match(read("app/me/[username]/page.tsx"), /<PublicProfilePage username=\{username\} \/>/);
   assert.match(read("components/screens/ui.tsx"), /useState<"loading" \| "in" \| "out" \| "error">\("loading"\)/);
   assert.match(read("app/api/people/route.ts"), /listPublicLettersBySender/);

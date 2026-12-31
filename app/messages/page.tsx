@@ -3,7 +3,7 @@ import React, { Suspense, useCallback, useEffect, useMemo, useState } from "reac
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useLang } from "@/lib/i18n";
-import { api, btn, btnGhost, card, input, wrap, C, L, Loading, ErrorBox, Empty, SignInPrompt, PageHead, pickArray, fmtDate, useMe, AnyRec } from "@/components/screens/ui";
+import { api, btn, btnGhost, card, input, wrap, C, L, Loading, ErrorBox, Empty, PageHead, pickArray, fmtDate, useMe, AnyRec } from "@/components/screens/ui";
 import { AvatarDisplay } from "@/components/PresetAvatar";
 
 function MessagesInner() {
@@ -61,16 +61,28 @@ function MessagesInner() {
     <main style={{ ...wrap, maxWidth: 920 }}>
       <PageHead title={L(lang, "বার্তা", "Messages")} subText={L(lang, "সাইন ইন করা মানুষদের মধ্যে সরাসরি কথা।", "Direct messages between signed-in people.")} />
       {state === "loading" && <Loading />}
-      {state === "out" && <SignInPrompt next="/messages" />}
+      {state === "out" && (
+        <div className="signed-out-prompt signed-out-messages">
+          <Empty title={L(lang, "বার্তা দেখতে সাইন ইন করুন", "Sign in to see your messages")}
+            body={L(lang, "সরাসরি বার্তা শুধু সাইন ইন করা মানুষদের মধ্যে হয়। সাইন ইন করলেই আপনার কথোপকথন এখানে পাবেন।", "Direct messages are only between signed-in people. Sign in and your conversations will be here.")}
+            action={<span className="signed-out-actions" style={{ display: "inline-flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}><Link style={btn} href="/signin?next=%2Fmessages">{L(lang, "সাইন ইন", "Sign in")}</Link><Link style={btnGhost} href="/register">{L(lang, "অ্যাকাউন্ট খুলুন", "Create account")}</Link></span>} />
+        </div>
+      )}
       {state === "error" && <ErrorBox message={meError} onRetry={reload} />}
-      {state === "in" && (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,300px),1fr))", gap: 20, alignItems: "start" }}>
-          <section style={card} aria-label={L(lang, "কথোপকথন", "Conversations")}>
+      {state === "in" && (() => {
+        const showThreadPanel = Boolean(withUser.trim()) || partners.length > 0;
+        return (
+        <>
+        {error && !withUser.trim() && <ErrorBox message={error} onRetry={load} />}
+        <div className={showThreadPanel ? "messages-layout" : "messages-layout messages-layout-single"} style={{ display: "grid", gridTemplateColumns: showThreadPanel ? "repeat(auto-fit,minmax(min(100%,300px),1fr))" : "minmax(0,1fr)", gap: 20, alignItems: "start" }}>
+          <section className="messages-list-panel" style={card} aria-label={L(lang, "কথোপকথন", "Conversations")}>
             <label style={{ display: "block", fontWeight: 600, fontSize: 14, marginBottom: 6 }} htmlFor="with">{L(lang, "কার সঙ্গে কথা বলবেন (ব্যবহারকারীর নাম)", "Message someone (username)")}</label>
             <input id="with" style={input} value={withUser} onChange={(e) => setWithUser(e.target.value)} placeholder="@username" />
             <div style={{ marginTop: 14 }}>
               {loading && partners.length === 0 ? <Loading /> : partners.length === 0 ? (
-                <p style={{ color: C.muted, lineHeight: 1.7 }}>{L(lang, "এখনো কোনো কথোপকথন নেই। উপরে নাম লিখে শুরু করুন, অথবা", "No conversations yet. Enter a username above, or")} <Link href="/people" style={{ color: C.primary, fontWeight: 700 }}>{L(lang, "মানুষ খুঁজুন", "find people")}</Link>.</p>
+                <div className="messages-empty-state">
+                  <p style={{ color: C.muted, lineHeight: 1.7 }}>{L(lang, "এখনো কোনো কথোপকথন নেই। উপরে নাম লিখে শুরু করুন, অথবা", "No conversations yet. Enter a username above, or")} <Link href="/people" style={{ color: C.primary, fontWeight: 700 }}>{L(lang, "মানুষ খুঁজুন", "find people")}</Link>.</p>
+                </div>
               ) : partners.map((p) => (
                 <button key={String(p.username || p.id)} type="button" onClick={() => setWithUser(p.username || "")}
                   style={{ display: "flex", gap: 12, alignItems: "center", width: "100%", textAlign: "left", minHeight: 56, padding: "10px 12px", borderRadius: 8, border: `1px solid ${withUser === p.username ? C.primary : C.border}`, background: withUser === p.username ? C.canvas : "transparent", cursor: "pointer", marginBottom: 8, fontFamily: "inherit" }}>
@@ -84,9 +96,10 @@ function MessagesInner() {
               ))}
             </div>
           </section>
-          <section style={card} aria-label={L(lang, "কথোপকথন", "Conversation")}>
+          {showThreadPanel && (
+          <section className="messages-thread-panel" style={card} aria-label={L(lang, "কথোপকথন", "Conversation")}>
             {!withUser.trim() ? (
-              <Empty title={L(lang, "একটি কথোপকথন বেছে নিন", "Choose a conversation")} body={L(lang, "বাম থেকে কাউকে বেছে নিন বা নাম লিখুন।", "Pick someone on the left or type a username.")} />
+              <Empty title={L(lang, "একটি কথোপকথন বেছে নিন", "Choose a conversation")} body={L(lang, "কাউকে বেছে নিন বা উপরে নাম লিখুন।", "Pick a conversation or type a username above.")} />
             ) : (
               <>
                 <h2 style={{ margin: "0 0 14px", fontSize: 19 }}>@{withUser.replace(/^@/, "")}</h2>
@@ -113,8 +126,11 @@ function MessagesInner() {
               </>
             )}
           </section>
+          )}
         </div>
-      )}
+        </>
+        );
+      })()}
     </main>
   );
 }

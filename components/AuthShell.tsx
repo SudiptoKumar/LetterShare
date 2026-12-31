@@ -3,7 +3,7 @@
 // postage stamp, circular postmark and a wax seal. Mobile first, clean.
 import React, { useEffect, useState } from "react";
 import { useLang } from "@/lib/i18n";
-import { firebaseConfigured, firebaseMissingEnv, PENDING_USERNAME_KEY } from "@/lib/firebase-client";
+import { firebaseConfigured, PENDING_USERNAME_KEY } from "@/lib/firebase-client";
 import { btn, btnGhost, card, input, label, narrow, sub, h1, C, L, ErrorBox } from "@/components/screens/ui";
 import { Stamp } from "@/components/Stamp";
 import { UsernameField, type UsernameState } from "@/components/UsernameField";
@@ -28,8 +28,7 @@ export function AuthShell({ title, subtitle, children }: {
   return (
     <main style={narrow} className="stable-auth">
       <div className="stable-auth-card" style={{ ...card, padding: "30px 24px 28px", marginTop: 20, position: "relative", overflow: "hidden" }}>
-        <div aria-hidden="true" style={{ position: "absolute", top: 10, right: 12, display: "flex", alignItems: "flex-start" }}>
-          <div style={{ marginRight: -18, marginTop: 6 }}><Postmark /></div>
+        <div aria-hidden="true" style={{ position: "absolute", top: 16, right: 16 }}>
           <Stamp size={52} />
         </div>
         <img src="/logo-header-256h.png" alt="Letter Share logo" width={84} height={84}
@@ -57,12 +56,8 @@ export function FirebaseSetupNotice() {
       </p>
       <p style={{ margin: 0, lineHeight: 1.65, color: C.muted, fontSize: 14 }}>
         {L(lang,
-          "সার্ভারে এই মানগুলো বসাতে হবে: ",
-          "These values still need to be set on the server: ")}
-        <code style={{ wordBreak: "break-all" }}>{firebaseMissingEnv.join(", ")}</code>
-        {L(lang,
-          "। ততদিন নিচের অস্থায়ী ইমেইল সাইন ইন ব্যবহার করুন।",
-          ". Until then, please use the temporary email sign-in below.")}
+          "ততদিন নিচের অস্থায়ী ইমেইল সাইন ইন ব্যবহার করুন।",
+          "Please use the temporary email sign-in below for now.")}
       </p>
     </div>
   );

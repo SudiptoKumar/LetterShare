@@ -184,7 +184,7 @@ export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () =
 }
 export function Empty({ title, body, action }: { title: string; body?: string; action?: React.ReactNode }) {
   return (
-    <div style={{ ...card, textAlign: "center", padding: "44px 20px" }}>
+    <div style={{ ...card, textAlign: "center", padding: "32px 20px" }}>
       <img src="/logo-header-128h.png" alt="" width={72} height={72} style={{objectFit:"contain",margin:"0 auto 10px",display:"block"}} />
       <p style={{ fontFamily: serif, fontSize: 20, margin: "0 0 6px" }}>{title}</p>
       {body && <p style={{ color: C.muted, margin: "0 0 16px", lineHeight: 1.6 }}>{body}</p>}
@@ -192,13 +192,13 @@ export function Empty({ title, body, action }: { title: string; body?: string; a
     </div>
   );
 }
-export function SignInPrompt({ next }: { next?: string }) {
+export function SignInPrompt({ next, title, body }: { next?: string; title?: string; body?: string }) {
   const { lang } = useLang();
   return (
     <div style={{ ...card, textAlign: "center", padding: "40px 20px" }}>
-      <img src="/logo-header-128h.png" alt="Letter Share logo" width={76} height={76} style={{objectFit:"contain",margin:"0 auto 8px",display:"block"}} /><p style={{ fontFamily: serif, fontSize: 22, margin: "0 0 8px" }}>{L(lang, "প্রথমে সাইন ইন করুন", "Please sign in first")}</p>
-      <p style={{ color: C.muted, lineHeight: 1.6, margin: "0 0 18px" }}>{L(lang, "এই পাতা দেখতে আপনার ডাকবাক্সে ঢুকতে হবে।", "You need to be signed in to see this page.")}</p>
-            <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap", marginTop: 8 }}>
+      <img src="/logo-header-128h.png" alt="Letter Share logo" width={76} height={76} style={{objectFit:"contain",margin:"0 auto 8px",display:"block"}} /><p style={{ fontFamily: serif, fontSize: 22, margin: "0 0 8px" }}>{title || L(lang, "প্রথমে সাইন ইন করুন", "Please sign in first")}</p>
+      <p style={{ color: C.muted, lineHeight: 1.6, margin: "0 0 18px" }}>{body || L(lang, "এই পাতা দেখতে সাইন ইন করতে হবে।", "You need to be signed in to see this page.")}</p>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginTop: 8, maxWidth: 420, marginInline: "auto" }}>
         <Link style={btn} href={`/signin${next ? `?next=${encodeURIComponent(next)}` : ""}`}>{L(lang, "সাইন ইন", "Sign in")}</Link>
         <Link style={btnGhost} href="/register">{L(lang, "অ্যাকাউন্ট খুলুন", "Create account")}</Link>
       </div>
