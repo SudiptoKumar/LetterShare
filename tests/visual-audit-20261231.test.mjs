@@ -114,7 +114,8 @@ test("compact menu panel outside header with Bengali icons; footer pill centred 
   const icons=read("components/BengaliMenuIcons.tsx");
   for(const name of ["PostBoxMenuIcon","NakshiFeedMenuIcon","ShaplaPeopleMenuIcon","PaisleyMessageMenuIcon","ShaplaStampMenuIcon","AlpanaSettingsMenuIcon"]) assert.match(icons,new RegExp(name));
   assert.match(shell,/FeatherIcon/);
-  assert.match(css,/\.mobile-menu\{top:calc\(var\(--header-height\) \+ 16px\);right:12px;bottom:auto;left:auto;width:min\(292px,calc\(100vw - 24px\)\);height:auto/);
+  assert.match(css,/\.mobile-menu\{top:calc\(var\(--header-height\) \+ 16px\);right:12px;bottom:auto;left:auto;width:min\(216px,calc\(100vw - 24px\)\);height:auto/);
+  assert.match(css,/\.mobile-menu a\{[^}]*white-space:nowrap\}/);
   assert.match(css,/\.mobile-menu-icon\{[^}]*width:34px;height:34px;border:1px solid var\(--border\);border-radius:50%/);
   assert.match(css,/\.mobile-menu-scrim\{position:fixed;inset:0;z-index:55/);
   assert.match(css,/\.footer-links-minimal a\{display:inline-flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;min-height:44px;padding:8px 10px;border-radius:999px/);
