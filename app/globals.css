@@ -2068,11 +2068,8 @@ button[aria-busy="true"] {
   cursor: progress;
 }
 
-button[aria-busy="true"] svg {
-  animation: action-busy .8s linear infinite;
-}
-
-@keyframes action-busy { to { transform: rotate(360deg); } }
+/* Busy actions keep their icon still. Only the loading status itself animates. */
+button[aria-busy="true"] svg { animation: none !important; }
 
 .loading-state {
   min-height: 132px;
@@ -2529,8 +2526,6 @@ button[aria-busy="true"] svg {
 }
 
 .public-profile-avatar {
-  position: relative;
-  z-index: 1;
   flex: none;
   margin-top: -42px;
   padding: 5px;
@@ -2729,9 +2724,7 @@ button[aria-busy="true"] svg {
     padding-inline: 6px;
   }
 
-  /* Icon-only follow is a feed-card space saver only. The profile header
-     keeps the visible Follow/Following text on phone too. */
-  .feed-card .feed-follow {
+  .feed-follow {
     width: 42px;
     min-width: 42px;
     padding-inline: 0;
@@ -2740,16 +2733,6 @@ button[aria-busy="true"] svg {
 
   .feed-card .feed-follow-text {
     display: none;
-  }
-
-  .public-profile-actions .feed-follow {
-    width: auto;
-    min-width: 0;
-    padding-inline: 14px;
-  }
-
-  .public-profile-actions .feed-follow-text {
-    display: inline;
   }
 
   .feed-author-bio {
@@ -2813,4 +2796,167 @@ textarea:-moz-autofill,
 select:-moz-autofill {
   background-color: var(--paper) !important;
   color: var(--ink) !important;
+}
+
+
+/* ===== Karn final interaction pass ===== */
+.reaction-icon {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  font-size: 20px;
+  line-height: 1;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+  transform: none !important;
+}
+.feed-action[aria-busy="true"],
+.feed-action[aria-busy="true"] svg,
+.feed-action[aria-busy="true"] .reaction-icon { animation: none !important; transform: none !important; }
+.feed-action:hover .reaction-icon { transform: scale(1.04) !important; }
+
+.letter-stamp-wrap {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 5px;
+  width: auto;
+  min-width: 76px;
+  height: auto;
+}
+.letter-stamp-item { position: relative; display: block; flex: none; }
+.letter-stamp-wrap img { transform: none !important; }
+.letter-stamp-wrap-multiple .letter-stamp-item:nth-child(2) { margin-top: 5px; }
+.letter-stamp-wrap-multiple .letter-stamp-item:nth-child(3) { margin-top: 10px; }
+
+.replay-player {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--paper), var(--parchment));
+  box-shadow: var(--shadow-paper);
+}
+.replay-player-head,
+.replay-player-controls,
+.replay-speed-row { display: flex; align-items: center; gap: 10px; }
+.replay-player-head { justify-content: space-between; gap: 14px; }
+.replay-player-title { margin: 0; font-weight: 800; font-size: 17px; }
+.replay-player-sub { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+.replay-player-time { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 13px; }
+.replay-player-controls { margin-top: 14px; }
+.replay-player-controls input { flex: 1; min-width: 0; accent-color: var(--primary); }
+.replay-play,
+.replay-reset,
+.replay-speed,
+.replay-speed-step {
+  display: inline-grid;
+  place-items: center;
+  min-width: 40px;
+  min-height: 40px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 800;
+  cursor: pointer;
+}
+.replay-play { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
+.replay-reset { padding-inline: 12px; font-size: 13px; }
+.replay-speed-row { margin-top: 13px; justify-content: flex-end; flex-wrap: wrap; color: var(--muted); font-size: 13px; font-weight: 700; }
+.replay-speed[aria-pressed="true"] { background: var(--secondary); color: #fff; border-color: var(--secondary); }
+.replay-speed-step { min-width: 34px; min-height: 34px; font-size: 19px; }
+
+.footer-links-minimal { justify-content: center; width: 100%; gap: 8px; }
+.footer-links-minimal a { min-height: 42px; padding: 8px 16px; font-weight: 800; }
+.footer-copyright { margin: 12px 0 0; text-align: center; opacity: .72; }
+.app-footer-inner { display: block !important; }
+
+.profile-social-card { overflow: hidden; padding: 0 !important; }
+.profile-social-cover { position: relative; height: 104px; overflow: hidden; border-bottom: 1px solid var(--border); background: var(--parchment); }
+.profile-social-cover::before,
+.profile-social-cover::after { content: ""; position: absolute; border: 1px solid rgba(166,58,46,.28); border-radius: 50%; }
+.profile-social-cover::before { width: 360px; height: 150px; left: 4%; top: -86px; transform: rotate(-8deg); }
+.profile-social-cover::after { width: 320px; height: 130px; right: -4%; bottom: -88px; transform: rotate(8deg); }
+.profile-social-cover span { position: absolute; width: 9px; height: 9px; border: 2px solid var(--primary); transform: rotate(45deg); opacity: .55; }
+.profile-social-cover span:nth-child(1) { left: 27%; top: 30px; }
+.profile-social-cover span:nth-child(2) { left: 58%; top: 55px; }
+.profile-social-cover span:nth-child(3) { right: 18%; top: 24px; }
+.profile-social-body { padding: 0 24px 22px; }
+.profile-social-identity { display: flex; align-items: flex-start; gap: 16px; margin-top: -44px; }
+.profile-social-identity > .avatar-display,
+.profile-social-identity > div:first-child { flex: none; }
+.profile-social-identity > :first-child { padding: 5px; border: 1px solid var(--border); border-radius: 50%; background: var(--paper); box-shadow: 0 4px 14px rgba(90,58,28,.14); }
+.profile-social-copy { flex: 1; min-width: 0; padding-top: 53px; }
+.profile-social-title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.profile-social-title-row h1 { margin: 0 0 3px; font-family: var(--font-serif-bn); font-size: clamp(24px, 5vw, 32px); line-height: 1.2; overflow-wrap: anywhere; }
+.profile-social-title-row p { margin: 0; color: var(--muted); font-size: 14px; overflow: hidden; white-space: nowrap; text-overflow: clip; }
+.profile-social-bio,
+.public-profile-bio,
+.feed-author-bio { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; max-height: 1.65em; overflow: hidden; position: relative; }
+.profile-social-bio { margin: 11px 0 0; line-height: 1.65; }
+.profile-social-bio::after,
+.public-profile-bio::after,
+.feed-author-bio::after { content: ""; position: absolute; right: 0; bottom: 0; width: 28%; height: 1.6em; background: linear-gradient(90deg, transparent, var(--paper)); pointer-events: none; }
+.profile-social-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 17px; }
+.profile-social-share { margin-top: 14px; }
+.profile-edit-trigger { flex: none; }
+.profile-edit-panel { margin-top: 16px; }
+.profile-edit-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+.profile-edit-heading h2 { margin: 0; font-family: var(--font-serif-bn); font-size: 22px; }
+.profile-edit-heading p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+.profile-edit-avatar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.profile-edit-avatar p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+.profile-counter { color: var(--muted); font-size: 12px; margin: 5px 0 0; text-align: right; }
+.profile-edit-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+.profile-notice { margin: 14px 0; color: var(--secondary); font-weight: 700; }
+.profile-error { margin: 10px 0; color: var(--primary); font-weight: 700; }
+
+/* Make the hero feel like a physical envelope and keep the opening readable. */
+.hero-postcard { isolation: isolate; overflow: visible; }
+.hero-postcard::before { content: ""; position: absolute; inset: 8px -8px -8px 8px; border: 1px solid rgba(166,58,46,.18); border-radius: 22px; transform: rotate(2deg); z-index: -1; }
+.hero-postcard .envelope-wrap { filter: drop-shadow(0 20px 22px rgba(90,58,28,.14)); }
+.hero-postcard .envelope { min-height: 300px; }
+.hero-postcard .envelope-letter-inner { background: rgba(255,252,242,.96); border: 1px solid rgba(166,58,46,.18); box-shadow: inset 0 0 0 7px rgba(201,177,131,.1); }
+.hero-postcard .envelope-stamp { transition: transform 420ms var(--ease); }
+.hero-postcard:hover .envelope-stamp { transform: rotate(4deg) translateY(-2px); }
+
+@media (max-width: 719px) {
+  .profile-social-body { padding-inline: 16px; }
+  .profile-social-identity { gap: 10px; }
+  .profile-social-copy { padding-top: 51px; }
+  .profile-social-links { margin-top: 14px; }
+  .footer-links-minimal { gap: 2px; }
+  .footer-links-minimal a { padding-inline: 9px; font-size: 14px; }
+  .replay-player-head { align-items: flex-start; }
+  .replay-player-sub { max-width: 210px; }
+  .replay-player-controls { gap: 7px; }
+}
+
+/* Follow text remains visible on profile headers; icon-only is feed-only. */
+@media (max-width: 719px) {
+  .feed-card .feed-follow {
+    width: 42px;
+    min-width: 42px;
+    padding-inline: 0;
+    justify-content: center;
+  }
+  .feed-card .feed-follow-text { display: none; }
+  .public-profile-actions .feed-follow {
+    width: auto;
+    min-width: 0;
+    padding-inline: 14px;
+  }
+  .public-profile-actions .feed-follow-text { display: inline; }
+  .feed-author-bio { margin-left: 60px; }
+  .public-profile-body { padding-inline: 16px; }
+}
+
+/* Latest screenshot fixes: profile avatars sit above covers; multi-stamps
+   stay compact and never cover letter text. */
+.public-profile-body,
+.profile-social-body { position: relative; z-index: 2; }
+.public-profile-avatar,
+.profile-social-identity > :first-child { position: relative; z-index: 3; }
+@media (max-width: 719px) {
+  .letter-stamp-wrap { transform: none; }
 }

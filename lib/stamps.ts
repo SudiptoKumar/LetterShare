@@ -139,12 +139,28 @@ export function getStamp(id?: string | null): StampDef | null {
   const canonical = ALIASES[id] ?? id;
   return STAMPS.find((s) => s.id === canonical) ?? null;
 }
-/** "random" (or missing/invalid) resolves to a real stamp id at send time. */
+/** Return up to three canonical ids from the compact persisted stamp value. */
+export function normalizeStampIds(value?: string | null, rand: () => number = Math.random): string[] {
+  const raw = (value ?? "").trim();
+  if (!raw || raw === "random") return [STAMPS[Math.floor(rand() * STAMPS.length)].id];
+  const ids = raw.split(/[|,]/).map((part) => getStamp(part.trim())?.id).filter((id): id is string => !!id);
+  if (!ids.length) return [STAMPS[Math.floor(rand() * STAMPS.length)].id];
+  return Array.from(new Set(ids)).slice(0, 3);
+}
+/** "random" (or missing/invalid) resolves to a real stamp id at send time.
+ * Multiple selected stamps remain compactly stored as a comma-separated value.
+ */
 export function resolveStampId(id?: string | null, rand: () => number = Math.random): string {
-  const found = getStamp(id);
-  if (found) return found.id;
-  return STAMPS[Math.floor(rand() * STAMPS.length)].id;
+  const raw = (id ?? "").trim();
+  if (!raw || raw === "random" || !raw.includes(",") && !raw.includes("|")) {
+    const found = getStamp(raw);
+    return found ? found.id : STAMPS[Math.floor(rand() * STAMPS.length)].id;
+  }
+  return normalizeStampIds(raw, rand).join(",");
 }
 export function isValidStampChoice(id?: string | null): boolean {
-  return id === "random" || !!getStamp(id);
+  if (id === "random") return true;
+  if (typeof id !== "string" || !id.trim()) return false;
+  const parts = id.split(/[|,]/).map((part) => part.trim()).filter(Boolean);
+  return parts.length > 0 && parts.length <= 3 && parts.every((part) => !!getStamp(part));
 }

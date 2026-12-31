@@ -69,3 +69,10 @@ export function nextPreviousUsernames(
   return Array.from(new Set([...(previous ?? []), current].map((x) => x.toLowerCase())))
     .filter((x) => x !== wanted.toLowerCase());
 }
+
+/** One-line social preview. The full bio remains editable and private to the profile. */
+export function profileBioPreview(raw: unknown, maxWords = 20): string {
+  const value = typeof raw === "string" ? raw.replace(/\s+/g, " ").trim() : "";
+  if (!value) return "";
+  return value.split(" ").slice(0, maxWords).join(" ");
+}

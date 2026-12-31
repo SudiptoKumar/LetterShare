@@ -68,10 +68,10 @@ function withDatabaseUrl(fn) {
   };
 }
 
-test("embedded SQL matches db/schema.sql + migrations 001-006 exactly", () => {
+test("embedded SQL matches db/schema.sql + migrations 001-007 exactly", () => {
   assert.deepEqual(
     MIGRATION_STEPS.map((s) => s.id),
-    ["000_schema", "001_firebase_auth", "002_stamps", "003_preset_avatars", "004_karn_avatars", "005_social_persistence", "006_share_count"],
+    ["000_schema", "001_firebase_auth", "002_stamps", "003_preset_avatars", "004_karn_avatars", "005_social_persistence", "006_share_count", "007_device_model"],
   );
   for (const step of MIGRATION_STEPS) {
     const fileSql = readFileSync(join(root, step.source), "utf8");
@@ -99,7 +99,7 @@ test("no DATABASE_URL: migration skipped, pool never touched", async () => {
   }
 });
 
-test("fresh database: schema + 001-006 apply once per process, concurrent callers share", withDatabaseUrl(async () => {
+test("fresh database: schema + 001-007 apply once per process, concurrent callers share", withDatabaseUrl(async () => {
   const pool = fakePool();
   setPoolForTests(pool);
   const [a, b, c] = await Promise.all([ensureMigrated(), ensureMigrated(), ensureMigrated()]);

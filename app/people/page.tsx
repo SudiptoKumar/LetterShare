@@ -60,7 +60,7 @@ export default function PeoplePage() {
               disabled={followBusy === p.username} onClick={() => toggleFollow(p)}>
               {p.following ? L(lang, "অনুসরণ করছেন", "Following") : L(lang, "অনুসরণ করুন", "Follow")}
             </button>
-            <Link style={btnGhost} href={`/${p.username}`}>{L(lang, "ডাকবাক্স", "Mailbox")}</Link>
+            <Link style={btnGhost} href={`/me/${p.username}`}>{L(lang, "প্রোফাইল", "Profile")}</Link>
             <Link style={btn} href={`/compose?to=${encodeURIComponent(p.username)}`}>{L(lang, "চিঠি লিখুন", "Write")}</Link>
           </div>
         ))}

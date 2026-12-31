@@ -12,7 +12,7 @@ function newRequestId(): string {
 const KINDS = [
   { kind: "love", Icon: Heart, bn: "ভালোবাসা", en: "Love" },
   { kind: "like", Icon: Smile, bn: "পছন্দ", en: "Like" },
-  { kind: "sad", Icon: Frown, bn: "কষ্ট", en: "Sad" },
+  { kind: "sad", Icon: Frown, bn: "যত্ন", en: "Care" },
   { kind: "wow", Icon: Sparkles, bn: "অবাক", en: "Wow" },
 ];
 
@@ -127,7 +127,7 @@ export default function CommentThread({ comments, setComments, signedIn, lang, p
             <div className="feed-comment-body" style={{ flex: 1, minWidth: 0 }}>
               <span className="feed-comment-author">
                 {c.author?.username
-                  ? <Link href={`/${c.author.username}`} style={{ color: "inherit" }}><strong>{c.author?.displayName || c.author.username}</strong></Link>
+                  ? <Link href={`/me/${c.author.username}`} style={{ color: "inherit" }}><strong>{c.author?.displayName || c.author.username}</strong></Link>
                   : <strong>{c.author?.displayName || L(lang, "পাঠক", "Reader")}</strong>}
                 {c.author?.username && <span className="feed-meta"> @{c.author.username}</span>}
                 <span className="feed-meta"> · {fmtDate(c.createdAt, lang)}</span>
@@ -141,7 +141,7 @@ export default function CommentThread({ comments, setComments, signedIn, lang, p
                     <button key={kind} type="button" className="feed-action comment-reaction" aria-pressed={active}
                       disabled={pending === `react:${c.id}:${kind}`}
                       aria-label={`${L(lang, bn, en)} ${count}`} onClick={() => onReact(c, kind)}>
-                      <Icon size={15} aria-hidden="true" /><span>{L(lang, bn, en)}</span>{count ? ` ${count}` : ""}
+                      <Icon size={15} aria-hidden="true" /><span className="feed-action-label">{L(lang, bn, en)}</span>{count ? ` ${count}` : ""}
                     </button>
                   );
                 })}

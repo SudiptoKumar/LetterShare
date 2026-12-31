@@ -39,7 +39,7 @@
 
 Letter Share is a Bengali heritage letter platform with two halves that share one paper, ink, stamp, and wax seal design system.
 
-- **Private mailbox:** claim a username, share your link anywhere, and anyone can write to you anonymously without an account.
+- **Private mailbox:** claim a username, share your direct link anywhere (`/username` opens the writing page), and anyone can write to you anonymously without an account. Your public identity and public letters live at `/me/username`.
 - **Public letter feed:** publish open letters, react, comment, reply, follow writers, and save the letters you love.
 - **Old Bengali soul:** Alpana line work, nakshi stitch, jamdani weave, terracotta, postmarks, inland letter paper, and a red stamp logo. Beautiful, never clutter.
 
@@ -54,9 +54,9 @@ Letter Share is a Bengali heritage letter platform with two halves that share on
 - **Anonymous or visible sending:** the sender chooses, and the receiver chooses again when replying.
 - **Writing replay:** watch a letter being typed, with scrubber, pause, and 0.5x, 1x, 2x, 4x speeds. Sender can turn it off per letter.
 - **17 letter papers:** Classic Chithi, Inland Letter, Alpana, Shapla, Monsoon, Midnight, Love Letter, Ruled Notebook, Torn Vintage, Airmail, Soft Cream, Yellow Note, Eid, Birthday, Thank You, Sorry, and Congratulations.
-- **1,695 free single stamps:** no souvenir sheets, mini sheets, se-tenant blocks, first day covers, full panes, multi-stamp images, or visually similar near-duplicates. Bangla names, labels, categories, types, themes and details; searchable by year, category, type and theme. Pick your stamp in the composer, or get a random one. Browse the full collection at [/stamps](https://lettershare.vercel.app/stamps).
+- **1,695 free single stamps:** no souvenir sheets, mini sheets, se-tenant blocks, first day covers, full panes, multi-stamp images, or visually similar near-duplicates. Bangla names, labels, categories, types, themes and details; searchable by year, category, type and theme. Pick up to three single stamps in the composer, or get a random one. Browse the full collection at [/stamps](https://lettershare.vercel.app/stamps).
 - **Bangla and English handwriting:** Galada for Bangla, Caveat and Kalam for English, with Noto Serif Bengali and Hind Siliguri for reading.
-- **Hint credits, never money:** 2 free credits on a new account, earn more by watching a rewarded ad, spend 1 credit to reveal a coarse hint about an anonymous sender. Only with the sender's clear consent.
+- **Hint credits, never money:** 2 free credits on a new account, earn more by watching a rewarded ad, spend 1 credit to reveal a coarse hint about an anonymous sender, including device type and possible device model when the sender consents. Only with the sender's clear consent.
 - **Social feed:** All, Following, and Trending tabs, reactions with real counts, comments, comment replies, comment reactions, saves, follows, and search.
 - **40 preset avatars:** icon only picker, plus optional photo upload. Profile name, bio, and username stay the same everywhere, including share cards.
 - **Share everywhere:** WhatsApp, Facebook, Instagram, X, Telegram, Messenger, email, copy link, QR card, square card, and a 1080x1920 story card with a real preview first.
@@ -73,7 +73,7 @@ Letter Share is a Bengali heritage letter platform with two halves that share on
 ## Privacy and safety
 
 - Anonymous means anonymous to the receiver. The service keeps only what safety needs, and never shows a sender's identity, email, exact location, or IP to a receiver.
-- Hints are consent first. The composer shows a clear Bangla and English disclosure with a turn off switch before sending. A hint can only reveal device type, coarse area, and network type, never identity.
+- Hints are consent first. The composer shows a clear Bangla and English disclosure with a turn off switch before sending. A hint can only reveal device type, possible device model, coarse area, and network type, never identity.
 - Report, block, pause your mailbox, and delete per person. Blocked senders cannot reach you again.
 - Private letters never appear in public share previews. Share cards show only what you chose to share.
 - Server side authorization on every action, hashed session tokens, rate limits, abuse filtering in Bangla and English, and plain text storage for letter bodies.

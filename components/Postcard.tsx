@@ -139,7 +139,7 @@ export function Dakbaksho({ size = 120 }: { size?: number }) {
 }
 
 /** Postcard back footer: centre divider, address lines, stamp box. */
-export function PostcardBack({ lang = "bn" }: { lang?: string }) {
+export function PostcardBack({ lang = "bn", showStamp = false }: { lang?: string; showStamp?: boolean }) {
   return (
     <div className="postcard-back" aria-hidden="true">
       <div className="postcard-back-lines">
@@ -147,11 +147,15 @@ export function PostcardBack({ lang = "bn" }: { lang?: string }) {
         <i />
         <i />
       </div>
-      <div className="postcard-back-divider" />
-      <div className="postcard-stamp-box">
-        <span>শাপলা</span>
-        <strong>১০</strong>
-      </div>
+      {showStamp ? (
+        <>
+          <div className="postcard-back-divider" />
+          <div className="postcard-stamp-box">
+            <span>শাপলা</span>
+            <strong>১০</strong>
+          </div>
+        </>
+      ) : null}
     </div>
   );
 }

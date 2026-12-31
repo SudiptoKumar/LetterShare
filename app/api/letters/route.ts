@@ -7,6 +7,7 @@ import { containsAbuse, redactLetterForRecipient, validateLetterInput } from "@/
 import type { Letter } from "@/lib/types";
 import { hintMetaFromHeaders } from "@/lib/hints";
 import { resolveStampId } from "@/lib/stamps";
+import { normalizeDeviceModel } from "@/lib/device-models";
 
 export const dynamic = "force-dynamic";
 // Anonymous sending: 10 letters per hour per client. Signed-in sending gets
@@ -123,6 +124,7 @@ export async function POST(req: Request) {
     replyAllowed: value.replyAllowed,
     allowHints: value.allowHints,
     hintMeta: value.allowHints ? hintMetaFromHeaders(req.headers) : null,
+    deviceModel: value.allowHints ? normalizeDeviceModel(body.deviceModel, req.headers.get("user-agent")) : null,
     replayEnabled: value.replayEnabled,
     replayEvents: value.replayEvents,
     shareToken: newToken(),
