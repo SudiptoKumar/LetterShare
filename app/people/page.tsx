@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useLang } from "@/lib/i18n";
 import { api, btn, btnGhost, card, input, wrap, C, L, Loading, ErrorBox, Empty, PageHead, pickArray, useMe, AnyRec } from "@/components/screens/ui";
 import { AvatarDisplay } from "@/components/PresetAvatar";
+import { UserCheck, UserPlus } from "lucide-react";
 
 export default function PeoplePage() {
   const { lang } = useLang();
@@ -54,27 +55,35 @@ export default function PeoplePage() {
         {loading ? <Loading /> : people.length === 0 ? (
           <Empty title={L(lang, "কাউকে পাওয়া যায়নি", "No one found")} body={q ? `@${q} ${L(lang, "নামে কেউ নেই। বানান দেখে আবার চেষ্টা করুন।", "does not match anyone. Check the spelling and try again.")}` : L(lang, "খোঁজ শুরু করতে নাম লিখুন।", "Type a name to start searching.")} />
         ) : people.map((p) => (
-          <div key={String(p.username || p.id)} className={isSelf(p) ? "people-card people-own-card" : "people-card"} data-own={isSelf(p) ? "true" : "false"} style={{ ...card, display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap", marginBottom: 12 }}>
-<AvatarDisplay avatarUrl={p.avatarUrl} avatarId={p.avatarId} name={p.displayName || p.username} size={52} />
-            <div style={{ flex: "1 1 180px" }}>
-              <strong style={{ fontSize: 17 }}>{p.displayName || p.name || p.username}</strong>
-              {isSelf(p) && <span className="people-you-badge" style={{ marginLeft: 8, color: C.primary, fontWeight: 700, fontSize: 14 }}>{L(lang, "আপনি", "You")}</span>}
-              <div style={{ color: C.muted }}>@{p.username}</div>
-              {p.bio && <div style={{ color: C.muted, fontSize: 14, marginTop: 2 }}>{p.bio}</div>}
-              {typeof p.followers === "number" && <div style={{ color: C.muted, fontSize: 14, marginTop: 2 }}>{p.followers} {L(lang, "অনুসারী", "followers")}</div>}
-            </div>
-            {isSelf(p) ? (
-              <Link className="people-card-action people-profile-action" style={btn} href={`/me/${p.username}`}>{L(lang, "প্রোফাইল", "Profile")}</Link>
-            ) : (
-              <>
-                <button type="button" className="people-card-action people-follow-action" style={p.following ? btn : btnGhost} aria-pressed={!!p.following}
+          <div key={String(p.username || p.id)} className={isSelf(p) ? "people-card people-own-card" : "people-card"} data-own={isSelf(p) ? "true" : "false"} style={{ ...card, marginBottom: 12 }}>
+            <div className="people-card-head">
+              <AvatarDisplay avatarUrl={p.avatarUrl} avatarId={p.avatarId} name={p.displayName || p.username} size={52} />
+              <div style={{ flex: "1 1 auto", minWidth: 0 }}>
+                <strong style={{ fontSize: 17 }}>{p.displayName || p.name || p.username}</strong>
+                {isSelf(p) && <span className="people-you-badge" style={{ marginLeft: 8, color: C.primary, fontWeight: 700, fontSize: 14 }}>{L(lang, "আপনি", "You")}</span>}
+                <div style={{ color: C.muted }}>@{p.username}</div>
+                {p.bio && <div className="people-bio" title={p.bio} style={{ color: C.muted, fontSize: 14, marginTop: 2 }}>{p.bio}</div>}
+                {typeof p.followers === "number" && <div style={{ color: C.muted, fontSize: 14, marginTop: 2 }}>{p.followers} {L(lang, "অনুসারী", "followers")}</div>}
+              </div>
+              {!isSelf(p) && (
+                <button type="button" className="people-follow-icon" aria-pressed={!!p.following}
+                  aria-label={p.following ? L(lang, `@${p.username}-কে অনুসরণ করছেন`, `Following @${p.username}`) : L(lang, `@${p.username}-কে অনুসরণ করুন`, `Follow @${p.username}`)}
+                  title={p.following ? L(lang, "অনুসরণ করছেন", "Following") : L(lang, "অনুসরণ", "Follow")}
                   disabled={followBusy === p.username} onClick={() => toggleFollow(p)}>
-                  {p.following ? L(lang, "অনুসরণ করছেন", "Following") : L(lang, "অনুসরণ করুন", "Follow")}
+                  {p.following ? <UserCheck size={20} aria-hidden="true" /> : <UserPlus size={20} aria-hidden="true" />}
                 </button>
-                <Link className="people-card-action people-profile-action" style={btnGhost} href={`/me/${p.username}`}>{L(lang, "প্রোফাইল", "Profile")}</Link>
-                <Link className="people-card-action people-write-action" style={btn} href={`/compose?to=${encodeURIComponent(p.username)}`}>{L(lang, "চিঠি লিখুন", "Write")}</Link>
-              </>
-            )}
+              )}
+            </div>
+            <div className="people-card-actions">
+              {isSelf(p) ? (
+                <Link className="people-card-action people-profile-action" style={btn} href={`/me/${p.username}`}>{L(lang, "প্রোফাইল", "Profile")}</Link>
+              ) : (
+                <>
+                  <Link className="people-card-action people-profile-action" style={btnGhost} href={`/me/${p.username}`}>{L(lang, "প্রোফাইল", "Profile")}</Link>
+                  <Link className="people-card-action people-write-action" style={btn} href={`/compose?to=${encodeURIComponent(p.username)}`}>{L(lang, "চিঠি লিখুন", "Write")}</Link>
+                </>
+              )}
+            </div>
           </div>
         ))}
       </main>

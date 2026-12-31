@@ -1486,7 +1486,7 @@ html[lang="bn"] .mailbox-group-title { letter-spacing: 0; text-transform: none; 
 /* ---------- Bengali postcard and stamp upgrade (2026-12-30) ----------
    One motif per section, edges only, never behind body text. */
 
-/* Airmail edge: flat deep-red, cream and terracotta diagonal stripes, used sparingly. */
+/* Alpana diamond edge: Bengali motif row, edges only. */
 .postcard-card {
   position: relative;
   overflow: hidden;
@@ -1496,13 +1496,7 @@ html[lang="bn"] .mailbox-group-title { letter-spacing: 0; text-transform: none; 
   position: absolute;
   inset: 0 0 auto 0;
   height: 7px;
-  background: repeating-linear-gradient(
-    -45deg,
-    #a5232c 0 14px,
-    #fffcf2 14px 20px,
-    #B4552D 20px 34px,
-    #fffcf2 34px 40px
-  );
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='14' viewBox='0 0 36 14'%3E%3Cpath d='M9 2 L15 7 L9 12 L3 7 Z' fill='none' stroke='%23A5232C' stroke-width='1.6'/%3E%3Ccircle cx='9' cy='7' r='1.6' fill='%23A5232C'/%3E%3Ccircle cx='27' cy='7' r='1.8' fill='%23B4552D'/%3E%3C/svg%3E") repeat-x center / 36px 14px;
   opacity: 0.9;
   pointer-events: none;
 }
@@ -1524,13 +1518,7 @@ html[lang="bn"] .mailbox-group-title { letter-spacing: 0; text-transform: none; 
   inset: 0 0 auto 0;
   height: 7px;
   border-radius: 10px 10px 0 0;
-  background: repeating-linear-gradient(
-    -45deg,
-    #a5232c 0 14px,
-    #fffcf2 14px 20px,
-    #B4552D 20px 34px,
-    #fffcf2 34px 40px
-  );
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='14' viewBox='0 0 36 14'%3E%3Cpath d='M9 2 L15 7 L9 12 L3 7 Z' fill='none' stroke='%23A5232C' stroke-width='1.6'/%3E%3Ccircle cx='9' cy='7' r='1.6' fill='%23A5232C'/%3E%3Ccircle cx='27' cy='7' r='1.8' fill='%23B4552D'/%3E%3C/svg%3E") repeat-x center / 36px 14px;
   opacity: 0.9;
   pointer-events: none;
 }
@@ -1700,7 +1688,7 @@ html[lang="bn"] .mailbox-group-title { letter-spacing: 0; text-transform: none; 
   position: absolute;
   inset: 0 0 auto 0;
   height: 6px;
-  background: repeating-linear-gradient(-45deg, #a5232c 0 14px, #fffcf2 14px 20px, #B4552D 20px 34px, #fffcf2 34px 40px);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='14' viewBox='0 0 36 14'%3E%3Cpath d='M9 2 L15 7 L9 12 L3 7 Z' fill='none' stroke='%23A5232C' stroke-width='1.6'/%3E%3Ccircle cx='9' cy='7' r='1.6' fill='%23A5232C'/%3E%3Ccircle cx='27' cy='7' r='1.8' fill='%23B4552D'/%3E%3C/svg%3E") repeat-x center / 36px 14px;
   opacity: 0.9;
 }
 .feed-head { display: flex; align-items: center; gap: 12px; margin: 6px 0 12px; }
@@ -1757,7 +1745,7 @@ html[lang="bn"] .mailbox-group-title { letter-spacing: 0; text-transform: none; 
   position: absolute;
   inset: 0 0 auto 0;
   height: 7px;
-  background: repeating-linear-gradient(-45deg, #a5232c 0 14px, #fffcf2 14px 20px, #B4552D 20px 34px, #fffcf2 34px 40px);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='14' viewBox='0 0 36 14'%3E%3Cpath d='M9 2 L15 7 L9 12 L3 7 Z' fill='none' stroke='%23A5232C' stroke-width='1.6'/%3E%3Ccircle cx='9' cy='7' r='1.6' fill='%23A5232C'/%3E%3Ccircle cx='27' cy='7' r='1.8' fill='%23B4552D'/%3E%3C/svg%3E") repeat-x center / 36px 14px;
 }
 .share-card-preview-stamp { position: absolute; top: 16px; right: 14px; }
 .share-card-preview-postmark { position: absolute; top: 30px; right: 52px; opacity: 0.8; }
@@ -2996,8 +2984,7 @@ html{scroll-padding-bottom:110px}
 .hero-title{font-size:clamp(31px,8.6vw,54px);line-height:1.35;letter-spacing:0;max-width:16ch}
 .hero-support{font-size:16.5px;margin:0}
 .hero-postcard{overflow:hidden;margin:6px auto 2px;padding:14px}
-.hero-postcard::before{inset:0 0 auto 0;height:7px;border-radius:0;transform:none;border:0;background:repeating-linear-gradient(-45deg,#a5232c 0 14px,#fffcf2 14px 20px,#b4552d 20px 34px,#fffcf2 34px 40px)}
-.hero-postcard .envelope-wrap{padding-top:34px;filter:none}
+.hero-postcard::before{inset:0 0 auto 0;height:7px;border-radius:0;transform:none;border:0;background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='14' viewBox='0 0 36 14'%3E%3Cpath d='M9 2 L15 7 L9 12 L3 7 Z' fill='none' stroke='%23A5232C' stroke-width='1.6'/%3E%3Ccircle cx='9' cy='7' r='1.6' fill='%23A5232C'/%3E%3Ccircle cx='27' cy='7' r='1.8' fill='%23B4552D'/%3E%3C/svg%3E") repeat-x center / 36px 14px;filter:none}
 .hero-postcard .envelope{min-height:0}
 .envelope-address{left:0;right:0;bottom:16px;text-align:center}
 .envelope-hint{margin-top:10px}
@@ -3007,7 +2994,7 @@ html{scroll-padding-bottom:110px}
 .theme-strip>a{height:100%}
 .theme-strip .letter-paper-compact{height:100%;min-height:150px}
 .section-tight{padding-block:18px 8px}
-/* Airmail stripes clipped inside cards */
+/* Alpana edges clipped inside cards */
 .feed-card,.postcard-card,.share-card-preview{overflow:hidden}
 .feed-card::before,.postcard-card::before{inset:0 0 auto 0;border-radius:0}
 /* Follow pill: text always inside, same look everywhere */
@@ -3115,3 +3102,110 @@ textarea.input,.compose-textarea{background:var(--paper);line-height:1.8}
 .header-mailbox,.header-signin{white-space:nowrap}
 @media(min-width:900px){.app-nav{gap:14px}.app-nav a{font-size:15px;padding-inline:6px}}
 .app-footer-inner{padding-block:18px 14px}
+
+/* ===== Karn phone fix 2026-12-31: language pill, nav circle, footer brand ===== */
+/* Language toggle: previous balanced pill — equal segments, wider than tall */
+.lang-toggle{display:inline-flex;align-items:center;flex:none;padding:3px;border-radius:999px}
+.lang-toggle button{flex:0 0 auto;width:47px;min-width:47px;height:37px;min-height:37px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;line-height:1;font-size:14px;border-radius:999px}
+@media(max-width:560px){
+  .lang-toggle button{width:45px;min-width:45px;height:36px;min-height:36px;padding:0 7px}
+}
+/* Bottom nav middle Write: perfect circle, never flex-shrunk into an oval */
+.bottom-nav a.nav-write{justify-content:flex-start;padding-top:0;gap:0}
+.bottom-nav a.nav-write svg{flex:none;width:54px;height:54px;min-width:54px;min-height:54px;aspect-ratio:1/1;box-sizing:border-box;padding:14px;margin-top:-24px;border-radius:50%}
+.bottom-nav a.nav-write span{flex:none;margin-top:5px;line-height:1.25;white-space:nowrap}
+/* Footer branding fills the space: logo + name + subtitle + tagline, centred */
+.app-footer-inner{display:flex!important;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:26px 20px 20px}
+.footer-brand{display:inline-flex!important;align-items:center;gap:14px;text-align:start;padding:4px 8px!important;min-height:0!important;border-radius:14px}
+.footer-brand:hover{background:rgba(245,233,212,.08)!important}
+.footer-brand-logo{flex:none;width:58px;height:58px;object-fit:contain;border-radius:8px}
+.footer-brand-text{display:flex;flex-direction:column;gap:1px;line-height:1.3}
+.footer-brand-name{font-family:var(--font-serif-en);font-size:26px;font-weight:700;color:var(--footer-ink);white-space:nowrap}
+.footer-brand-subtitle{font-family:var(--font-sans-bn);font-size:13.5px;font-weight:600;color:var(--footer-ink);opacity:.85}
+.footer-brand-tagline{font-family:var(--font-serif-bn);font-size:15px;color:var(--footer-ink);opacity:.92}
+@media(max-width:899px){
+  /* Body already clears the fixed nav; footer needs no extra dark empty band */
+  .app-footer{padding-bottom:6px}
+}
+
+/* Share icon grid: icon-first, small nowrap labels, symmetric 5x2 */
+.share-icon-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 6px}
+.share-icon-option{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 2px;border:0;background:transparent;color:var(--ink);font:inherit;cursor:pointer;text-decoration:none;min-width:0}
+.share-icon-circle{display:flex;align-items:center;justify-content:center;width:54px;height:54px;flex:none;border-radius:50%;background:var(--canvas);border:1px solid var(--border-strong);color:var(--secondary);transition:transform .15s var(--ease),border-color .15s}
+.share-icon-option:hover .share-icon-circle,.share-icon-option:focus-visible .share-icon-circle{border-color:var(--primary);transform:translateY(-1px)}
+.share-icon-option:active .share-icon-circle{transform:scale(.94)}
+.share-icon-option:disabled{opacity:.55;cursor:wait}
+.share-icon-label{font-size:11.5px;font-weight:700;line-height:1.2;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.share-link-row .share-url-input{flex:1 1 auto;width:100%}
+/* Share preview person row: avatar beside name, marks clear on the right */
+.share-card-preview-person{display:flex;align-items:center;gap:12px;margin-top:8px;min-width:0}
+.share-card-preview-avatar{flex:none;line-height:0}
+.share-card-preview-person-text{min-width:0;flex:1 1 auto}
+
+/* Alpana diamond edges (replaces red/cream diagonal stripe everywhere) */
+.postcard-card::before,.hero-postcard::before,.feed-card::before,.share-card-preview::before{height:14px;opacity:.95}
+.hero-postcard{padding-top:clamp(22px,4vw,30px)}
+.feed-card{padding-top:calc(var(--space-4) + 8px)}
+
+/* Envelope open state: letter fully visible, no postmark/stamp over text */
+.envelope-wrap{padding-top:84px}
+.envelope-letter{left:7%;right:7%;box-sizing:border-box}
+.envelope[data-open="true"] .envelope-letter{transform:translateY(-40%)}
+.envelope-letter-inner{text-align:center;padding:16px 18px}
+.envelope[data-open="true"] .envelope-stamp{opacity:0;transform:translateY(-8px)}
+.envelope-stamp{transition:opacity 300ms ease,transform 420ms var(--ease)}
+.hero-postmark{transition:opacity 300ms ease,transform 420ms var(--ease)}
+.hero-postcard:has(.envelope[data-open="true"]) .hero-postmark{opacity:.14;transform:scale(.72)}
+@media(max-width:480px){
+  .envelope-wrap{padding-top:78px}
+  .envelope-letter{padding:12px}
+  .envelope-letter-inner{padding:12px 14px}
+}
+
+/* Bengali doodles: edges only, never behind text */
+.hero{position:relative}
+.hero-doodle{position:absolute;color:var(--primary);opacity:.42;pointer-events:none;line-height:0;z-index:0}
+.hero-doodle-tl{top:14px;left:10px}
+.hero-doodle-tr{top:14px;right:10px}
+.hero-doodle-bl{bottom:16px;left:10px}
+.hero-doodle-br{bottom:16px;right:10px}
+.hero>*:not(.hero-doodle){position:relative;z-index:1}
+@media(max-width:560px){.hero-doodle{opacity:.34}.hero-doodle svg{width:40px;height:40px}}
+.envelope-letter-inner{position:relative}
+.envelope-letter-doodle{position:absolute;bottom:8px;color:#A5232C;opacity:.5;line-height:0;pointer-events:none}
+.envelope-letter-doodle-l{left:10px}
+.envelope-letter-doodle-r{right:10px}
+.footer-doodles{display:flex;align-items:center;justify-content:center;gap:26px;color:var(--footer-ink);opacity:.75;line-height:0}
+.empty-state{position:relative}
+
+/* Screenshot judge fixes */
+.hero{position:relative}
+.hero .hero-doodle{position:absolute!important;margin:0}
+.hero .hero-doodle-tl{top:16px;left:14px;right:auto;bottom:auto}
+.hero .hero-doodle-tr{top:16px;right:14px;left:auto;bottom:auto}
+.hero .hero-doodle-bl{bottom:18px;left:14px;top:auto;right:auto}
+.hero .hero-doodle-br{bottom:18px;right:14px;top:auto;left:auto}
+.share-icon-label{font-size:10.5px;letter-spacing:-.2px}
+.share-icon-circle{width:52px;height:52px}
+.share-card-preview-marks{gap:4px!important}
+.share-card-preview-postmark,.share-card-preview-stamp{width:42px!important;height:42px!important}
+.share-card-preview-stamp img{width:42px!important;height:42px!important}
+.share-card-preview-name{font-size:20px}
+.share-card-preview-brand{font-size:12px;margin-right:0!important}
+.envelope-letter-doodle{bottom:30px}
+.share-icon-label{max-width:none;overflow:visible;text-overflow:clip}
+.share-card-preview-title,.share-card-preview-name{margin-right:0!important}
+
+/* LinkedIn-style post header: icon-only follow right, one-line fading bio */
+.feed-follow-icon{width:44px!important;height:44px;min-width:44px!important;min-height:44px;padding:0!important;border-radius:50%!important;flex:none;margin-inline-start:auto}
+.people-follow-icon{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--border-strong);background:var(--canvas);color:var(--primary);cursor:pointer}
+.people-follow-icon[aria-pressed="true"]{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+.people-follow-icon:disabled{opacity:.55}
+.feed-author-bio,.people-bio{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.feed-author-bio{display:block;-webkit-line-clamp:1}
+.letter-author-bio{margin:3px 0 0}
+.people-bio{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
+.people-card-head{display:flex;align-items:center;gap:14px;min-width:0}
+.people-card-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.people-card-actions>*{justify-content:center;text-align:center}
+.people-own-card .people-card-actions{grid-template-columns:minmax(0,1fr)}

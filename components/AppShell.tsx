@@ -23,6 +23,7 @@ import { BrandLogo } from "./BrandLogo";
 import { LanguageToggle } from "./LanguageToggle";
 import { AvatarDisplay } from "./PresetAvatar";
 import { FeatherIcon } from "./FeatherIcon";
+import { BoatDoodle, LotusDoodle, ShaplaDoodle } from "./BengaliDoodles";
 import { useMe } from "./screens/ui";
 
 const NAV = [
@@ -128,13 +129,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             >
               {dark ? <Sun size={20} aria-hidden="true" /> : <Moon size={20} aria-hidden="true" />}
             </button>
-            {me?.username ? (
-              <Link href="/profile" className="header-profile" aria-label={`${me.displayName || me.username} @${me.username}`}
-                style={{ display: "inline-flex", alignItems: "center", gap: 8, minHeight: 44, color: "inherit", textDecoration: "none", fontWeight: 700 }}>
-                <AvatarDisplay avatarUrl={me.avatarUrl} avatarId={me.avatarId} name={me.displayName || me.username} size={34} />
-                <span className="header-profile-name">{me.displayName || `@${me.username}`}</span>
-              </Link>
-            ) : (
+            {!me?.username && (
               <Link href="/signin" className="btn btn-ghost btn-sm header-signin">
                 {t("nav.signin")}
               </Link>
@@ -181,6 +176,27 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <footer className="app-footer">
         <div className="app-footer-inner">
+          <div className="footer-doodles" aria-hidden="true">
+            <ShaplaDoodle size={34} />
+            <LotusDoodle size={38} />
+            <BoatDoodle size={34} />
+          </div>
+          <Link href="/" className="footer-brand" aria-label="Letter Share">
+            <img
+              src="/logo-header-128h.png"
+              srcSet="/logo-header-64h.png 64w,/logo-header-128h.png 128w,/logo-header-256h.png 256w"
+              sizes="58px"
+              alt=""
+              width={58}
+              height={58}
+              className="footer-brand-logo"
+            />
+            <span className="footer-brand-text">
+              <span className="footer-brand-name">{t("brand.name")}</span>
+              <span className="footer-brand-subtitle" lang="bn">{t("brand.subtitle")}</span>
+              <span className="footer-brand-tagline">{t("brand.tagline")}</span>
+            </span>
+          </Link>
           <nav aria-label={t("nav.menu")} className="footer-links footer-links-minimal">
             <Link href="/mailbox">{t("nav.mailbox")}</Link>
             <Link href="/feed">{t("nav.feed")}</Link>

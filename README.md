@@ -53,7 +53,7 @@ Letter Share is a Bengali heritage letter platform with two halves that share on
 - **Username mailbox link** with live availability check, reserved names, pause switch, copy, QR card, and story card sharing.
 - **Anonymous or visible sending:** the sender chooses, and the receiver chooses again when replying.
 - **Writing replay:** watch a letter being typed, with scrubber, pause, and 0.5x, 1x, 2x, 4x speeds. Sender can turn it off per letter.
-- **17 letter papers:** Classic Chithi, Inland Letter, Alpana, Shapla, Monsoon, Midnight, Love Letter, Ruled Notebook, Torn Vintage, Airmail, Soft Cream, Yellow Note, Eid, Birthday, Thank You, Sorry, and Congratulations.
+- **17 letter papers:** Classic Chithi, Inland Letter, Alpana, Shapla, Monsoon, Midnight, Love Letter, Ruled Notebook, Torn Vintage, Nakshi Kantha, Soft Cream, Yellow Note, Eid, Birthday, Thank You, Sorry, and Congratulations.
 - **1,695 free single stamps:** no souvenir sheets, mini sheets, se-tenant blocks, first day covers, full panes, multi-stamp images, or visually similar near-duplicates. Bangla names, labels, categories, types, themes and details; searchable by year, category, type and theme. Pick up to three single stamps in the composer, or get a random one. Browse the full collection at [/stamps](https://lettershare.vercel.app/stamps).
 - **Bangla and English handwriting:** Galada for Bangla, Caveat and Kalam for English, with Noto Serif Bengali and Hind Siliguri for reading.
 - **Hint credits, never money:** 2 free credits on a new account, earn more by watching a rewarded ad, spend 1 credit to reveal a coarse hint about an anonymous sender, including device type and possible device model when the sender consents. Only with the sender's clear consent.

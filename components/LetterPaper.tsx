@@ -168,16 +168,15 @@ function EdgeStrip({ theme, position }: { theme: LetterTheme; position: "top" | 
       focusable="false"
     >
       {blocks.map((i) => (
-        <rect
-          key={i}
-          x={i * 20}
-          y="0"
-          width="20"
-          height="12"
-          fill={i % 2 === 0 ? "#A5232C" : "#B4552D"}
-          transform={`skewX(-24)`}
-          opacity="0.9"
-        />
+        <g key={i} opacity="0.95">
+          <polygon
+            points={`${i * 20 + 10},1.5 ${i * 20 + 16},6 ${i * 20 + 10},10.5 ${i * 20 + 4},6`}
+            fill="none"
+            stroke="#A5232C"
+            strokeWidth="1.4"
+          />
+          <circle cx={i * 20 + 10} cy="6" r="1.4" fill="#A5232C" />
+        </g>
       ))}
     </svg>
   );

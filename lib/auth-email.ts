@@ -141,14 +141,14 @@ const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-// Airmail edge: alternating deep-red / cream / terracotta cells (no gradients,
-// email clients strip them anyway). Rich motifs ship as hosted PNGs
-// under public/email/ because Gmail strips inline SVG.
-function airmailRow(): string {
-  const seg = (color: string) =>
-    `<td height="8" style="height:8px;background:${color};font-size:0;line-height:0;">&nbsp;</td>`;
-  const unit = seg("#A5232C") + seg("#FFF8E9") + seg("#B4552D") + seg("#FFF8E9");
-  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="table-layout:fixed;"><tr>${unit.repeat(7)}</tr></table>`;
+// Alpana diamond edge: Bengali motif row (text diamonds survive Gmail,
+// which strips inline SVG and gradients).
+function alpanaRow(): string {
+  const diamond = (color: string) =>
+    `<span style="color:${color};font-size:11px;">&#9670;</span>`;
+  const dot = `<span style="color:#B4552D;font-size:8px;">&#9679;</span>`;
+  const unit = diamond("#A5232C") + dot;
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr><td align="center" style="padding:7px 0 5px;letter-spacing:14px;line-height:1;">${unit.repeat(9)}</td></tr></table>`;
 }
 
 export interface RenderedAuthEmail { subject: string; html: string; text: string }
@@ -194,7 +194,7 @@ export function renderAuthEmail(opts: {
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" bgcolor="#F1E4C8" style="background:#F1E4C8;">
 <tr><td align="center" style="padding:26px 12px 38px 12px;">
 <table class="ls-card" role="presentation" cellpadding="0" cellspacing="0" border="0" width="620" style="width:100%;max-width:620px;table-layout:fixed;">
-<tr><td>${airmailRow()}</td></tr>
+<tr><td>${alpanaRow()}</td></tr>
 <tr><td class="ls-paper" background="${asset("paper-texture.png")}" bgcolor="#FFFCF2" style="background-color:#FFFCF2;background-image:url('${asset("paper-texture.png")}');border:1px solid #D8C49C;border-top:none;padding:10px;">
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border:2px dashed #C9A86A;">
 <tr><td style="padding:6px 0 0 0;"><img src="${asset("nakshi-stitch.png")}" width="100%" alt="" style="display:block;width:100%;height:10px;border:0;"></td></tr>

@@ -276,10 +276,11 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
                   <time dateTime={letter.createdAt} title={fmtDate(letter.createdAt, lang)}>{timeAgo(letter.createdAt, lang)}</time>
                   {isPublic ? ` · ${L(lang, "পাবলিক চিঠি", "Public letter")}` : ""}
                 </div>
+                {author?.bio?.trim() && <p className="feed-author-bio letter-author-bio" title={author.bio.trim()}>{author.bio.trim()}</p>}
               </div>
               {author?.username && !letter.isMine && (
                 <FollowButton username={author.username} initialFollowing={authorFollowing}
-                  signedIn={!!me} lang={lang} onError={setNotice} />
+                  signedIn={!!me} lang={lang} onError={setNotice} iconOnly />
               )}
             </div>
             <LetterPaper theme={themeFromApi(letter.theme) as any} subject={letter.subject || letter.title || ""}
