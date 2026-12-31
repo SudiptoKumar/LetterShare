@@ -4,12 +4,13 @@ import { UserCheck, UserPlus } from "lucide-react";
 import { api, L } from "@/components/screens/ui";
 
 /** Desired-state follow toggle, shared by feed cards and the letter page. */
-export default function FollowButton({ username, initialFollowing, signedIn, lang, onError }: {
+export default function FollowButton({ username, initialFollowing, signedIn, lang, onError, onChange }: {
   username?: string | null;
   initialFollowing?: boolean;
   signedIn: boolean;
   lang: string;
   onError?: (message: string) => void;
+  onChange?: (next: { following: boolean; followers?: number }) => void;
 }) {
   const [following, setFollowing] = useState(!!initialFollowing);
   const [pending, setPending] = useState(false);
@@ -26,7 +27,9 @@ export default function FollowButton({ username, initialFollowing, signedIn, lan
         method: "POST",
         body: JSON.stringify({ username, desired }),
       });
-      setFollowing(typeof d?.following === "boolean" ? d.following : desired);
+      const nextFollowing = typeof d?.following === "boolean" ? d.following : desired;
+      setFollowing(nextFollowing);
+      onChange?.({ following: nextFollowing, followers: typeof d?.followers === "number" ? d.followers : undefined });
     } catch (e: any) {
       onError?.(e?.message || L(lang, "অনুসরণ সংরক্ষিত হয়নি।", "Follow was not saved."));
     } finally {
@@ -41,7 +44,7 @@ export default function FollowButton({ username, initialFollowing, signedIn, lan
         ? L(lang, `@${username}-কে অনুসরণ করছেন, বন্ধ করতে চাপুন`, `Following @${username}, tap to unfollow`)
         : L(lang, `@${username}-কে অনুসরণ করুন`, `Follow @${username}`)}>
       {following ? <UserCheck size={16} aria-hidden="true" /> : <UserPlus size={16} aria-hidden="true" />}
-      {following ? L(lang, "অনুসরণ করছেন", "Following") : L(lang, "অনুসরণ", "Follow")}
+      <span className="feed-follow-text">{following ? L(lang, "অনুসরণ করছেন", "Following") : L(lang, "অনুসরণ", "Follow")}</span>
     </button>
   );
 }

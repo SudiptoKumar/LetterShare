@@ -46,6 +46,9 @@ type ShareSheetProps = {
   avatarId?: string | null;
   /** Lets a parent button (e.g. mailbox "QR") trigger the QR link-card download. */
   actionsRef?: { current: { downloadLinkCard: () => void } | null };
+  /** Fired only on an actual share: native completed, copy succeeded,
+   *  channel chosen, or share card downloaded. Never on sheet open. */
+  onShared?: (channel: string) => void;
 };
 
 function wrapLines(
@@ -532,6 +535,7 @@ export function ShareSheet({
   bio,
   avatarUrl,
   avatarId,
+  onShared,
 }: ShareSheetProps) {
   const identity: ShareIdentity = { username, bio, avatarUrl, avatarId };
   const { lang: contextLang, t } = useLang();
@@ -574,14 +578,17 @@ export function ShareSheet({
       const file = new File([blob], storyCardFilename(), { type: "image/png" });
       if (navigator.canShare?.({ files: [file] })) {
         await navigator.share({ text: singleLineShareText(text), url: absoluteUrl, files: [file] });
+        onShared?.("native");
         return;
       }
       await navigator.share({ text: singleLineShareText(text), url: absoluteUrl });
+      onShared?.("native");
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
       // Fall back to plain link share, then to copy.
       try {
         await navigator.share({ text: singleLineShareText(text), url: absoluteUrl });
+        onShared?.("native");
       } catch {
         await copyLink();
       }
@@ -591,6 +598,7 @@ export function ShareSheet({
   async function copyLink() {
     try {
       await navigator.clipboard.writeText(absoluteUrl);
+      onShared?.("copy");
       setStatus(t("share.copied"));
     } catch {
       setStatus(t("share.copyFailed"));
@@ -608,6 +616,7 @@ export function ShareSheet({
         identity,
       });
       downloadBlob(blob, storyCardFilename());
+      onShared?.("story-card");
       setStatus(t("share.storyCard"));
     } catch {
       setStatus(t("common.error"));
@@ -623,6 +632,7 @@ export function ShareSheet({
     try {
       const blob = await drawLinkCard(absoluteUrl, theme, lang);
       downloadBlob(blob, linkCardFilename());
+      onShared?.("link-card");
       setStatus(t("share.linkCard"));
     } catch {
       setStatus(t("common.error"));
@@ -672,7 +682,7 @@ export function ShareSheet({
 
       <div className="share-grid">
         {channels.map(({ key, label, href, Icon }) => (
-          <a key={key} className="share-option" href={href}
+          <a key={key} className="share-option" href={href} onClick={() => onShared?.(key)}
             target={key === "email" || key === "messenger" ? undefined : "_blank"}
             rel="noopener noreferrer">
             {Icon ? <Icon size={24} /> : <Mail size={22} aria-hidden="true" />}
@@ -703,6 +713,7 @@ export function ShareSheet({
           onClick={() => runPending("square", async () => {
             try {
               downloadBlob(await drawSquareCard(title, absoluteUrl, cardText ?? text, theme, lang, identity), "letter-share-square.png");
+              onShared?.("square-card");
               setStatus(lang === "bn" ? "বর্গ কার্ড তৈরি।" : "Square card ready.");
             } catch { setStatus(t("common.error")); }
           })}>

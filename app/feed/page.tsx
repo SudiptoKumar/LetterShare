@@ -1,9 +1,10 @@
 "use client";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Bookmark, Eye, Heart, MessageCircle, PenLine, Search, Share2, Smile, Frown, Sparkles } from "lucide-react";
+import { Bookmark, Eye, Heart, MessageCircle, Search, Share2, Smile, Frown, Sparkles } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { LetterPaper } from "@/components/LetterPaper";
+import { FeatherIcon } from "@/components/FeatherIcon";
 import { AvatarDisplay } from "@/components/PresetAvatar";
 import ShareSheet from "@/components/ShareSheet";
 import CommentThread from "@/components/CommentThread";
@@ -37,9 +38,11 @@ function FeedCard({ letter, lang, signedIn, meUsername }: { letter: AnyRec; lang
   const [mine, setMine] = useState<string[]>(letter.myReactions || []);
   const [saved, setSaved] = useState<boolean>(!!letter.saved);
   const [commentCount, setCommentCount] = useState<number>(letter.commentCount || 0);
+  const [shareCount, setShareCount] = useState<number>(Number(letter.shareCount || 0));
   const [open, setOpen] = useState(false);
   const [comments, setComments] = useState<AnyRec[] | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
+  const [showMoreReactions, setShowMoreReactions] = useState(false);
   const [notice, setNotice] = useState("");
   const [commentError, setCommentError] = useState("");
   const [pendingReactions, setPendingReactions] = useState<string[]>([]);
@@ -48,6 +51,8 @@ function FeedCard({ letter, lang, signedIn, meUsername }: { letter: AnyRec; lang
   // Synchronous guards: state updates are async, so a fast double tap could
   // otherwise fire two toggles before the disabled state renders.
   const inFlight = useRef<Set<string>>(new Set());
+  const reactionHoldTimer = useRef<number | null>(null);
+  const reactionHoldTriggered = useRef(false);
   const url = typeof window !== "undefined" ? `${canonicalOrigin(window.location.origin)}/letters/${letter.id}` : `/letters/${letter.id}`;
   const author = letter.sender || letter.author || null;
   const authorName = author?.displayName || author?.username || L(lang, "বেনামী প্রেরক", "Anonymous sender");
@@ -104,71 +109,137 @@ function FeedCard({ letter, lang, signedIn, meUsername }: { letter: AnyRec; lang
   async function reactComment(commentId: string, kind: string, desired: boolean) {
     return act({ action: "comment-reaction", commentId, kind, desired });
   }
+  function clearReactionHold() {
+    if (reactionHoldTimer.current !== null) {
+      window.clearTimeout(reactionHoldTimer.current);
+      reactionHoldTimer.current = null;
+    }
+  }
+  function startReactionHold() {
+    clearReactionHold();
+    reactionHoldTriggered.current = false;
+    reactionHoldTimer.current = window.setTimeout(() => {
+      reactionHoldTriggered.current = true;
+      setShowMoreReactions(true);
+    }, 450);
+  }
+  function choosePrimaryReaction() {
+    if (reactionHoldTriggered.current) {
+      reactionHoldTriggered.current = false;
+      return;
+    }
+    void react(mine[0] || "love");
+  }
+  function toggleShare() {
+    // Opening the sheet is not sharing; the saved counter only moves in
+    // recordShare, after an actual share/copy/channel/card action.
+    setShareOpen((openNow) => !openNow);
+  }
+  async function recordShare(channel: string) {
+    try {
+      const d = await act({ action: "share", channel });
+      if (typeof d?.shareCount === "number") setShareCount(d.shareCount);
+    } catch { /* count stays at the last saved total; never fake it */ }
+  }
 
   const reactionTotal = REACTIONS.reduce((sum, r) => sum + (counts[r.kind] || 0), 0);
   const isOwn = !!author?.username && author.username === meUsername;
+  const primaryReaction = REACTIONS.find((r) => r.kind === (mine[0] || "love")) || REACTIONS[0];
+  const PrimaryIcon = primaryReaction.Icon;
 
   return (
     <article className="feed-card">
-      <div className="feed-head">
-        {author?.username
-          ? <Link href={`/${author.username}`} aria-label={authorName} style={{ flex: "none", lineHeight: 0 }}>
-              <AvatarDisplay avatarUrl={author?.avatarUrl} avatarId={author?.avatarId} name={authorName} size={46} />
-            </Link>
-          : <AvatarDisplay avatarUrl={author?.avatarUrl} avatarId={author?.avatarId} name={authorName} size={46} />}
-        <div style={{ flex: 1, minWidth: 0 }}>
+      <div className="feed-profile-head">
+        <div className="feed-profile-top">
           {author?.username
-            ? <Link className="feed-author" href={`/${author.username}`} style={{ color: "inherit" }}>{authorName}</Link>
-            : <span className="feed-author">{authorName}</span>}
-          <div className="feed-meta">
-            {author?.username ? `@${author.username} · ` : ""}
-            <time dateTime={letter.createdAt} title={fmtDate(letter.createdAt, lang)}>{timeAgo(letter.createdAt, lang)}</time>
+            ? <Link href={`/${author.username}`} aria-label={authorName} className="feed-avatar-link">
+                <AvatarDisplay avatarUrl={author?.avatarUrl} avatarId={author?.avatarId} name={authorName} size={48} />
+              </Link>
+            : <AvatarDisplay avatarUrl={author?.avatarUrl} avatarId={author?.avatarId} name={authorName} size={48} />}
+          <div className="feed-profile-identity">
+            {author?.username
+              ? <Link className="feed-author" href={`/${author.username}`} style={{ color: "inherit" }}>{authorName}</Link>
+              : <span className="feed-author">{authorName}</span>}
+            <div className="feed-meta">
+              {author?.username ? `@${author.username} · ` : ""}
+              <time dateTime={letter.createdAt} title={fmtDate(letter.createdAt, lang)}>{timeAgo(letter.createdAt, lang)}</time>
+            </div>
           </div>
+          {!isOwn && author?.username && (
+            <FollowButton username={author.username} initialFollowing={!!letter.authorFollowing}
+              signedIn={signedIn} lang={lang} onError={setNotice} />
+          )}
         </div>
-        {!isOwn && author?.username && (
-          <FollowButton username={author.username} initialFollowing={!!letter.authorFollowing}
-            signedIn={signedIn} lang={lang} onError={setNotice} />
-        )}
+        {author?.bio?.trim() && <p className="feed-author-bio">{author.bio.trim()}</p>}
       </div>
 
-      <Link href={`/letters/${letter.id}`} style={{ display: "block", color: "inherit" }} aria-label={letter.subject || "Letter"}>
+      <Link href={`/letters/${letter.id}`} className="feed-letter-link" aria-label={letter.subject || "Letter"}>
         <LetterPaper theme={letter.theme || "classic"} lang={lang as "bn" | "en"} compact
           subject={letter.subject} body={letter.body} stampId={letter.stampId} />
       </Link>
 
       <div className="feed-summary" aria-label={L(lang, "চিঠির হিসাব", "Letter activity")}>
-        <span><Heart size={15} aria-hidden="true" />{reactionTotal}</span>
-        <span><MessageCircle size={15} aria-hidden="true" />{commentCount}</span>
-        <span><Eye size={15} aria-hidden="true" />{Number(letter.views || 0)} {L(lang, "বার পড়া", "reads")}</span>
+        <span><Eye size={15} aria-hidden="true" /><strong>{Number(letter.views || 0)}</strong> {L(lang, "বার পড়া", "reads")}</span>
       </div>
 
-      <div className="feed-reactions" role="group" aria-label={L(lang, "রিঅ্যাকশন", "Reactions")}>
-        {REACTIONS.map(({ kind, Icon, bn, en }) => (
-          <button key={kind} type="button" className="feed-action feed-reaction" aria-pressed={mine.includes(kind)}
-            aria-busy={pendingReactions.includes(kind)} disabled={pendingReactions.includes(kind)}
-            aria-label={`${L(lang, bn, en)} ${counts[kind] || 0}`} onClick={() => react(kind)}>
-            <Icon size={18} aria-hidden="true" />
-            <span className="feed-action-label">{L(lang, bn, en)}</span>
-            <strong>{counts[kind] || 0}</strong>
-          </button>
-        ))}
+      <div className="feed-actions feed-primary-actions" role="group" aria-label={L(lang, "পোস্টের কাজ", "Post actions")}>
+        <button type="button" className={`feed-action feed-primary-action${mine.length ? " is-selected" : ""}`}
+          title={L(lang, "রিঅ্যাক্ট করতে চাপুন, আরও রিঅ্যাকশন দেখতে ধরে রাখুন বা নিচের তীর চাপুন", "Tap to react, hold or press Arrow Down for more reactions")}
+          aria-label={`${L(lang, "রিঅ্যাকশন", "Reaction")} ${reactionTotal}`}
+          aria-expanded={showMoreReactions}
+          aria-haspopup="menu"
+          aria-busy={pendingReactions.includes(primaryReaction.kind)}
+          disabled={pendingReactions.includes(primaryReaction.kind)}
+          onPointerDown={startReactionHold}
+          onPointerUp={clearReactionHold}
+          onPointerLeave={clearReactionHold}
+          onPointerCancel={clearReactionHold}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowDown" || e.key === "ContextMenu") {
+              e.preventDefault();
+              setShowMoreReactions((openNow) => !openNow);
+            } else if (e.key === "Escape") setShowMoreReactions(false);
+          }}
+          onClick={choosePrimaryReaction}>
+          <PrimaryIcon size={19} aria-hidden="true" fill={mine.length ? "currentColor" : "none"} />
+          <strong>{reactionTotal}</strong>
+        </button>
+        <button type="button" className="feed-action feed-primary-action"
+          title={L(lang, "মন্তব্য", "Comments")}
+          aria-label={`${L(lang, "মন্তব্য", "Comments")} ${commentCount}`}
+          aria-expanded={open} aria-busy={loadingComments} disabled={loadingComments} onClick={toggleComments}>
+          <MessageCircle size={19} aria-hidden="true" /><strong>{commentCount}</strong>
+        </button>
+        <button type="button" className="feed-action feed-primary-action"
+          title={L(lang, "শেয়ার", "Share")}
+          aria-label={`${L(lang, "শেয়ার", "Share")} ${shareCount}`}
+          aria-expanded={shareOpen} onClick={toggleShare}>
+          <Share2 size={19} aria-hidden="true" /><strong>{shareCount}</strong>
+        </button>
+        <button type="button" className="feed-action feed-primary-action feed-save-action"
+          title={saved ? L(lang, "সংরক্ষিত", "Saved") : L(lang, "সংরক্ষণ", "Save")}
+          aria-label={saved ? L(lang, "সংরক্ষিত", "Saved") : L(lang, "সংরক্ষণ", "Save")}
+          aria-pressed={saved} aria-busy={pendingSave} disabled={pendingSave} onClick={toggleSave}>
+          <Bookmark size={19} aria-hidden="true" fill={saved ? "currentColor" : "none"} />
+        </button>
       </div>
 
-      <div className="feed-actions" aria-label={L(lang, "পোস্টের কাজ", "Post actions")}>
-        <button type="button" className="feed-action feed-icon-action" title={L(lang, "মন্তব্য", "Comments")} aria-label={`${L(lang, "মন্তব্য", "Comments")}${commentCount ? ` ${commentCount}` : ""}`} aria-expanded={open} aria-busy={loadingComments} disabled={loadingComments} onClick={toggleComments}>
-          <MessageCircle size={18} aria-hidden="true" /><span className="feed-action-label">{L(lang, "মন্তব্য", "Comments")}</span>{commentCount ? <strong>{commentCount}</strong> : null}
-        </button>
-        <button type="button" className="feed-action feed-icon-action" title={L(lang, "শেয়ার", "Share")} aria-label={L(lang, "শেয়ার", "Share")} aria-expanded={shareOpen} onClick={() => setShareOpen(!shareOpen)}>
-          <Share2 size={18} aria-hidden="true" /><span className="feed-action-label">{L(lang, "শেয়ার", "Share")}</span>
-        </button>
-        <button type="button" className="feed-action feed-icon-action" title={saved ? L(lang, "সংরক্ষিত", "Saved") : L(lang, "সংরক্ষণ", "Save")} aria-label={saved ? L(lang, "সংরক্ষিত", "Saved") : L(lang, "সংরক্ষণ", "Save")} aria-pressed={saved} aria-busy={pendingSave} disabled={pendingSave} onClick={toggleSave}>
-          <Bookmark size={18} aria-hidden="true" fill={saved ? "currentColor" : "none"} /><span className="feed-action-label">{saved ? L(lang, "সংরক্ষিত", "Saved") : L(lang, "সংরক্ষণ", "Save")}</span>
-        </button>
-      </div>
+      {showMoreReactions && (
+        <div className="feed-reaction-menu feed-reactions" role="menu" aria-label={L(lang, "আরও রিঅ্যাকশন", "More reactions")}>
+          {REACTIONS.map(({ kind, Icon, bn, en }) => (
+            <button key={kind} type="button" role="menuitem" className="feed-action feed-reaction-choice"
+              aria-busy={pendingReactions.includes(kind)}
+              disabled={pendingReactions.includes(kind)} onClick={() => { setShowMoreReactions(false); void react(kind); }}>
+              <Icon size={17} aria-hidden="true" fill={mine.includes(kind) ? "currentColor" : "none"} />
+              <span>{L(lang, bn, en)}</span><strong>{counts[kind] || 0}</strong>
+            </button>
+          ))}
+        </div>
+      )}
 
       {shareOpen && (
         <ShareSheet title={letter.subject || "Letter Share"} text={L(lang, "Letter Share-এ একটি চিঠি", "A letter on Letter Share")}
-          url={url} lang={lang as "bn" | "en"} cardText={(letter.body || "").slice(0, 240)} theme={letter.theme || "classic"} stampId={letter.stampId} />
+          url={url} lang={lang as "bn" | "en"} cardText={(letter.body || "").slice(0, 240)} theme={letter.theme || "classic"} stampId={letter.stampId} onShared={recordShare} />
       )}
 
       {notice && <p role="status" style={{ marginTop: 10, fontWeight: 600 }}>{notice}</p>}
@@ -193,7 +264,6 @@ function FeedCard({ letter, lang, signedIn, meUsername }: { letter: AnyRec; lang
     </article>
   );
 }
-
 export default function FeedPage() {
   const { lang } = useLang();
   const [letters, setLetters] = useState<AnyRec[]>([]);
@@ -234,7 +304,7 @@ export default function FeedPage() {
             placeholder={L(lang, "চিঠি খুঁজুন…", "Search letters…")} aria-label={L(lang, "চিঠি খুঁজুন", "Search letters")} />
         </label>
         <Link style={btn} className="feed-write" href="/compose?public=1">
-          <PenLine size={17} aria-hidden="true" />{L(lang, "চিঠি লিখুন", "Write")}
+          <FeatherIcon size={18} />{L(lang, "চিঠি লিখুন", "Write")}
         </Link>
       </div>
       <div className="feed-tabs" role="tablist" aria-label={L(lang, "চিঠির আসর", "Letter feed")}>

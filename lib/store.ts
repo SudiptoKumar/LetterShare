@@ -101,7 +101,7 @@ function loadLocal(): LocalDb {
   // Older local files may predate newer fields; fill defaults, never crash.
   const empty = seedDb();
   for (const k of Object.keys(empty) as (keyof LocalDb)[]) if (!Array.isArray(cache[k])) (cache as any)[k] = [];
-  for (const l of cache.letters) { l.fontId = l.fontId ?? "galada"; l.stampId = l.stampId ?? null; l.deletedFor = l.deletedFor ?? []; l.clientRequestId = l.clientRequestId ?? null; }
+  for (const l of cache.letters) { l.fontId = l.fontId ?? "galada"; l.stampId = l.stampId ?? null; l.deletedFor = l.deletedFor ?? []; l.clientRequestId = l.clientRequestId ?? null; l.shareCount = Number(l.shareCount ?? 0); }
   for (const c of cache.comments) { c.parentId = c.parentId ?? null; c.clientRequestId = c.clientRequestId ?? null; }
   for (const m of cache.messages) m.deletedFor = m.deletedFor ?? [];
   for (const c of cache.conversations) c.deletedFor = c.deletedFor ?? [];
@@ -170,7 +170,7 @@ const mapLetter = (r: Row): Letter => ({
   recipientId: r.recipient_id, subject: r.subject ?? "", body: r.body, theme: r.theme, fontId: r.font_id ?? "galada", stampId: r.stamp_id ?? null, deletedFor: r.deleted_for ?? [],
   identity: r.identity, replyAllowed: !!r.reply_allowed, allowHints: !!r.allow_hints, hintMeta: r.hint_meta ?? null, replayEnabled: !!r.replay_enabled,
   replayEvents: r.replay_events ?? [], shareToken: r.share_token, receiptToken: r.receipt_token,
-  status: r.status, clientRequestId: r.client_request_id ?? null, tags: r.tags ?? [], views: Number(r.views ?? 0), readAt: isoOrNull(r.read_at),
+  status: r.status, clientRequestId: r.client_request_id ?? null, tags: r.tags ?? [], views: Number(r.views ?? 0), shareCount: Number(r.shares ?? 0), readAt: isoOrNull(r.read_at),
   createdAt: iso(r.created_at), updatedAt: iso(r.updated_at),
 });
 const mapReply = (r: Row): Reply => ({ stampId: r.stamp_id ?? null, id: r.id, letterId: r.letter_id, senderId: r.sender_id, senderKey: r.sender_key, body: r.body, identity: r.identity, createdAt: iso(r.created_at) });
@@ -607,6 +607,20 @@ export async function listPublicLetters(query = "", limit = 50, viewerId: string
      ORDER BY created_at DESC LIMIT $3`, [term, `%${term}%`, limit, viewerId]);
   return rows.map(mapLetter);
 }
+/** Public visible letters of one sender, queried by sender (never a global latest-N filter). */
+export async function listPublicLettersBySender(senderId: string, limit = 50, viewerId: string | null = null): Promise<Letter[]> {
+  if (isLocal()) {
+    return loadLocal().letters
+      .filter((l) => l.senderId === senderId && l.visibility === "public" && l.status === "published" && l.identity === "visible")
+      .filter((l) => !viewerId || !(l.deletedFor ?? []).includes(viewerId))
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit);
+  }
+  const rows = await q(
+    `SELECT * FROM letters WHERE sender_id=$1 AND visibility='public' AND status='published' AND identity='visible'
+       AND ($3::text IS NULL OR NOT ($3 = ANY(deleted_for)))
+     ORDER BY created_at DESC LIMIT $2`, [senderId, limit, viewerId]);
+  return rows.map(mapLetter);
+}
 export async function listInbox(userId: string): Promise<Letter[]> {
   if (isLocal()) return loadLocal().letters
     .filter((l) => l.recipientId === userId && l.status === "delivered" && !(l.deletedFor ?? []).includes(userId))
@@ -684,6 +698,18 @@ export async function revokeShareToken(id: string): Promise<Letter | null> {
 export async function incrementViews(id: string): Promise<void> {
   if (isLocal()) return mutate((d) => { const l = d.letters.find((x) => x.id === id); if (l) l.views += 1; });
   await q(`UPDATE letters SET views = views + 1 WHERE id = $1`, [id]);
+}
+/** Record one actual share of a published public letter; returns the saved total. */
+export async function incrementShares(id: string): Promise<number | null> {
+  if (isLocal()) return mutate((d) => {
+    const l = d.letters.find((x) => x.id === id && x.visibility === "public" && x.status === "published");
+    if (!l) return null;
+    l.shareCount = Number(l.shareCount ?? 0) + 1;
+    return l.shareCount;
+  });
+  const rows = await q(
+    `UPDATE letters SET shares = shares + 1 WHERE id = $1 AND visibility='public' AND status='published' RETURNING shares`, [id]);
+  return rows[0] ? Number(rows[0].shares) : null;
 }
 
 // ------------------------------------------------------- replies and comments

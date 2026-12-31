@@ -301,7 +301,7 @@ function Composer() {
   const preview = (
     <div style={{ position: "sticky", top: 16 }}>
       <p style={{ fontWeight: 600, margin: "0 0 10px" }}>{L(lang, "প্রাপক যেমন দেখবেন", "As the recipient will see it")}</p>
-      <div className="ls-font-preview" style={{ fontFamily }}>
+      <div className="ls-font-preview compose-preview-card" style={{ fontFamily }}>
         <style>{`.ls-font-preview .letter-subject,.ls-font-preview .letter-body,.ls-font-preview .letter-signoff{font-family:${fontFamily} !important}`}</style>
         <LetterPaper theme={theme} subject={subject} body={body || L(lang, "এখানে আপনার চিঠি দেখা যাবে…", "Your letter will appear here…")} senderName={senderName} lang={lang} stampId={stampId === "random" ? "bd-flag-1971" : stampId} />
       </div>

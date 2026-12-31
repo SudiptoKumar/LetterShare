@@ -55,6 +55,7 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
   const [myReactions, setMyReactions] = useState<string[]>([]);
   const [authorFollowing, setAuthorFollowing] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [shareCount, setShareCount] = useState<number | null>(null);
   const [counts, setCounts] = useState<AnyRec>({});
   const [replies, setReplies] = useState<AnyRec[]>([]);
   const [saved, setSaved] = useState(false);
@@ -80,6 +81,7 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
     api(`/api/letters/${encodeURIComponent(id)}`).then((d) => {
       const l = pickObj(d, ["letter"]);
       setLetter(l);
+      setShareCount(typeof l?.shareCount === "number" ? l.shareCount : null);
       setComments(pickArray(d, ["comments"]) .length ? pickArray(d, ["comments"]) : pickArray(l, ["comments"]));
       setSaved(Boolean(d?.saved ?? l?.saved));
       setCounts(d?.reactionCounts || {});
@@ -142,6 +144,13 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
         : res.active ? [...new Set([...myReactions, kind])] : myReactions.filter((k) => k !== kind));
     }
   }
+  async function recordShare(channel: string) {
+    if (!letter || letter.visibility !== "public") return;
+    try {
+      const d = await api(`/api/letters/${encodeURIComponent(id)}`, { method: "POST", body: JSON.stringify({ action: "share", channel }) });
+      if (typeof d?.shareCount === "number") setShareCount(d.shareCount);
+    } catch { /* keep last saved total */ }
+  }
   async function onSave() {
     if (!me) { setNotice(L(lang, "সংরক্ষণ করতে সাইন ইন করুন।", "Sign in to save.")); return; }
     const res = await act("save", { desired: !saved });
@@ -185,6 +194,7 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
       const file = new File([blob], "letter-share-story.png", { type: "image/png" });
       if (typeof navigator !== "undefined" && navigator.canShare?.({ files: [file] })) {
         await navigator.share({ title: L(lang, "একটি চিঠি", "A letter"), files: [file] });
+        void recordShare("story-card");
         setNotice(L(lang, "স্টোরি কার্ড শেয়ার করা হয়েছে।", "Story card shared."));
       } else {
         downloadBlob(blob, "letter-share-story.png");
@@ -313,7 +323,7 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
                 </a>
               )}
               <button type="button" className="feed-action feed-icon-action" title={L(lang, "শেয়ার", "Share")} aria-label={L(lang, "শেয়ার", "Share")} aria-expanded={shareOpen} onClick={() => setShareOpen(!shareOpen)}>
-                <Share2 size={18} aria-hidden="true" /><span className="feed-action-label">{L(lang, "শেয়ার", "Share")}</span>
+                <Share2 size={18} aria-hidden="true" /><span className="feed-action-label">{L(lang, "শেয়ার", "Share")}</span>{isPublic && shareCount !== null ? <strong>{shareCount}</strong> : null}
               </button>
               <button type="button" className="feed-action feed-icon-action" title={saved ? L(lang, "সংরক্ষিত", "Saved") : L(lang, "সংরক্ষণ", "Save")} aria-label={saved ? L(lang, "সংরক্ষিত", "Saved") : L(lang, "সংরক্ষণ", "Save")} aria-pressed={saved} disabled={busy === "save"} onClick={onSave}>
                 <Bookmark size={18} aria-hidden="true" fill={saved ? "currentColor" : "none"} /><span className="feed-action-label">{saved ? L(lang, "সংরক্ষিত", "Saved") : L(lang, "সংরক্ষণ", "Save")}</span>
@@ -342,7 +352,7 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
               {!letter.isMine && letter.visibility === "private" ? <HintCard letterId={letter.id} allowHints={letter.allowHints} /> : null}
               {shareOpen && <ShareSheet title={letter.subject || L(lang, "একটি চিঠি", "A letter")} text={L(lang, "Letter Share-এ একটি চিঠি", "A letter on Letter Share")}
                 url={letter.shareToken ? `${origin}/share/${letter.shareToken}` : `${origin}/letters/${id}`} lang={lang}
-                cardText={String(letter.body || "").slice(0, 240)} theme={themeFromApi(letter.theme) as any} stampId={letter.stampId} />}
+                cardText={String(letter.body || "").slice(0, 240)} theme={themeFromApi(letter.theme) as any} stampId={letter.stampId} onShared={recordShare} />}
               {anonymous && <p style={{ color: C.muted, fontSize: 13 }}>{L(lang, "স্টোরি কার্ডে প্রেরকের পরিচয় থাকবে না।", "The story card never includes the sender's identity.")}</p>}
             </div>
 
