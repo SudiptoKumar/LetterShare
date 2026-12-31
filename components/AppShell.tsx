@@ -23,7 +23,7 @@ import { BrandLogo } from "./BrandLogo";
 import { LanguageToggle } from "./LanguageToggle";
 import { AvatarDisplay } from "./PresetAvatar";
 import { FeatherIcon } from "./FeatherIcon";
-import { BoatDoodle, LotusDoodle, ShaplaDoodle } from "./BengaliDoodles";
+import { BoatDoodle, LotusDoodle, NakshiCornerDoodle, PaddyDoodle, PaisleyDoodle, ShaplaDoodle } from "./BengaliDoodles";
 import { useMe } from "./screens/ui";
 
 const NAV = [
@@ -177,9 +177,15 @@ export function AppShell({ children }: { children: ReactNode }) {
       <footer className="app-footer">
         <div className="app-footer-inner">
           <div className="footer-doodles" aria-hidden="true">
-            <ShaplaDoodle size={34} />
-            <LotusDoodle size={38} />
-            <BoatDoodle size={34} />
+            <ShaplaDoodle size={32} />
+            <PaisleyDoodle size={30} />
+            <LotusDoodle size={34} />
+            <PaddyDoodle size={30} />
+            <BoatDoodle size={32} />
+            <NakshiCornerDoodle size={30} />
+            <PaisleyDoodle size={30} />
+            <ShaplaDoodle size={32} />
+            <LotusDoodle size={30} />
           </div>
           <Link href="/" className="footer-brand" aria-label="Letter Share">
             <img
@@ -192,8 +198,10 @@ export function AppShell({ children }: { children: ReactNode }) {
               className="footer-brand-logo"
             />
             <span className="footer-brand-text">
-              <span className="footer-brand-name">{t("brand.name")}</span>
-              <span className="footer-brand-subtitle" lang="bn">{t("brand.subtitle")}</span>
+              <span className="footer-brand-line1">
+                <span className="footer-brand-name">{t("brand.name")}</span>
+                <span className="footer-brand-subtitle" lang="bn">{t("brand.subtitle")}</span>
+              </span>
               <span className="footer-brand-tagline">{t("brand.tagline")}</span>
             </span>
           </Link>
