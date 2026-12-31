@@ -67,3 +67,13 @@ test("bengali doodle wallpaper all pages light/dark",()=>{
   assert.match(css,/\[data-theme="dark"\] body\{background-image:url\("\/doodle-wallpaper-dark\.svg"\)\}/);
   assert.match(read("public/doodle-wallpaper.svg"),/opacity="0\.075"/);
 });
+test("footer compact: many varied doodles, brand one line",()=>{
+  const shell=read("components/AppShell.tsx");
+  const doodles=shell.match(/<(?:Shapla|Lotus|Boat|Paisley|Paddy|NakshiCorner)Doodle/g)||[];
+  assert.ok(doodles.length>=9,`footer doodles ${doodles.length}`);
+  assert.match(shell,/footer-brand-line1/);
+  const css=read("app/globals.css");
+  assert.match(css,/\.footer-doodles\{width:100%;justify-content:space-between/);
+  assert.match(css,/\.footer-brand-line1\{display:flex;align-items:baseline/);
+  assert.match(css,/\.app-footer-inner\{gap:10px;padding:16px 20px 14px\}/);
+});

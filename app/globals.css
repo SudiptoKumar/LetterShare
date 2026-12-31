@@ -3237,3 +3237,31 @@ body{background-image:url("/doodle-wallpaper.svg");background-size:360px 360px;b
 .author-line1 .people-name{font-size:15.5px!important}
 .author-username{font-size:12.5px}
 .feed-profile-top{gap:10px}
+
+/* Footer compact branding (Karn 2026-12-31): many doodles, varied
+   directions, logo + name + subtitle one line, tagline below, less space */
+.app-footer-inner{gap:10px;padding:16px 20px 14px}
+.footer-doodles{width:100%;justify-content:space-between;gap:6px;padding-inline-start:0;opacity:.8}
+.footer-doodles svg{flex:none}
+.footer-doodles svg:nth-child(1){transform:rotate(-8deg)}
+.footer-doodles svg:nth-child(2){transform:rotate(14deg) scaleX(-1)}
+.footer-doodles svg:nth-child(3){transform:rotate(6deg)}
+.footer-doodles svg:nth-child(4){transform:rotate(-14deg)}
+.footer-doodles svg:nth-child(5){transform:scaleX(-1)}
+.footer-doodles svg:nth-child(6){transform:rotate(90deg)}
+.footer-doodles svg:nth-child(7){transform:rotate(-18deg)}
+.footer-doodles svg:nth-child(8){transform:rotate(10deg) scaleX(-1)}
+.footer-doodles svg:nth-child(9){transform:rotate(-6deg)}
+.footer-brand{gap:12px;padding:2px 8px!important}
+.footer-brand-text{gap:2px;min-width:0}
+.footer-brand-line1{display:flex;align-items:baseline;gap:10px;white-space:nowrap}
+.footer-brand-name{font-size:24px;line-height:1.15}
+.footer-brand-subtitle{font-size:15px;white-space:nowrap}
+.footer-brand-tagline{font-size:15px;line-height:1.35;white-space:nowrap}
+.footer-copyright{margin:0}
+@media(max-width:420px){
+  .footer-doodles svg{width:28px;height:28px}
+  .footer-brand-name{font-size:22px}
+  .footer-brand-subtitle{font-size:14px}
+  .footer-brand-line1{gap:8px}
+}
