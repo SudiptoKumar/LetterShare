@@ -9,7 +9,6 @@ import {
   Menu,
   MessageCircle,
   Moon,
-  Settings,
   Stamp,
   UserRound,
   Newspaper,
@@ -23,6 +22,14 @@ import { BrandLogo } from "./BrandLogo";
 import { LanguageToggle } from "./LanguageToggle";
 import { AvatarDisplay } from "./PresetAvatar";
 import { FeatherIcon } from "./FeatherIcon";
+import {
+  AlpanaSettingsMenuIcon,
+  NakshiFeedMenuIcon,
+  PaisleyMessageMenuIcon,
+  PostBoxMenuIcon,
+  ShaplaPeopleMenuIcon,
+  ShaplaStampMenuIcon,
+} from "./BengaliMenuIcons";
 import { useMe } from "./screens/ui";
 
 const NAV = [
@@ -32,6 +39,16 @@ const NAV = [
   { href: "/people", key: "nav.people", Icon: Users },
   { href: "/messages", key: "nav.messages", Icon: MessageCircle },
   { href: "/stamps", key: "nav.stamps", Icon: Stamp },
+];
+
+const MENU_NAV = [
+  { href: "/mailbox", key: "nav.mailbox", Icon: PostBoxMenuIcon },
+  { href: "/feed", key: "nav.feed", Icon: NakshiFeedMenuIcon },
+  { href: "/compose", key: "nav.write", Icon: FeatherIcon },
+  { href: "/people", key: "nav.people", Icon: ShaplaPeopleMenuIcon },
+  { href: "/messages", key: "nav.messages", Icon: PaisleyMessageMenuIcon },
+  { href: "/stamps", key: "nav.stamps", Icon: ShaplaStampMenuIcon },
+  { href: "/settings", key: "nav.settings", Icon: AlpanaSettingsMenuIcon },
 ];
 
 const BOTTOM_NAV = [
@@ -175,30 +192,19 @@ export function AppShell({ children }: { children: ReactNode }) {
             onClick={() => setMenuOpen(false)}
           />
           <nav id="mobile-menu" className="mobile-menu" aria-label={t("nav.menu")}>
-            <div className="mobile-menu-head">
-              <BrandLogo size={38} />
-              <button
-                type="button"
-                className="icon-btn mobile-menu-close"
-                aria-label={t("nav.closeMenu")}
+            {MENU_NAV.map(({ href, key, Icon }) => (
+              <Link
+                key={href}
+                href={href}
                 onClick={() => setMenuOpen(false)}
+                aria-current={isCurrent(pathname, href) ? "page" : undefined}
               >
-                <X size={22} aria-hidden="true" />
-              </button>
-            </div>
-            {[...NAV, { href: "/settings", key: "nav.settings", Icon: Settings }].map(
-              ({ href, key, Icon }) => (
-                <Link
-                  key={href}
-                  href={href}
-                  onClick={() => setMenuOpen(false)}
-                  aria-current={isCurrent(pathname, href) ? "page" : undefined}
-                >
-                  <Icon size={20} aria-hidden="true" />
-                  {t(key)}
-                </Link>
-              ),
-            )}
+                <span className="mobile-menu-icon" aria-hidden="true">
+                  <Icon size={22} />
+                </span>
+                <span>{t(key)}</span>
+              </Link>
+            ))}
           </nav>
         </>
       ) : null}

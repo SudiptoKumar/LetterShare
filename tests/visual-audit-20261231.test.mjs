@@ -12,7 +12,7 @@ test("visual audit: follow pill text inside, nav clearance, equal actions",()=>{
   assert.doesNotMatch(read("components/LetterPaper.tsx"),/PostcardBack|letter-stamp-postmark/);
   assert.doesNotMatch(read("app/feed/page.tsx"),/Sparkles/);
   assert.match(read("components/AppShell.tsx"),/Icon: Home/);
-  assert.match(read("components/AppShell.tsx"),/Icon: Settings/);
+  assert.match(read("components/AppShell.tsx"),/Icon: AlpanaSettingsMenuIcon/);
 });
 test("karn phone fix: balanced lang pill, perfect nav circle, footer brand",()=>{
   const css=read("app/globals.css");
@@ -103,14 +103,19 @@ test("stamp picker balanced 3 or 4 per row grid, full stamp visible",()=>{
   assert.match(css,/\.stamp-picker-name\{[^}]*overflow-wrap:anywhere/);
   assert.doesNotMatch(css,/\.stamp-picker-name\{[^}]*line-clamp/);
 });
-test("menu drawer outside header with scrim; footer pill centred in cell",()=>{
+test("compact menu panel outside header with Bengali icons; footer pill centred in cell",()=>{
   const shell=read("components/AppShell.tsx");
   const css=read("app/globals.css");
   assert.ok(shell.indexOf("</header>") < shell.indexOf('className="mobile-menu"'));
   assert.match(shell,/mobile-menu-scrim/);
-  assert.match(shell,/mobile-menu-close/);
   assert.match(shell,/event\.key === "Escape"/);
-  assert.match(css,/\.mobile-menu\{position:fixed;top:0;right:0;bottom:0;z-index:60/);
+  assert.match(shell,/MENU_NAV/);
+  assert.doesNotMatch(shell,/mobile-menu-head|mobile-menu-close/);
+  const icons=read("components/BengaliMenuIcons.tsx");
+  for(const name of ["PostBoxMenuIcon","NakshiFeedMenuIcon","ShaplaPeopleMenuIcon","PaisleyMessageMenuIcon","ShaplaStampMenuIcon","AlpanaSettingsMenuIcon"]) assert.match(icons,new RegExp(name));
+  assert.match(shell,/FeatherIcon/);
+  assert.match(css,/\.mobile-menu\{top:calc\(var\(--header-height\) \+ 16px\);right:12px;bottom:auto;left:auto;width:min\(292px,calc\(100vw - 24px\)\);height:auto/);
+  assert.match(css,/\.mobile-menu-icon\{[^}]*width:34px;height:34px;border:1px solid var\(--border\);border-radius:50%/);
   assert.match(css,/\.mobile-menu-scrim\{position:fixed;inset:0;z-index:55/);
   assert.match(css,/\.footer-links-minimal a\{display:inline-flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;min-height:44px;padding:8px 10px;border-radius:999px/);
   assert.match(css,/\.footer-links-minimal a\[aria-current="page"\]\{background:rgba\(245,233,212,\.16\)/);
