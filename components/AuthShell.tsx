@@ -22,9 +22,10 @@ export function Postmark({ text = "ঢাকা · DHAKA" }: { text?: string }) 
   );
 }
 
-export function AuthShell({ title, children }: {
-  title: string; children: React.ReactNode;
+export function AuthShell({ title, feeling, children }: {
+  title: string; feeling?: string; children: React.ReactNode;
 }) {
+  const { t } = useLang();
   return (
     <main style={narrow} className="stable-auth">
       <div className="stable-auth-card" style={{ ...card, padding: "30px 24px 28px", marginTop: 20, position: "relative", overflow: "hidden" }}>
@@ -34,7 +35,10 @@ export function AuthShell({ title, children }: {
         <img src="/logo-header-256h.png" alt="Letter Share logo" width={84} height={84}
           style={{ objectFit: "contain", display: "block", margin: "0 0 4px" }} />
         <p style={{ color: C.primary, fontWeight: 700, margin: 0 }}>হৃদয়ের ডাকঘর</p>
-        <h1 style={{ ...h1, maxWidth: "78%" }}>{title}</h1>        {children}
+        <p className="auth-brand-tagline" style={{ color: C.muted, fontFamily: "var(--font-galada)", fontSize: 17, lineHeight: 1.55, margin: "3px 0 0" }}>{t("brand.tagline")}</p>
+        <h1 style={{ ...h1, maxWidth: "78%" }}>{title}</h1>
+        {feeling ? <p className="auth-feeling" style={{ color: C.muted, fontSize: 15, lineHeight: 1.65, margin: "-4px 0 18px" }}>{feeling}</p> : null}
+        {children}
         <div aria-hidden="true" style={{ display: "flex", justifyContent: "flex-end", marginTop: 18 }}>
           <WaxSeal size={54} />
         </div>

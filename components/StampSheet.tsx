@@ -62,6 +62,7 @@ export function StampSheet() {
     <section className="container section-tight stamp-sheet-section" aria-labelledby="stamp-sheet-title">
       <Image className="heritage-alpona-five" src="/alpona-5.svg" alt="" width={104} height={104} aria-hidden="true" />
       <h2 id="stamp-sheet-title" className="center">{t("home.stampsTitle")}</h2>
+      <p className="center stamp-sheet-support" style={{ margin: "8px auto 0", maxWidth: 520, color: "var(--muted)", fontFamily: "var(--font-galada)", fontSize: 18, lineHeight: 1.6 }}>{t("home.stampsBody")}</p>
       <div className="stamp-marquee" aria-label={t("home.stampsTitle")}>
         {ROWS.map((row, rowIndex) => (
           <div
