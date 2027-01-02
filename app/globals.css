@@ -1783,9 +1783,11 @@ html[lang="bn"] .mailbox-group-title { letter-spacing: 0; text-transform: none; 
   background: var(--canvas);
   padding: 14px 16px;
 }
-/* One English value font for every hint row, device (POCO F3) included,
-   so ISP and area match it exactly in family, size and weight. */
-.hint-value {
+/* One English value font and colour for every hint row, device
+   (POCO F3), ISP and area included. */
+.hint-value,
+.hint-value.muted {
+  color: var(--ink);
   font-family: var(--font-sans-bn), var(--font-sans-en);
   font-size: 16px;
   font-weight: 400;
