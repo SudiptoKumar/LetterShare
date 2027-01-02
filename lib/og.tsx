@@ -47,29 +47,73 @@ function graphemes(s: string): string[] {
   try { return Array.from(new Intl.Segmenter("bn", { granularity: "grapheme" }).segment(s), (x) => x.segment); }
   catch { return Array.from(s); }
 }
-/** Word wrap by estimated advance; shaping itself is done by librsvg/Pango. */
-function wrap(text: string, fontSize: number, maxWidth: number, maxLines: number): string[] {
-  const per = fontSize * 0.60;
-  const maxChars = Math.max(6, Math.floor(maxWidth / per));
-  const words = text.split(" ").filter(Boolean);
-  const lines: string[] = [];
-  let cur = "";
-  for (const w of words) {
-    const next = cur ? `${cur} ${w}` : w;
-    if (graphemes(next).length <= maxChars || !cur) cur = next;
-    else { lines.push(cur); cur = w; }
-    if (lines.length === maxLines) break;
-  }
-  if (cur && lines.length < maxLines) lines.push(cur);
-  if (lines.length === maxLines && graphemes(words.join(" ")).length > graphemes(lines.join(" ")).length) {
-    lines[maxLines - 1] = truncateOgText(lines[maxLines - 1], maxChars);
-  }
-  return lines.length ? lines : [""];
-}
 function textBlock(lines: string[], x: number, y: number, size: number, color: string, lh = 1.3, family = "Noto Serif Bengali", weight = 700, spacing = 0) {
   return lines.map((l, i) =>
     `<text x="${x}" y="${y + i * size * lh}" font-family="${family}" font-weight="${weight}" font-size="${size}" letter-spacing="${spacing}" fill="${color}">${esc(l)}</text>`
   ).join("");
+}
+
+/** Estimated advance in ems, conservative enough for the bundled fonts. */
+function estimatedWidth(text: string, fontSize: number): number {
+  let ems = 0;
+  for (const part of graphemes(text)) {
+    const ch = part[0] || "";
+    if (ch === " ") ems += 0.32;
+    else if ("iljtfI.,'’|".includes(ch)) ems += 0.34;
+    else if ("MW@".includes(ch)) ems += 0.94;
+    else if (ch >= "A" && ch <= "Z") ems += 0.68;
+    else if (ch >= "0" && ch <= "9") ems += 0.58;
+    else if (ch >= "a" && ch <= "z") ems += 0.56;
+    else ems += 0.78;
+  }
+  return ems * fontSize;
+}
+
+function wrapTitle(text: string, fontSize: number, maxWidth: number): string[] {
+  const lines: string[] = [];
+  let current = "";
+  const pushCurrent = () => {
+    if (current) lines.push(current);
+    current = "";
+  };
+  for (const word of text.split(" ").filter(Boolean)) {
+    const pieces: string[] = [];
+    let piece = "";
+    for (const part of graphemes(word)) {
+      if (piece && estimatedWidth(piece + part, fontSize) > maxWidth) {
+        pieces.push(piece);
+        piece = part;
+      } else piece += part;
+    }
+    if (piece) pieces.push(piece);
+    for (const part of pieces) {
+      const next = current ? `${current} ${part}` : part;
+      if (estimatedWidth(next, fontSize) <= maxWidth) current = next;
+      else {
+        pushCurrent();
+        current = part;
+      }
+    }
+  }
+  pushCurrent();
+  return lines.length ? lines : [""];
+}
+
+/**
+ * Keep the title clear of the Shapla divider. A normal one-line name sits
+ * at y=252, 20px above its old position. Long names shrink and wrap to two
+ * lines ending at y=256, so descenders never touch the flower at y=271.
+ * Example: "Mohammed Rafirur Rahaman Ajad" renders at 50px on two lines.
+ */
+function fitTitle(title: string) {
+  for (const size of [86, 80, 74, 68, 62, 58, 54, 50, 46, 42, 38]) {
+    const lines = wrapTitle(title, size, 640);
+    if (lines.length === 1) return { lines, size, y: 252, lineHeight: 1.16 };
+    if (lines.length === 2 && size <= 50) return { lines, size, y: 198, lineHeight: 1.16 };
+  }
+  const lines = wrapTitle(title, 38, 640).slice(0, 2);
+  lines[1] = truncateOgText(lines[1] || "", 24);
+  return { lines, size: 38, y: 198, lineHeight: 1.16 };
 }
 
 const OG_RED = "#A5232C";
@@ -120,14 +164,10 @@ export async function postcardOg(opts: {
   const subtitle = truncateOgText(opts.subtitle, 48);
   const line = truncateOgText(opts.line, 64);
   const path = truncateOgText(opts.path || "lettershare.vercel.app", 52);
-  const n = graphemes(title).length;
-  let titleSize = n > 30 ? 46 : n > 20 ? 56 : n > 14 ? 68 : 86;
-  let titleLines = wrap(title, titleSize, 610, 2);
-  if (titleLines.length > 1 && titleSize > 54) {
-    titleSize = 54;
-    titleLines = wrap(title, titleSize, 610, 2);
-  }
-  const titleY = titleLines.length > 1 ? 212 : 272;
+  const fittedTitle = fitTitle(title);
+  const titleSize = fittedTitle.size;
+  const titleLines = fittedTitle.lines;
+  const titleY = fittedTitle.y;
   const subtitleSize = graphemes(subtitle).length > 28 ? 34 : graphemes(subtitle).length > 18 ? 40 : 48;
 
   const [sharp, logoData, alponaRaw] = await Promise.all([
@@ -142,9 +182,9 @@ export async function postcardOg(opts: {
 <rect x="26" y="26" width="1148" height="578" rx="28" fill="#FFFCF2" stroke="#E3D2B4" stroke-width="3"/>
 <g opacity="0.08" fill="none" stroke="${OG_RED}" stroke-linecap="round" transform="translate(745 80) scale(1.55)">${alponaInner}</g>
 <defs><clipPath id="cardClip"><rect x="26" y="26" width="1148" height="578" rx="28"/></clipPath></defs><g clip-path="url(#cardClip)">${borderRow(34, false)}${borderRow(540, true)}</g>
-<text x="92" y="158" font-family="Galada" font-size="52" fill="${OG_RED}">হৃদয়ের ডাকঘর</text>
-<text x="428" y="148" font-family="Noto Serif Bengali" font-weight="700" font-size="27" letter-spacing="8" fill="#75604D">LETTER SHARE</text>
-${textBlock(titleLines, 90, titleY, titleSize, "#292421", 1.22)}
+<text x="92" y="150" font-family="Galada" font-size="52" fill="${OG_RED}">হৃদয়ের ডাকঘর</text>
+<text x="428" y="140" font-family="Noto Serif Bengali" font-weight="700" font-size="27" letter-spacing="8" fill="#75604D">LETTER SHARE</text>
+${textBlock(titleLines, 90, titleY, titleSize, "#292421", fittedTitle.lineHeight)}
 ${shaplaPondDivider()}
 <text x="92" y="386" font-family="Hind Siliguri" font-weight="700" font-size="${subtitleSize}" fill="#7A3B22">${esc(subtitle)}</text>
 <text x="92" y="470" font-family="Hind Siliguri" font-weight="700" font-size="40" fill="${OG_RED}">${esc(line)}</text>

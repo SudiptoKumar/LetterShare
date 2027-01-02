@@ -30,7 +30,7 @@ test("invitation stays outside every OG card", () => {
 });
 
 test("all OG routes use the cache-busted card version", () => {
-  assert.match(read("lib/site.ts"), /OG_CARD_VERSION = "shapla-pond-3-20270102"/);
+  assert.match(read("lib/site.ts"), /OG_CARD_VERSION = "shapla-pond-3-name-gap-20270102"/);
   assert.match(read("app/layout.tsx"), /\/opengraph-image\?v=\$\{OG_CARD_VERSION\}/);
   assert.match(read("app/layout.tsx"), /\/twitter-image\?v=\$\{OG_CARD_VERSION\}/);
   assert.match(read("app/[username]/layout.tsx"), /profileVersion\(profile\?\.updatedAt\)\}-\$\{OG_CARD_VERSION\}/);
@@ -39,4 +39,12 @@ test("all OG routes use the cache-busted card version", () => {
   assert.match(read("app/letters/[id]/layout.tsx"), /opengraph-image\?v=\$\{OG_CARD_VERSION\}/);
   assert.match(read("app/letters/[id]/layout.tsx"), /twitter-image\?v=\$\{OG_CARD_VERSION\}/);
   assert.match(read("app/twitter-image/route.tsx"), /from "..\/opengraph-image\/route"/);
+});
+
+test("long names shrink and wrap clear of the Shapla divider", () => {
+  const og = read("lib/og.tsx");
+  assert.match(og, /Mohammed Rafirur Rahaman Ajad/);
+  assert.match(og, /lines\.length === 1\) return \{ lines, size, y: 252/);
+  assert.match(og, /lines\.length === 2 && size <= 50\) return \{ lines, size, y: 198/);
+  assert.doesNotMatch(og, /titleLines\.length > 1 \? 212 : 272/);
 });

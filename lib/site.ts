@@ -4,7 +4,7 @@ export const CANONICAL_SITE_URL = "https://lettershare.vercel.app";
 
 /** Cache-busting version for every OG/Twitter card URL. Bump on card redesigns
  * so WhatsApp, Facebook and X fetch the new image instead of a cached card. */
-export const OG_CARD_VERSION = "shapla-pond-3-20270102";
+export const OG_CARD_VERSION = "shapla-pond-3-name-gap-20270102";
 
 function localOrigin(raw?: string): string | null {
   if (!raw?.trim()) return null;
