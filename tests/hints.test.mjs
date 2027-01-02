@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   adRewardToken, applyAdReward, coarseArea, coarseDevice, coarseNetwork,
   createHintRateLimiter, emptyHintState, grantSignupCredits, hintConfig,
-  hintMetaFromHeaders, hintMetaFromIpApi, hintResult, historyFor, planReveal, sanitizeHintMeta,
+  hintEntitlement, hintMetaFromHeaders, hintMetaFromIpApi, hintResult, historyFor, planReveal, sanitizeHintMeta,
   spendForHint, verifyAdRewardToken,
 } from "../lib/hints.ts";
 
@@ -275,4 +275,19 @@ test("ip-api mapping keeps network/area, drops IP and coordinates", () => {
   assert.equal(meta.networkType, "mobile-data"); assert.equal(meta.mobile, true);
   assert.ok(!JSON.stringify(meta).includes("203.0.113.7"));
   assert.ok(!("lat" in meta) && !("lon" in meta) && !("zip" in meta));
+});
+
+test("30-day free unlimited: entitlement boundary and no credit spend", () => {
+  const created = "2027-01-01T00:00:00.000Z";
+  assert.equal(hintEntitlement(created, "2027-01-30T23:59:59.000Z").freeUnlimited, true);
+  assert.equal(hintEntitlement(created, "2027-01-31T00:00:00.000Z").freeUnlimited, false);
+  assert.equal(hintEntitlement(created, created).freeUntil, "2027-01-31T00:00:00.000Z");
+  const state = emptyHintState();
+  grantSignupCredits(state, "new-user", cfg({ freeCredits: 0 }), created, ids);
+  const out = spendForHint(state, { userId: "new-user", letter: allowedLetter, config: cfg(), accountCreatedAt: created }, "2027-01-15T00:00:00.000Z", ids);
+  assert.equal(out.plan, "free"); assert.equal(out.cost, 0); assert.equal(out.balance, 0);
+  assert.equal(state.reveals.length, 1);
+  assert.equal(state.ledger.filter((e) => e.kind === "hint_spend").length, 0);
+  const old = spendForHint(state, { userId: "new-user", letter: { ...allowedLetter, id: "letter-2" }, config: cfg(), accountCreatedAt: created }, "2027-02-01T00:00:00.000Z", ids);
+  assert.equal(old.plan, "insufficient");
 });
