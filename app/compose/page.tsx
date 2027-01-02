@@ -9,6 +9,7 @@ import { api, btn, btnGhost, card, wrap, C, L, ErrorBox, useMe, themeToApi } fro
 import { canonicalOrigin } from "@/lib/site";
 import { normalizeDeviceModel } from "@/lib/device-models";
 import { THEMES, getTheme } from "@/lib/themes";
+import { SendFeatherIcon } from "@/components/FeatherIcon";
 import { STAMPS, bnDigits, getStamp } from "@/lib/stamps";
 import {
   diffEvents, ensureFinal, replayDuration,
@@ -69,6 +70,16 @@ function SendLetterIcon() {
   );
 }
 
+
+const SIGN_OFFS = [
+  ["ভালোবাসায়,\nবেনামী", "With love,\nAnonymous"],
+  ["মায়ায়,\nতোমারই", "With affection,\nYours"],
+  ["যত্নে,\nএকজন শুভাকাঙ্ক্ষী", "With care,\nA well-wisher"],
+  ["স্নেহে,\nতোমার বন্ধু", "Warmly,\nYour friend"],
+  ["দোয়ায়,\nনামহীন", "In prayer,\nNameless"],
+  ["হৃদয় থেকে,\nতোমারই কেউ", "From the heart,\nSomeone yours"],
+] as const;
+
 function draftKeyFor(owner: string) { return `lettershare-draft:${owner}`; }
 
 function randomStamps(exclude: string[], count = 9) {
@@ -89,6 +100,8 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [themeId, setThemeId] = useState("alpana");
+  const [signOff, setSignOff] = useState<string>(SIGN_OFFS[0][0]);
+  const [customSign, setCustomSign] = useState(false);
   const [stampId, setStampId] = useState("random");
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sheetSet, setSheetSet] = useState<string[]>([]);
@@ -266,7 +279,7 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
           to: isPublic ? undefined : to.trim().replace(/^@/, ""),
           recipientUsername: isPublic ? undefined : to.trim().replace(/^@/, ""),
           isPublic, public: isPublic, visibility: isPublic ? "public" : "private",
-          subject: subject.trim(), body, theme: themeToApi(themeId), fontId: FONT_ID, font: FONT_ID, stampId,
+          subject: subject.trim(), body, signOff, theme: themeToApi(themeId), fontId: FONT_ID, font: FONT_ID, stampId,
           identity: IDENTITY, anonymous: true,
           replyAllowed: REPLY_ALLOWED, allowHints: ALLOW_HINTS, replay: REPLAY_ON, replayEnabled: REPLAY_ON,
           replayEvents: finalReplayEvents(),
@@ -291,7 +304,7 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
     try {
       await api("/api/letters", { method: "POST", body: JSON.stringify({
         draft: true, recipientUsername: isPublic ? undefined : to.trim().replace(/^@/, "") || undefined,
-        visibility: isPublic ? "public" : "private", subject: subject.trim(), body,
+        visibility: isPublic ? "public" : "private", subject: subject.trim(), body, signOff,
         theme: themeToApi(themeId), fontId: FONT_ID, font: FONT_ID, stampId,
         identity: IDENTITY, replyAllowed: REPLY_ALLOWED, allowHints: ALLOW_HINTS, replayEnabled: REPLAY_ON,
         replayEvents: finalReplayEvents(),
@@ -364,23 +377,13 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
               <Icon><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z" /></Icon>
               {L(lang, "পাবলিক", "Public")}
             </button>
-            <button type="button" className="compose-b-iconbtn compose-b-iconbtn-light" disabled={busy} onClick={saveDraft}>
+            {state === "in" && me ? (<button type="button" className="compose-b-iconbtn compose-b-iconbtn-light" disabled={busy} onClick={saveDraft}>
               <Icon><path d="M6 3h12v18l-6-4-6 4Z" /></Icon>
               {L(lang, "খসড়া", "Draft")}
-            </button>
+            </button>) : null}
           </div>
         </header>
 
-        <button type="button" className="compose-b-stamp" onClick={openSheet}
-          aria-label={L(lang, "ডাকটিকিট বাছুন", "Choose a stamp")} title={L(lang, "ডাকটিকিট বাছুন", "Choose a stamp")}>
-          {shownStamps.map((id) => {
-            const s = getStamp(id);
-            return s ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img key={id} src={s.image} alt={s.nameBn} loading="lazy" decoding="async" />
-            ) : null;
-          })}
-        </button>
 
         <nav className="compose-b-arc" aria-label={L(lang, "চিঠির কাগজ", "Letter paper")}>
           {THEMES.map((t) => (
@@ -400,12 +403,24 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
 
         {error && <div className="compose-b-error"><ErrorBox message={error} /></div>}
 
-        <section className="compose-b-paper" data-theme-id={theme.id}
+        <section className="letter-paper compose-b-paper" data-theme-id={theme.id}
           style={{
             background: theme.paper, color: theme.ink, borderTopColor: theme.border,
-            ["--compose-b-accent" as any]: theme.accent,
-            ["--compose-b-border" as any]: theme.border,
+            ["--letter-paper" as any]: theme.paper,
+            ["--letter-ink" as any]: theme.ink,
+            ["--letter-accent" as any]: theme.accent,
+            ["--letter-border" as any]: theme.border,
           }}>
+<button type="button" className="compose-b-stamp" onClick={openSheet}
+          aria-label={L(lang, "ডাকটিকিট বাছুন", "Choose a stamp")} title={L(lang, "ডাকটিকিট বাছুন", "Choose a stamp")}>
+          {shownStamps.map((id) => {
+            const s = getStamp(id);
+            return s ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={id} src={s.image} alt={s.nameBn} loading="lazy" decoding="async" />
+            ) : null;
+          })}
+        </button>
           <input id="subject" className="compose-b-subject" value={subject}
             onChange={(e) => onSubject(e.target.value)}
             onSelect={(e) => recordCaret("subject", e.currentTarget.selectionStart ?? 0)}
@@ -417,26 +432,36 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
           <textarea id="body" className="compose-b-body" value={body}
             onChange={(e) => onBody(e.target.value)}
             onSelect={(e) => recordCaret("body", e.currentTarget.selectionStart ?? 0)}
-            rows={9} maxLength={6000} style={{ fontFamily: FONT_FAMILY, color: theme.ink }}
+            rows={5} maxLength={6000} style={{ fontFamily: FONT_FAMILY, color: theme.ink }}
             placeholder={L(lang, "কিছু অনুভূতি কখনো মুখে বলা হয় না…", "Some feelings are never spoken…")}
             aria-label={L(lang, "আপনার চিঠি", "Your letter")} />
-          <div className="compose-b-sign" style={{ fontFamily: FONT_FAMILY }}>
-            {L(lang, "ভালোবাসায়,", "With love,")}
-            <span>{L(lang, "বেনামী", "Anonymous")}</span>
+          <div className="compose-b-sign" style={{ fontFamily: FONT_FAMILY, whiteSpace: "pre-line" }}>{signOff}</div>
+          <div className="compose-b-signopts" role="group" aria-label={L(lang, "শেষের লেখা", "Sign-off")}>
+            {SIGN_OFFS.map(([bn, en]) => {
+              const value = lang === "bn" ? bn : en;
+              return (<button key={bn} type="button" aria-pressed={!customSign && signOff === value}
+                className={!customSign && signOff === value ? "is-on" : ""}
+                onClick={() => { setCustomSign(false); setSignOff(value); }}>{value.replace("\n", " ")}</button>);
+            })}
+            <button type="button" aria-pressed={customSign} className={customSign ? "is-on" : ""}
+              onClick={() => setCustomSign(true)}>{L(lang, "নিজে লিখুন", "Write your own")}</button>
           </div>
+          {customSign ? (
+            <textarea className="compose-b-signcustom" value={signOff} maxLength={120} rows={2}
+              onChange={(e) => setSignOff(e.target.value)} style={{ fontFamily: FONT_FAMILY, color: theme.ink }}
+              placeholder={L(lang, "ভালোবাসায়,\nতোমার নাম", "With love,\nYour name")}
+              aria-label={L(lang, "নিজের শেষের লেখা", "Your sign-off")} />
+          ) : null}
           <span className="compose-b-counter" aria-live="polite">{body.length} / 6000</span>
         </section>
 
         {draftSaved ? <p className="compose-b-draftstatus">{draftSaved}</p> : null}
 
-      </form>
-      {typeof document !== "undefined" && createPortal(
-        <button type="submit" form="compose-b-form" className="compose-b-send" disabled={busy}>
-          <SendLetterIcon />
+        <button type="submit" className="compose-b-send" disabled={busy}>
+          <SendFeatherIcon size={30} />
           {busy ? L(lang, "পাঠাচ্ছি…", "Sending…") : isPublic ? L(lang, "প্রকাশ করুন", "Publish") : L(lang, "পাঠান", "Send")}
-        </button>,
-        document.body,
-      )}
+        </button>
+      </form>
 
       {sheetOpen && typeof document !== "undefined" && createPortal(
         <div className="compose-b-sheetwrap" onClick={() => setSheetOpen(false)}>

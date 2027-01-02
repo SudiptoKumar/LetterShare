@@ -1,0 +1,1 @@
+ALTER TABLE letters ADD COLUMN IF NOT EXISTS sign_off TEXT;

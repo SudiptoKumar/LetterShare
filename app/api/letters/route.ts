@@ -116,7 +116,7 @@ export async function POST(req: Request) {
     senderKey: session ? null : key,
     recipientId,
     subject: value.subject,
-    body: value.body,
+    body: value.body, signOff: value.signOff,
     theme: value.theme,
     fontId: value.fontId,
     stampId: resolveStampId(value.stampId),

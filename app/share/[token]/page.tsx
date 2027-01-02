@@ -58,7 +58,7 @@ export default function SharePage({ params }: { params: Promise<{ token: string 
 
             {opened && !plain && (
               <>
-                <LetterPaper theme={themeFromApi(letter.theme) as any} subject={letter.subject || letter.title || ""} body={letter.body || ""}
+                <LetterPaper theme={themeFromApi(letter.theme) as any} subject={letter.subject || letter.title || ""} body={letter.body || ""} signOff={letter.signOff}
                   senderName={anonymous ? L(lang, "বেনামী", "Anonymous") : senderLabel(letter, lang)} lang={lang} />
                 <p style={{ marginTop: 14 }}>
                   <button type="button" style={btnGhost} onClick={() => setPlain(true)}>{L(lang, "সরাসরি লেখা হিসেবে পড়ুন", "Read as plain text")}</button>

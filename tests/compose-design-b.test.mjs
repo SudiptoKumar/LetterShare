@@ -38,9 +38,10 @@ test("theme circles instant, stamp sheet random and cross icon only", () => {
   assert.doesNotMatch(compose, /compose-b-close"[^>]*>\s*\{L\(/);
   // Other buttons are icon plus text.
   assert.match(compose, /compose-b-iconbtn/);
-  assert.match(css, /\.compose-b-flap\{height:248px/);
-  assert.match(css, /clip-path:polygon\(0 0,100% 0,100% 72%,50% 100%,0 72%\)/);
-  assert.match(css, /\.compose-b-arc\{[^}]*margin-top:-58px/);
+  assert.match(css, /\.compose-b-flap\{height:132px/);
+  assert.doesNotMatch(css, /\.compose-b-send\{position:fixed/);
+  assert.match(css, /clip-path:polygon\(0 0,100% 0,100% 82%,50% 100%,0 82%\)/);
+  assert.match(css, /\.compose-b-arc\{[^}]*margin-top:-28px/);
 });
 
 test("terms and privacy state the one rule for everyone", () => {

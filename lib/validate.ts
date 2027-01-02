@@ -172,6 +172,7 @@ export interface LetterInput {
   recipientUsername: string | null;
   subject: string;
   body: string;
+  signOff: string | null;
   theme: LetterTheme;
   fontId: LetterFontId;
   /** Stamp choice: a stamp id, or "random" (default). Resolved at send. */
@@ -223,6 +224,7 @@ export function validateLetterInput(
       recipientUsername,
       subject,
       body,
+      signOff: stripHtml(raw.signOff).slice(0, 120) || null,
       theme,
       fontId: validateFontId(raw.fontId ?? raw.font),
       stampId: typeof raw.stampId === "string" && raw.stampId.trim() ? raw.stampId.trim().slice(0, 64) : "random",
@@ -267,6 +269,7 @@ export function redactLetterForRecipient(letter: Letter, opts: RedactOptions = {
     visibility: letter.visibility,
     subject: letter.subject,
     body: letter.body,
+    signOff: letter.signOff ?? null,
     theme: letter.theme,
     fontId: validateFontId(letter.fontId),
     font: validateFontId(letter.fontId),

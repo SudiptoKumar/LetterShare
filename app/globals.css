@@ -3064,8 +3064,7 @@ textarea.input,.compose-textarea{background:var(--paper);line-height:1.8}
 .stable-auth-card .postmark,.auth-postmark{opacity:.5;transform:scale(.8)}
 /* Dark mode: brand red buttons, dark paper, readable initials */
 [data-theme="dark"]{--primary:#b03a42;--primary-ink:#fff8e9;--primary-hover:#c24a52;--danger:#e88b8e;--focus:#e88b8e}
-[data-theme="dark"] .letter-paper{background:#2e2620!important;color:#f0e2cc}
-[data-theme="dark"] .letter-body,[data-theme="dark"] .letter-signoff{color:#f0e2cc}
+/* Letter paper keeps exact chosen theme in dark mode too (writer=receiver). */
 [data-theme="dark"] .envelope-letter{background:#2e2620;color:#f0e2cc;border-color:#4a4238}
 [data-theme="dark"] .envelope-front,[data-theme="dark"] .envelope-flap{opacity:.55}
 [data-theme="dark"] .avatar-initial,[data-theme="dark"] [class*="avatar-fallback"]{background:#4a3a2c!important;color:#f5e9d4!important}
@@ -3414,10 +3413,10 @@ body{background-image:url("/doodle-wallpaper.svg");background-size:420px 420px;b
    No toggles, no preview, no subtext. */
 .compose-b{max-width:760px;margin:0 auto;padding:0 0 18px;position:relative}
 .compose-b-form{position:relative}
-.compose-b-flap{height:248px;background:#8f1b24;color:#fff8e9;position:relative;padding:16px 18px;clip-path:polygon(0 0,100% 0,100% 72%,50% 100%,0 72%)}
+.compose-b-flap{height:132px;background:#8f1b24;color:#fff8e9;position:relative;padding:12px 14px;clip-path:polygon(0 0,100% 0,100% 82%,50% 100%,0 82%)}
 .compose-b-flap:before{content:"";position:absolute;inset:0;background:url("/doodle-wallpaper.svg");background-size:420px;opacity:.16;pointer-events:none}
 .compose-b-flaprow{position:relative;display:flex;align-items:center;gap:10px}
-.compose-b-iconbtn{min-width:44px;height:44px;padding:0 13px;border-radius:999px;border:1.5px solid #e0cda6;background:#fffdf7;color:#6b4a2f;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:13px;font-weight:800;white-space:nowrap;text-decoration:none;cursor:pointer;transition:transform .15s,background .15s,color .15s}
+.compose-b-iconbtn{min-width:40px;height:40px;padding:0 11px;border-radius:999px;border:1.5px solid #e0cda6;background:#fffdf7;color:#6b4a2f;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:13px;font-weight:800;white-space:nowrap;text-decoration:none;cursor:pointer;transition:transform .15s,background .15s,color .15s}
 .compose-b-iconbtn:active{transform:scale(.92)}
 .compose-b-iconbtn-light{background:transparent;border-color:rgba(255,248,233,.45);color:#fff8e9}
 .compose-b-iconbtn-light.is-on{background:#fff8e9;color:#8f1b24;border-color:#fff8e9}
@@ -3426,31 +3425,31 @@ body{background-image:url("/doodle-wallpaper.svg");background-size:420px 420px;b
 .compose-b-recipient input{flex:1;min-width:0;border:0;background:transparent;color:#fff8e9;font:inherit;font-weight:800;outline:0}
 .compose-b-recipient input::placeholder{color:rgba(255,248,233,.65)}
 .compose-b-themename{font-family:"Noto Serif Bengali",serif;font-weight:800;font-size:17px;color:#f6cf8f;white-space:nowrap}
-.compose-b-moderow{position:relative;display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
-.compose-b-stamp{position:absolute;top:118px;right:18px;z-index:3;display:flex;gap:4px;border:2px dashed #d9a05b;background:#fff;padding:4px;border-radius:7px;transform:rotate(3deg);box-shadow:0 10px 22px rgba(0,0,0,.3);cursor:pointer;transition:transform .15s}
+.compose-b-moderow{position:relative;display:flex;gap:7px;margin-top:10px;flex-wrap:nowrap}
+.compose-b-stamp{position:absolute;top:14px;right:16px;z-index:3;display:flex;gap:4px;border:2px dashed #d9a05b;background:#fff;padding:4px;border-radius:7px;transform:rotate(3deg);box-shadow:0 10px 22px rgba(0,0,0,.3);cursor:pointer;transition:transform .15s}
 .compose-b-stamp:active{transform:scale(.94) rotate(1deg)}
-.compose-b-stamp img{width:68px;height:88px;object-fit:contain;display:block}
-.compose-b-stamp img+img{width:52px}
-.compose-b-arc{position:relative;z-index:2;display:flex;gap:10px;overflow-x:auto;padding:6px 18px 10px;margin-top:-58px;scrollbar-width:none}
+.compose-b-stamp img{width:64px;height:80px;object-fit:contain;display:block}
+.compose-b-stamp img+img{width:38px}
+.compose-b-arc{position:relative;z-index:2;display:flex;gap:8px;overflow-x:auto;padding:4px 14px 6px;margin-top:-28px;scrollbar-width:none}
 .compose-b-arc::-webkit-scrollbar{display:none}
-.compose-b-chipwrap{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:3px;width:66px}
+.compose-b-chipwrap{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:2px;width:54px}
 .compose-b-chipwrap span{font-size:11px;font-weight:700;color:#6b4a2f;white-space:nowrap;max-width:66px;overflow:hidden;text-overflow:ellipsis}
-.compose-b-chip{width:56px;height:56px;border-radius:50%;border:2px solid;display:grid;place-items:center;position:relative;padding:0;cursor:pointer;box-shadow:0 6px 16px rgba(90,55,20,.2);transition:transform .15s,box-shadow .15s}
+.compose-b-chip{width:44px;height:44px;border-radius:50%;border:2px solid;display:grid;place-items:center;position:relative;padding:0;cursor:pointer;box-shadow:0 6px 16px rgba(90,55,20,.2);transition:transform .15s,box-shadow .15s}
 .compose-b-chip:active{transform:scale(.9)}
 .compose-b-chip.is-on{border:3px solid #a5232c;box-shadow:0 0 0 3px #f3d9c8,0 6px 14px rgba(90,55,20,.18)}
 .compose-b-chip.is-on:after{content:"";position:absolute;right:-1px;bottom:-1px;width:16px;height:16px;border-radius:50%;background:#a5232c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff8e9' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/10px no-repeat;border:2px solid #fffaf0}
 .compose-b-error{margin:10px 18px 0}
-.compose-b-paper{margin:8px 0 0;min-height:430px;padding:18px 24px 34px;border-top:1.5px solid;position:relative;transition:background .18s,color .18s,border-color .18s}
+.compose-b-paper{margin:4px 14px 0;min-height:300px;padding:20px 22px 30px;scroll-margin-top:12px;border:1px solid var(--letter-border);border-radius:10px;position:relative;transition:background .18s,color .18s,border-color .18s}
 .compose-b-subject{border:0;background:transparent;font:800 25px "Noto Serif Bengali",serif;outline:0;width:calc(100% - 92px)}
 .compose-b-subject::placeholder{opacity:.45}
 .compose-b-salut{font-size:21px;font-weight:700;margin-top:16px}
-.compose-b-body{width:100%;border:0;background:transparent;font-size:21px;line-height:1.65;outline:0;resize:vertical;min-height:170px;margin-top:8px}
+.compose-b-body{width:100%;border:0;background:transparent;font-size:20px;line-height:1.6;outline:0;resize:vertical;min-height:110px;margin-top:6px;scroll-margin-bottom:120px}
 .compose-b-body::placeholder{opacity:.45}
 .compose-b-sign{font-size:20px;font-weight:700}
 .compose-b-sign span{display:block}
 .compose-b-counter{position:absolute;right:16px;bottom:12px;font-size:12px;opacity:.55}
 .compose-b-draftstatus{color:var(--muted);font-size:13px;margin:8px 18px 0}
-.compose-b-send{position:sticky;bottom:calc(var(--bottom-nav-height) + 14px);z-index:5;display:flex;align-items:center;justify-content:center;gap:9px;width:calc(100% - 36px);height:58px;margin:14px 18px 0;border:0;border-radius:18px;background:#a5232c;color:#fff8e9;font-size:17px;font-weight:800;box-shadow:0 8px 20px rgba(165,35,44,.35);cursor:pointer;transition:transform .15s,opacity .15s}
+.compose-b-send{position:static;z-index:5;display:flex;align-items:center;justify-content:center;gap:9px;width:calc(100% - 36px);height:58px;margin:14px 18px 0;border:0;border-radius:18px;background:#a5232c;color:#fff8e9;font-size:17px;font-weight:800;box-shadow:0 8px 20px rgba(165,35,44,.35);cursor:pointer;transition:transform .15s,opacity .15s}
 .compose-b-send:active{transform:scale(.97)}
 .compose-b-send:disabled{opacity:.65}
 .compose-b-sheetwrap{position:fixed;inset:0;background:rgba(43,28,18,.45);display:flex;align-items:flex-end;justify-content:center;z-index:90}
@@ -3472,6 +3471,21 @@ body{background-image:url("/doodle-wallpaper.svg");background-size:420px 420px;b
 .compose-b-stampcard{min-width:0}
 .compose-b-stampcard img{max-width:100%}
 .compose-b-stamp img{height:auto;max-height:88px}
-.compose-b-paper{padding-bottom:96px}
-.compose-b-send{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--bottom-nav-height) + 14px);width:min(724px,calc(100% - 36px));margin:0}
-.compose-b-send:active{transform:translateX(-50%) scale(.97)}
+
+.compose-b-paper[data-theme-id="ruled"]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='38'%3E%3Cline x1='0' y1='37' x2='8' y2='37' stroke='%23C9D2E0' stroke-width='1'/%3E%3C/svg%3E");background-position:0 18px}
+.compose-b-paper[data-theme-id="inland"]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='38'%3E%3Cline x1='0' y1='37' x2='8' y2='37' stroke='%23B9CFE0' stroke-width='1'/%3E%3C/svg%3E");background-position:0 18px}
+.compose-b-paper[data-theme-id="torn"]{clip-path:polygon(1% .5%,12% 0,30% .6%,52% 0,74% .7%,92% .1%,99.4% 1.2%,99.8% 18%,99.2% 42%,99.9% 66%,99.3% 88%,98.8% 99.2%,84% 99.7%,60% 99.2%,38% 99.8%,16% 99.3%,1.2% 99.6%,.3% 86%,.8% 60%,.2% 34%,.7% 12%);border-radius:0}
+
+/* Brand feeling line (Karn 2027-01-02): one consistent beautiful
+   Bengali serif everywhere, with breathing room above and between
+   words. Galada at small size looked cramped and slanted here. */
+.brand-feeling-line{font-family:var(--font-serif-en),var(--font-serif-bn);font-size:16.5px;font-weight:600;line-height:1.8;letter-spacing:.01em;word-spacing:.09em}
+.footer-brand-feeling{display:block;margin-top:5px;padding-block:2px;color:var(--footer-ink);opacity:.9}
+.auth-feeling{margin:4px 0 18px;padding-block:2px}
+
+.compose-b-sign{text-align:end}
+.compose-b-signopts{display:flex;gap:7px;overflow-x:auto;padding:12px 2px 4px;scrollbar-width:none}
+.compose-b-signopts::-webkit-scrollbar{display:none}
+.compose-b-signopts button{flex:0 0 auto;min-height:40px;padding:7px 12px;border-radius:999px;border:1.5px solid var(--letter-border);background:transparent;color:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.compose-b-signopts button.is-on{background:var(--letter-accent);border-color:var(--letter-accent);color:#fff8e9}
+.compose-b-signcustom{width:100%;margin-top:8px;border:1.5px dashed var(--letter-border);border-radius:12px;background:transparent;padding:10px 12px;font-size:19px;text-align:end;outline:0;resize:none}

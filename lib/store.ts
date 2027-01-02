@@ -167,7 +167,7 @@ const mapProfile = (r: Row): Profile => ({
 });
 const mapLetter = (r: Row): Letter => ({
   id: r.id, visibility: r.visibility, senderId: r.sender_id, senderKey: r.sender_key,
-  recipientId: r.recipient_id, subject: r.subject ?? "", body: r.body, theme: r.theme, fontId: r.font_id ?? "galada", stampId: r.stamp_id ?? null, deviceModel: r.device_model ?? null, deletedFor: r.deleted_for ?? [],
+  recipientId: r.recipient_id, subject: r.subject ?? "", body: r.body, signOff: r.sign_off ?? null, theme: r.theme, fontId: r.font_id ?? "galada", stampId: r.stamp_id ?? null, deviceModel: r.device_model ?? null, deletedFor: r.deleted_for ?? [],
   identity: r.identity, replyAllowed: !!r.reply_allowed, allowHints: !!r.allow_hints, hintMeta: r.hint_meta ?? null, replayEnabled: !!r.replay_enabled,
   replayEvents: r.replay_events ?? [], shareToken: r.share_token, receiptToken: r.receipt_token,
   status: r.status, clientRequestId: r.client_request_id ?? null, tags: r.tags ?? [], views: Number(r.views ?? 0), shareCount: Number(r.shares ?? 0), readAt: isoOrNull(r.read_at),
@@ -559,12 +559,12 @@ export async function createLetter(letter: Letter): Promise<Letter> {
     d.letters.push(letter); return letter;
   });
   const rows = await q(
-    `INSERT INTO letters (id, visibility, sender_id, sender_key, recipient_id, subject, body, theme, font_id, stamp_id, deleted_for,
+    `INSERT INTO letters (id, visibility, sender_id, sender_key, recipient_id, subject, body, sign_off, theme, font_id, stamp_id, deleted_for,
        identity, reply_allowed, allow_hints, hint_meta, device_model, replay_enabled, replay_events, share_token, receipt_token, status, client_request_id, tags, views, read_at, created_at, updated_at)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15::jsonb,$16,$17,$18::jsonb,$19,$20,$21,$22,$23,0,NULL,now(),now())
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16::jsonb,$17,$18,$19::jsonb,$20,$21,$22,$23,$24,0,NULL,now(),now())
      ON CONFLICT DO NOTHING RETURNING *`,
     [letter.id, letter.visibility, letter.senderId, letter.senderKey, letter.recipientId, letter.subject,
-     letter.body, letter.theme, letter.fontId ?? "galada", letter.stampId ?? null, letter.deletedFor ?? [], letter.identity, letter.replyAllowed, letter.allowHints ?? false, letter.hintMeta ? JSON.stringify(letter.hintMeta) : null, letter.deviceModel ?? null, letter.replayEnabled,
+     letter.body, letter.signOff ?? null, letter.theme, letter.fontId ?? "galada", letter.stampId ?? null, letter.deletedFor ?? [], letter.identity, letter.replyAllowed, letter.allowHints ?? false, letter.hintMeta ? JSON.stringify(letter.hintMeta) : null, letter.deviceModel ?? null, letter.replayEnabled,
      JSON.stringify(letter.replayEvents), letter.shareToken, letter.receiptToken, letter.status, letter.clientRequestId ?? null, letter.tags]);
   if (rows[0]) return mapLetter(rows[0]);
   if (letter.clientRequestId) {
@@ -637,7 +637,7 @@ export async function updateLetter(id: string, patch: Partial<Letter>): Promise<
   });
   const cols: Record<string, string> = {
     status: "status", readAt: "read_at", subject: "subject", body: "body", theme: "theme",
-    fontId: "font_id", stampId: "stamp_id", views: "views", shareToken: "share_token", deletedFor: "deleted_for",
+    signOff: "sign_off", fontId: "font_id", stampId: "stamp_id", views: "views", shareToken: "share_token", deletedFor: "deleted_for",
     replyAllowed: "reply_allowed", allowHints: "allow_hints",
   };
   const sets: string[] = []; const params: unknown[] = [id];

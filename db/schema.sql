@@ -429,3 +429,5 @@ CREATE TABLE IF NOT EXISTS user_preferences (
 ALTER TABLE notifications DROP CONSTRAINT IF EXISTS notifications_kind_check;
 ALTER TABLE notifications ADD CONSTRAINT notifications_kind_check
   CHECK (kind IN ('letter', 'reply', 'comment', 'reaction', 'message', 'report', 'follow', 'comment_reaction'));
+
+ALTER TABLE letters ADD COLUMN IF NOT EXISTS sign_off TEXT;
