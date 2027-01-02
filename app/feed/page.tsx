@@ -240,7 +240,7 @@ export default function FeedPage() {
             placeholder={L(lang, "চিঠি খুঁজুন…", "Search letters…")} aria-label={L(lang, "চিঠি খুঁজুন", "Search letters")} />
         </label>
         <Link style={btn} className="feed-write" href="/compose?public=1">
-          <FeatherIcon size={18} />{L(lang, "চিঠি লিখুন", "Write")}
+          <FeatherIcon size={26} />{L(lang, "চিঠি লিখুন", "Write")}
         </Link>
       </div>
       <div className="feed-tabs" role="tablist" aria-label={L(lang, "চিঠির আসর", "Letter feed")}>
