@@ -1,7 +1,8 @@
 "use client";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, ChevronUp, Copy, Check, Mail, MailOpen, QrCode, Settings, Share2 } from "lucide-react";
+import { ChevronDown, ChevronUp, Copy, Check, QrCode, Settings, Share2 } from "lucide-react";
+import { PostBoxMenuIcon } from "@/components/BengaliMenuIcons";
 import ShareSheet from "@/components/ShareSheet";
 import { AvatarDisplay } from "@/components/PresetAvatar";
 import { Stamp } from "@/components/Stamp";
@@ -131,7 +132,7 @@ export default function MailboxPage() {
     return (
       <article key={String(l.id)} className="stamp-row" data-unread={unreadRow ? "true" : "false"}>
         <div className="stamp-thumb" style={{ background: l.stampId ? "#FFFCF2" : theme.accent }} aria-hidden="true">
-          {l.stampId ? <StampImage stampId={l.stampId} size={52} lang={lang} /> : <>{unreadRow ? <Mail size={26} /> : <MailOpen size={26} />}<span className="stamp-thumb-price">LETTER<br />SHARE</span></>}
+          {l.stampId ? <StampImage stampId={l.stampId} size={52} lang={lang} /> : <><PostBoxMenuIcon size={26} /><span className="stamp-thumb-price">LETTER<br />SHARE</span></>}
         </div>
         <div className="stamp-row-main">
           <Link href={href}>
@@ -192,7 +193,7 @@ export default function MailboxPage() {
               </h2>            </div>
             {unread > 0 && (
               <button type="button" className="unread-hero-btn mailbox-hero-action" onClick={readThem}>
-                <MailOpen size={19} aria-hidden="true" />
+                <PostBoxMenuIcon size={19} />
                 {L(lang, "পড়ুন", "Read them")}
               </button>
             )}

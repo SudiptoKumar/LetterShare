@@ -10,6 +10,7 @@ import { canonicalOrigin } from "@/lib/site";
 import { normalizeDeviceModel } from "@/lib/device-models";
 import { THEMES, getTheme } from "@/lib/themes";
 import { SendFeatherIcon } from "@/components/FeatherIcon";
+import { PostBoxMenuIcon } from "@/components/BengaliMenuIcons";
 import { STAMPS, bnDigits, getStamp } from "@/lib/stamps";
 import {
   diffEvents, ensureFinal, replayDuration,
@@ -28,7 +29,7 @@ const FONT_FAMILY = "'Galada','Noto Serif Bengali',cursive";
 
 // Theme circle designs, exact icon paths from the approved preview.
 const THEME_ICONS: Record<string, React.ReactNode> = {
-  classic: <><rect x="3" y="6" width="18" height="12" rx="2" /><path d="m3 7 9 6 9-6" /></>,
+  classic: <><path d="M5 21V9.5A4.5 4.5 0 0 1 9.5 5h5A4.5 4.5 0 0 1 19 9.5V21" /><path d="M3.5 21h17M7.5 10.5h9" /><path d="m12 13.2 2.2 2.3-2.2 2.3-2.2-2.3Z" /><circle cx="12" cy="15.5" r=".7" fill="currentColor" stroke="none" /></>,
   alpana: <path d="M12 20c-5 0-8.5-3-9.5-7.5C5.5 12 8 13 9.7 15 9 11.5 9.7 7.5 12 4c2.3 3.5 3 7.5 2.3 11C16 13 18.5 12 21.5 12.5 20.5 17 17 20 12 20Z" />,
   shapla: <><path d="M12 14c-2.2-2.8-2.2-6.5 0-10 2.2 3.5 2.2 7.2 0 10Z" /><path d="M12 14c-3.5-.4-6-2.4-7-5.5 3-.3 5.5.8 7 3.5 1.5-2.7 4-3.8 7-3.5-1 3.1-3.5 5.1-7 5.5Z" /><path d="M3 19c2-1.4 4-1.4 6 0s4 1.4 6 0 4-1.4 6 0" /></>,
   monsoon: <><path d="M7 15a4.5 4.5 0 1 1 .8-8.9A5.5 5.5 0 0 1 18.5 8 3.8 3.8 0 0 1 17.5 15Z" /><path d="M8 18l-1 3M12.5 18l-1 3M17 18l-1 3" /></>,
@@ -55,21 +56,6 @@ function Icon({ children, size = 22 }: { children: React.ReactNode; size?: numbe
     </svg>
   );
 }
-
-// Letter-related send icon: sealed envelope with a feather quill.
-function SendLetterIcon() {
-  return (
-    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-      <rect x="2.5" y="6" width="15" height="12" rx="2" />
-      <path d="m3 7.5 7 5 7-5" />
-      <circle cx="10" cy="14.5" r="2.1" fill="currentColor" stroke="none" />
-      <path d="M21.5 2.5c-3.2.3-5.6 2.2-6.7 5.2l-1.6 4.4 4.4-1.6c3-1.1 4.9-3.5 5.2-6.7Z" />
-      <path d="M13.2 12.1 19 6.3" />
-    </svg>
-  );
-}
-
 
 const SALUTATIONS = [
   ["প্রিয় তুমি,", "Dear you,"],
@@ -368,7 +354,7 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
     return (
       <main style={{ ...wrap, maxWidth: 720 }}>
         <div style={{ ...card, textAlign: "center", padding: "44px 24px" }}>
-          <div aria-hidden style={{ fontSize: 44 }}>✉</div>
+          <div aria-hidden style={{ display: "flex", justifyContent: "center", color: C.primary }}><PostBoxMenuIcon size={52} /></div>
           <h1 style={{ fontSize: 28, margin: "10px 0 8px" }}>{L(lang, "চিঠি পৌঁছেছে", "Your letter is on its way")}</h1>
           <p style={{ color: C.muted, lineHeight: 1.7 }}>
             {isPublic ? L(lang, "আপনার পাবলিক চিঠি প্রকাশিত হয়েছে।", "Your public letter is published.")
@@ -403,7 +389,7 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
               {L(lang, "ফিরুন", "Back")}
             </Link>
             <div className="compose-b-recipient">
-              <i aria-hidden="true">{isPublic ? "✉" : recipientInitial}</i>
+              <i aria-hidden="true">{isPublic ? <PostBoxMenuIcon size={22} /> : recipientInitial}</i>
               {isPublic ? (
                 <span>{L(lang, "পাবলিক চিঠি", "Public letter")}</span>
               ) : (

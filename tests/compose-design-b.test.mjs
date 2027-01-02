@@ -12,7 +12,8 @@ test("compose Design B envelope flap, no toggles, defaults on for all", () => {
   assert.match(compose, /compose-b-flap/);
   assert.match(compose, /compose-b-arc/);
   assert.match(compose, /compose-b-paper/);
-  assert.match(compose, /SendLetterIcon/);
+  assert.match(compose, /SendFeatherIcon/);
+  assert.match(compose, /PostBoxMenuIcon/);
   assert.doesNotMatch(compose, /<Toggle/);
   assert.doesNotMatch(compose, /TemplatePicker|StampPicker|LetterPaper|ReplayPlayer/);
   assert.doesNotMatch(compose, /প্রিভিউ|Preview/);
