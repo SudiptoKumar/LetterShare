@@ -256,7 +256,7 @@ export function renderAuthEmail(opts: {
 </td></tr>
 <tr><td><img src="${asset("jamdani-footer.png")}" width="100%" alt="" style="display:block;width:100%;height:auto;border:0;"></td></tr>
 <tr><td align="center" bgcolor="#5C2418" style="background:#5C2418;border-radius:0 0 12px 12px;padding:18px 20px 20px 20px;">
-<div style="font-family:${hand};font-size:21px;line-height:1.5;color:#FFF8E9;">দূরত্ব থাকুক, অনুভূতি নয়।</div>
+<div style="font-family:${serif};font-size:19px;font-weight:bold;line-height:1.85;letter-spacing:.01em;word-spacing:.09em;padding:4px 0 2px;color:#FFF8E9;">দূরত্ব থাকুক, অনুভূতি নয়।</div>
 <div style="font-family:Arial,sans-serif;font-size:12px;color:#E8D7B9;padding-top:5px;">Letter Share &#183; হৃদয়ের ডাকঘর &#183; ${esc(origin.replace(/^https?:\/\//, ""))}</div>
 </td></tr>
 </table>

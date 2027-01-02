@@ -231,7 +231,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <span className="footer-brand-subtitle" lang="bn">{t("brand.subtitle")}</span>
               </span>
               <span className="footer-brand-tagline" style={{ display: "block", marginTop: 3, color: "var(--footer-ink)", fontFamily: "var(--font-serif-bn)", fontSize: 15, lineHeight: 1.55, opacity: .92 }}>{t("brand.tagline")}</span>
-              <span className="footer-brand-feeling" style={{ display: "block", color: "var(--footer-ink)", fontFamily: "var(--font-galada)", fontSize: 16, lineHeight: 1.55, opacity: .82 }}>{t("brand.footerLine")}</span>
+              <span className="footer-brand-feeling brand-feeling-line">{t("brand.footerLine")}</span>
             </span>
           </Link>
           <nav aria-label={t("nav.menu")} className="footer-links footer-links-minimal">
