@@ -11,7 +11,7 @@ import {
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/AppShell";
 import { LangProvider } from "@/lib/i18n";
-import { siteOrigin } from "@/lib/site";
+import { OG_CARD_VERSION, siteOrigin } from "@/lib/site";
 import "./globals.css";
 
 const notoSerifBengali = Noto_Serif_Bengali({
@@ -94,6 +94,13 @@ export const metadata: Metadata = {
     description: "কিছু কথা চিঠিতেই সুন্দর।",
     type: "website",
     url: "/",
+    images: [`/opengraph-image?v=${OG_CARD_VERSION}`],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Letter Share · হৃদয়ের ডাকঘর",
+    description: "কিছু কথা চিঠিতেই সুন্দর।",
+    images: [`/twitter-image?v=${OG_CARD_VERSION}`],
   },
 };
 
