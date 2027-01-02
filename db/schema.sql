@@ -166,7 +166,7 @@ CREATE TABLE IF NOT EXISTS reactions (
   id         TEXT PRIMARY KEY,
   letter_id  TEXT NOT NULL REFERENCES letters (id) ON DELETE CASCADE,
   user_id    TEXT NOT NULL REFERENCES "user" (id) ON DELETE CASCADE,
-  kind       TEXT NOT NULL CHECK (kind IN ('like', 'love', 'care', 'haha', 'wow', 'sad', 'angry')),
+  kind       TEXT NOT NULL CHECK (kind IN ('like', 'love', 'care', 'wow', 'sad', 'touched', 'nostalgic')),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   UNIQUE (letter_id, user_id)
 );
@@ -399,7 +399,7 @@ CREATE TABLE IF NOT EXISTS comment_reactions (
   id         TEXT PRIMARY KEY,
   comment_id TEXT NOT NULL REFERENCES comments (id) ON DELETE CASCADE,
   user_id    TEXT NOT NULL REFERENCES "user" (id) ON DELETE CASCADE,
-  kind       TEXT NOT NULL CHECK (kind IN ('like', 'love', 'care', 'haha', 'wow', 'sad', 'angry')),
+  kind       TEXT NOT NULL CHECK (kind IN ('like', 'love', 'care', 'wow', 'sad', 'touched', 'nostalgic')),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   UNIQUE (comment_id, user_id)
 );
