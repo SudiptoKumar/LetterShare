@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { Mailbox } from "lucide-react";
+import { PostBoxMenuIcon } from "@/components/BengaliMenuIcons";
 import { Envelope } from "@/components/Envelope";
 import { LetterPaper } from "@/components/LetterPaper";
 import { Postmark } from "@/components/Postcard";
@@ -28,7 +28,7 @@ export default function HomePage() {
             <FeatherIcon size={32} />{t("home.ctaWrite")}
           </Link>
           <Link href="/mailbox" className="btn btn-parchment">
-            <Mailbox size={19} aria-hidden="true" />{t("home.ctaMailbox")}
+            <PostBoxMenuIcon size={19} />{t("home.ctaMailbox")}
           </Link>
         </div>
       </section>

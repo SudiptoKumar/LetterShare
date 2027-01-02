@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Home,
-  Mailbox,
   Menu,
   MessageCircle,
   Moon,
@@ -32,7 +31,7 @@ import {
 import { useMe } from "./screens/ui";
 
 const NAV = [
-  { href: "/mailbox", key: "nav.mailbox", Icon: Mailbox },
+  { href: "/mailbox", key: "nav.mailbox", Icon: PostBoxMenuIcon },
   { href: "/feed", key: "nav.feed", Icon: Newspaper },
   { href: "/compose", key: "nav.write", Icon: FeatherIcon },
   { href: "/people", key: "nav.people", Icon: Users },
@@ -54,7 +53,7 @@ const BOTTOM_NAV = [
   { href: "/", key: "nav.home", Icon: Home },
   { href: "/feed", key: "nav.feed", Icon: Newspaper },
   { href: "/compose", key: "nav.write", Icon: FeatherIcon },
-  { href: "/mailbox", key: "nav.mailbox", Icon: Mailbox },
+  { href: "/mailbox", key: "nav.mailbox", Icon: PostBoxMenuIcon },
   { href: "/profile", key: "nav.profile", Icon: UserRound },
 ];
 

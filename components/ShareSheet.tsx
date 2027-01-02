@@ -6,11 +6,11 @@ import {
   Check,
   Copy,
   ImageDown,
-  Mail,
   MoreHorizontal,
   QrCode,
   RectangleVertical,
 } from "lucide-react";
+import { PostBoxMenuIcon } from "./BengaliMenuIcons";
 import {
   FacebookIcon, InstagramIcon, MessengerIcon, TelegramIcon, WhatsAppIcon, XIcon,
 } from "./SocialIcons";
@@ -704,7 +704,7 @@ export function ShareSheet({
           <a key={key} className="share-icon-option" href={href} aria-label={label} title={label} onClick={() => onShared?.(key)}
             target={key === "email" || key === "messenger" ? undefined : "_blank"}
             rel="noopener noreferrer">
-            <span className="share-icon-circle">{Icon ? <Icon size={26} /> : <Mail size={24} aria-hidden="true" />}</span>
+            <span className="share-icon-circle">{Icon ? <Icon size={26} /> : <PostBoxMenuIcon size={24} />}</span>
           </a>
         ))}
         <button type="button" className="share-icon-option" aria-label={t("share.copyLink")} title={t("share.copyLink")}
