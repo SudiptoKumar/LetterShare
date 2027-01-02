@@ -5,7 +5,7 @@ export type Visibility = "private" | "public";
 export type Identity = "anonymous" | "visible";
 export type LetterStatus = "draft" | "delivered" | "published" | "hidden" | "deleted";
 export type ReportStatus = "open" | "resolved" | "dismissed";
-export type ReactionKind = "love" | "like" | "sad" | "wow";
+export type ReactionKind = "like" | "love" | "care" | "haha" | "wow" | "sad" | "angry";
 
 export const LETTER_THEMES = [
   "classic","inland","alpana","shapla","monsoon","midnight","love","ruled","torn","airmail","cream","yellow","eid","birthday","thanks","sorry","congrats",

@@ -7,8 +7,10 @@ import { AvatarDisplay } from "@/components/PresetAvatar";
 import { StampPicker, StampImage } from "@/components/StampPicker";
 import { HintCard } from "@/components/HintCard";
 import ShareSheet, { createStoryCardBlob, downloadBlob } from "@/components/ShareSheet";
-import { Bookmark, Eye, Flag, Heart, HeartHandshake, ImagePlus, MessageCircle, Share2, Star, ThumbsUp } from "lucide-react";
+import { Bookmark, Eye, Flag, Heart, ImagePlus, MessageCircle, Share2 } from "lucide-react";
 import FollowButton from "@/components/FollowButton";
+import ReactionButton from "@/components/ReactionButton";
+import { REACTIONS } from "@/lib/reactions";
 import { useLang } from "@/lib/i18n";
 import { api, btn, btnGhost, card, chip, input, label, narrow, C, L, ErrorBox, Empty, SignInPrompt, pickArray, pickObj, senderLabel, useMe, fmtDate, AnyRec, themeFromApi } from "@/components/screens/ui";
 import { canonicalOrigin } from "@/lib/site";
@@ -92,15 +94,13 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
       return res;
     } catch (e: any) { setError(e.message); return null; } finally { setBusy(""); }
   }
-  async function onReact(kind: string) {
+  async function onReact(kind: string, desired: boolean) {
     if (!isPublishedPublic) return;
     if (!me) { setNotice(L(lang, "রিঅ্যাক্ট করতে সাইন ইন করুন।", "Sign in to react.")); return; }
-    const desired = !myReactions.includes(kind);
     const res = await act("reaction", { kind, desired });
     if (res) {
       if (res.reactionCounts) setCounts(res.reactionCounts);
-      setMyReactions(Array.isArray(res.myReactions) ? res.myReactions
-        : res.active ? [...new Set([...myReactions, kind])] : myReactions.filter((k) => k !== kind));
+      setMyReactions(Array.isArray(res.myReactions) ? res.myReactions : desired ? [kind] : []);
     }
   }
   async function onSave() {
@@ -175,13 +175,7 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
   const anonymous = letter?.anonymous || letter?.isAnonymous || letter?.identity === "anonymous";
   const author = !anonymous ? (letter?.sender || letter?.author || null) : null;
   const authorName = author?.displayName || author?.username || senderLabel(letter || {}, lang);
-  const reactionTotal = ["love", "like", "sad", "wow"].reduce((sum, k) => sum + Number(counts[k] || 0), 0);
-  const REACTIONS = [
-    { kind: "love", Icon: Heart, bn: "ভালোবাসা", en: "Love" },
-    { kind: "like", Icon: ThumbsUp, bn: "পছন্দ", en: "Like" },
-    { kind: "sad", Icon: HeartHandshake, bn: "যত্ন", en: "Care" },
-    { kind: "wow", Icon: Star, bn: "অবাক", en: "Wow" },
-  ];
+  const reactionTotal = REACTIONS.reduce((sum, r) => sum + Number(counts[r.kind] || 0), 0);
 
   return (
     <>
@@ -247,16 +241,9 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
               {Number(letter.views || 0) > 0 && <span><Eye size={15} aria-hidden="true" />{Number(letter.views || 0)} {L(lang, "বার পড়া", "reads")}</span>}
             </div>
             {isPublishedPublic && (<>
-            <div className="feed-reactions" role="group" aria-label={L(lang, "রিঅ্যাকশন", "Reactions")}>
-              {REACTIONS.map(({ kind, Icon, bn, en }) => (
-                <button key={kind} type="button" className="feed-action feed-reaction"
-                  aria-pressed={myReactions.includes(kind)} disabled={busy === "reaction"}
-                  aria-label={`${L(lang, bn, en)} ${counts[kind] || 0}`} onClick={() => onReact(kind)}>
-                  <Icon size={18} aria-hidden="true" /><span className="feed-action-label">{L(lang, bn, en)}</span>{(counts[kind] || 0) > 0 && <strong>{counts[kind]}</strong>}
-                </button>
-              ))}
-            </div>
-            <div className="feed-actions" aria-label={L(lang, "চিঠির কাজ", "Letter actions")}>
+            <div className="feed-actions letter-actions" aria-label={L(lang, "চিঠির কাজ", "Letter actions")}>
+              <ReactionButton lang={lang} counts={counts} mine={myReactions}
+                pending={busy === "reaction"} onReact={onReact} />
               {isPublic && (
                 <a className="feed-action feed-icon-action" href="#letter-comments" title={L(lang, "মন্তব্য", "Comments")} aria-label={`${L(lang, "মন্তব্য", "Comments")}${comments.length ? ` ${comments.length}` : ""}`}>
                   <MessageCircle size={18} aria-hidden="true" /><span className="feed-action-label">{L(lang, "মন্তব্য", "Comments")}</span>{comments.length ? <strong>{comments.length}</strong> : null}

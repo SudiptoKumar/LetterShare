@@ -754,13 +754,14 @@ export async function listCommentReactions(letterId: string): Promise<CommentRea
 /** Idempotent desired-state comment reaction, same rule as letter reactions. */
 export async function setCommentReaction(commentId: string, userId: string, kind: ReactionKind, active: boolean): Promise<{ active: boolean }> {
   if (isLocal()) return mutate((d) => {
-    const i = d.commentReactions.findIndex((r) => r.commentId === commentId && r.userId === userId && r.kind === kind);
-    if (active && i < 0) d.commentReactions.push({ id: newId(), commentId, userId, kind, createdAt: nowIso() });
-    if (!active && i >= 0) d.commentReactions.splice(i, 1);
+    // Facebook rule: one reaction per person. Choosing a new emoji
+    // replaces the old one; choosing the same one removes it.
+    d.commentReactions = d.commentReactions.filter((r) => !(r.commentId === commentId && r.userId === userId && (active || r.kind === kind)));
+    if (active) d.commentReactions.push({ id: newId(), commentId, userId, kind, createdAt: nowIso() });
     return { active };
   });
   if (active) await q(`INSERT INTO comment_reactions (id, comment_id, user_id, kind, created_at) VALUES ($1,$2,$3,$4,now())
-           ON CONFLICT (comment_id, user_id, kind) DO NOTHING`, [newId(), commentId, userId, kind]);
+           ON CONFLICT (comment_id, user_id) DO UPDATE SET kind=EXCLUDED.kind, created_at=now()`, [newId(), commentId, userId, kind]);
   else await q(`DELETE FROM comment_reactions WHERE comment_id=$1 AND user_id=$2 AND kind=$3`, [commentId, userId, kind]);
   return { active };
 }
@@ -851,13 +852,14 @@ export async function listReactions(letterId: string): Promise<Reaction[]> {
 /** Idempotent desired-state reaction: repeating the same request is a no-op. */
 export async function setReaction(letterId: string, userId: string, kind: ReactionKind, active: boolean): Promise<{ active: boolean }> {
   if (isLocal()) return mutate((d) => {
-    const i = d.reactions.findIndex((r) => r.letterId === letterId && r.userId === userId && r.kind === kind);
-    if (active && i < 0) d.reactions.push({ id: newId(), letterId, userId, kind, createdAt: nowIso() });
-    if (!active && i >= 0) d.reactions.splice(i, 1);
+    // Facebook rule: one reaction per person. Choosing a new emoji
+    // replaces the old one; choosing the same one removes it.
+    d.reactions = d.reactions.filter((r) => !(r.letterId === letterId && r.userId === userId && (active || r.kind === kind)));
+    if (active) d.reactions.push({ id: newId(), letterId, userId, kind, createdAt: nowIso() });
     return { active };
   });
   if (active) await q(`INSERT INTO reactions (id, letter_id, user_id, kind, created_at) VALUES ($1,$2,$3,$4,now())
-           ON CONFLICT (letter_id, user_id, kind) DO NOTHING`, [newId(), letterId, userId, kind]);
+           ON CONFLICT (letter_id, user_id) DO UPDATE SET kind=EXCLUDED.kind, created_at=now()`, [newId(), letterId, userId, kind]);
   else await q(`DELETE FROM reactions WHERE letter_id=$1 AND user_id=$2 AND kind=$3`, [letterId, userId, kind]);
   return { active };
 }

@@ -1,7 +1,7 @@
 "use client";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Bookmark, Eye, Heart, HeartHandshake, MessageCircle, Search, Share2, Star, ThumbsUp } from "lucide-react";
+import { Bookmark, Eye, MessageCircle, Search, Share2 } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { LetterPaper } from "@/components/LetterPaper";
 import { FeatherIcon } from "@/components/FeatherIcon";
@@ -9,6 +9,7 @@ import { AvatarDisplay } from "@/components/PresetAvatar";
 import ShareSheet from "@/components/ShareSheet";
 import CommentThread from "@/components/CommentThread";
 import FollowButton from "@/components/FollowButton";
+import ReactionButton from "@/components/ReactionButton";
 import { api, btn, wrap, L, ErrorBox, Empty, PageHead, pickArray, fmtDate, AnyRec } from "@/components/screens/ui";
 import { canonicalOrigin } from "@/lib/site";
 import { profileBioPreview } from "@/lib/profile";
@@ -27,13 +28,6 @@ function timeAgo(v: string | number | undefined, lang: string): string {
   return fmtDate(v, lang);
 }
 
-const REACTIONS = [
-  { kind: "love", Icon: Heart, bn: "ভালোবাসা", en: "Love" },
-  { kind: "like", Icon: ThumbsUp, bn: "পছন্দ", en: "Like" },
-  { kind: "sad", Icon: HeartHandshake, bn: "যত্ন", en: "Care" },
-  { kind: "wow", Icon: Star, bn: "অবাক", en: "Wow" },
-];
-
 function FeedCard({ letter, lang, signedIn, meUsername }: { letter: AnyRec; lang: string; signedIn: boolean; meUsername?: string }) {
   const [counts, setCounts] = useState<Record<string, number>>(letter.reactionCounts || {});
   const [mine, setMine] = useState<string[]>(letter.myReactions || []);
@@ -43,7 +37,6 @@ function FeedCard({ letter, lang, signedIn, meUsername }: { letter: AnyRec; lang
   const [open, setOpen] = useState(false);
   const [comments, setComments] = useState<AnyRec[] | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
-  const [showMoreReactions, setShowMoreReactions] = useState(false);
   const [notice, setNotice] = useState("");
   const [commentError, setCommentError] = useState("");
   const [pendingReactions, setPendingReactions] = useState<string[]>([]);
@@ -52,8 +45,6 @@ function FeedCard({ letter, lang, signedIn, meUsername }: { letter: AnyRec; lang
   // Synchronous guards: state updates are async, so a fast double tap could
   // otherwise fire two toggles before the disabled state renders.
   const inFlight = useRef<Set<string>>(new Set());
-  const reactionHoldTimer = useRef<number | null>(null);
-  const reactionHoldTriggered = useRef(false);
   const url = typeof window !== "undefined" ? `${canonicalOrigin(window.location.origin)}/letters/${letter.id}` : `/letters/${letter.id}`;
   const author = letter.sender || letter.author || null;
   const authorName = author?.displayName || author?.username || L(lang, "বেনামী প্রেরক", "Anonymous sender");
@@ -63,21 +54,18 @@ function FeedCard({ letter, lang, signedIn, meUsername }: { letter: AnyRec; lang
   }
   // Desired-state toggles: we send the state we want, never a blind flip, so
   // a retry or double tap can never toggle twice and end up back at start.
-  async function react(kind: string) {
+  async function react(kind: string, desired: boolean) {
     if (!signedIn) { setNotice(L(lang, "রিঅ্যাক্ট করতে সাইন ইন করুন।", "Sign in to react.")); return; }
-    const key = `reaction:${kind}`;
+    const key = "reaction";
     if (inFlight.current.has(key)) return;
     inFlight.current.add(key);
-    setPendingReactions((p) => [...p, kind]); setNotice("");
-    const desired = !mine.includes(kind);
+    setPendingReactions([kind]); setNotice("");
     try {
       const d = await act({ action: "reaction", kind, desired });
-      const active = typeof d?.active === "boolean" ? d.active : desired;
       if (d?.reactionCounts) setCounts(d.reactionCounts);
-      else setCounts((c) => ({ ...c, [kind]: Math.max(0, (c[kind] || 0) + (active === mine.includes(kind) ? 0 : active ? 1 : -1)) }));
-      setMine((m) => active ? [...new Set([...m, kind])] : m.filter((k) => k !== kind));
+      setMine(Array.isArray(d?.myReactions) ? d.myReactions : desired ? [kind] : []);
     } catch (e: any) { setNotice(e.message); }
-    finally { inFlight.current.delete(key); setPendingReactions((p) => p.filter((k) => k !== kind)); }
+    finally { inFlight.current.delete(key); setPendingReactions([]); }
   }
   async function toggleSave() {
     if (!signedIn) { setNotice(L(lang, "সংরক্ষণ করতে সাইন ইন করুন।", "Sign in to save.")); return; }
@@ -110,27 +98,6 @@ function FeedCard({ letter, lang, signedIn, meUsername }: { letter: AnyRec; lang
   async function reactComment(commentId: string, kind: string, desired: boolean) {
     return act({ action: "comment-reaction", commentId, kind, desired });
   }
-  function clearReactionHold() {
-    if (reactionHoldTimer.current !== null) {
-      window.clearTimeout(reactionHoldTimer.current);
-      reactionHoldTimer.current = null;
-    }
-  }
-  function startReactionHold() {
-    clearReactionHold();
-    reactionHoldTriggered.current = false;
-    reactionHoldTimer.current = window.setTimeout(() => {
-      reactionHoldTriggered.current = true;
-      setShowMoreReactions(true);
-    }, 450);
-  }
-  function choosePrimaryReaction() {
-    if (reactionHoldTriggered.current) {
-      reactionHoldTriggered.current = false;
-      return;
-    }
-    void react(mine[0] || "love");
-  }
   function toggleShare() {
     // Opening the sheet is not sharing; the saved counter only moves in
     // recordShare, after an actual share/copy/channel/card action.
@@ -143,10 +110,7 @@ function FeedCard({ letter, lang, signedIn, meUsername }: { letter: AnyRec; lang
     } catch { /* count stays at the last saved total; never fake it */ }
   }
 
-  const reactionTotal = REACTIONS.reduce((sum, r) => sum + (counts[r.kind] || 0), 0);
   const isOwn = !!author?.username && author.username === meUsername;
-  const primaryReaction = REACTIONS.find((r) => r.kind === (mine[0] || "love")) || REACTIONS[0];
-  const PrimaryIcon = primaryReaction.Icon;
 
   return (
     <article className="feed-card">
@@ -186,27 +150,8 @@ function FeedCard({ letter, lang, signedIn, meUsername }: { letter: AnyRec; lang
       </div>
 
       <div className="feed-actions feed-primary-actions" role="group" aria-label={L(lang, "পোস্টের কাজ", "Post actions")}>
-        <button type="button" className={`feed-action feed-primary-action${mine.length ? " is-selected" : ""}`}
-          title={L(lang, "রিঅ্যাক্ট করতে চাপুন, আরও রিঅ্যাকশন দেখতে ধরে রাখুন বা নিচের তীর চাপুন", "Tap to react, hold or press Arrow Down for more reactions")}
-          aria-label={`${L(lang, "রিঅ্যাকশন", "Reaction")} ${reactionTotal}`}
-          aria-expanded={showMoreReactions}
-          aria-haspopup="menu"
-          aria-busy={pendingReactions.includes(primaryReaction.kind)}
-          disabled={pendingReactions.includes(primaryReaction.kind)}
-          onPointerDown={startReactionHold}
-          onPointerUp={clearReactionHold}
-          onPointerLeave={clearReactionHold}
-          onPointerCancel={clearReactionHold}
-          onKeyDown={(e) => {
-            if (e.key === "ArrowDown" || e.key === "ContextMenu") {
-              e.preventDefault();
-              setShowMoreReactions((openNow) => !openNow);
-            } else if (e.key === "Escape") setShowMoreReactions(false);
-          }}
-          onClick={choosePrimaryReaction}>
-          <PrimaryIcon size={19} aria-hidden="true" fill={mine.length ? "currentColor" : "none"} />
-          {reactionTotal > 0 && <strong>{reactionTotal}</strong>}
-        </button>
+        <ReactionButton lang={lang} counts={counts} mine={mine}
+          pending={pendingReactions.length > 0} onReact={react} />
         <button type="button" className="feed-action feed-primary-action"
           title={L(lang, "মন্তব্য", "Comments")}
           aria-label={`${L(lang, "মন্তব্য", "Comments")} ${commentCount}`}
@@ -227,18 +172,6 @@ function FeedCard({ letter, lang, signedIn, meUsername }: { letter: AnyRec; lang
         </button>
       </div>
 
-      {showMoreReactions && (
-        <div className="feed-reaction-menu feed-reactions" role="menu" aria-label={L(lang, "আরও রিঅ্যাকশন", "More reactions")}>
-          {REACTIONS.map(({ kind, Icon, bn, en }) => (
-            <button key={kind} type="button" role="menuitem" className="feed-action feed-reaction-choice"
-              aria-busy={pendingReactions.includes(kind)}
-              disabled={pendingReactions.includes(kind)} onClick={() => { setShowMoreReactions(false); void react(kind); }}>
-              <Icon size={17} aria-hidden="true" fill={mine.includes(kind) ? "currentColor" : "none"} />
-              <span className="feed-action-label">{L(lang, bn, en)}</span>{(counts[kind] || 0) > 0 && <strong>{counts[kind]}</strong>}
-            </button>
-          ))}
-        </div>
-      )}
 
       {shareOpen && (
         <ShareSheet title={letter.subject || "Letter Share"} text={L(lang, "Letter Share-এ একটি চিঠি", "A letter on Letter Share")}

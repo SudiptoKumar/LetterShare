@@ -1,20 +1,14 @@
 "use client";
 import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Frown, Heart, Reply, Send, Smile, Sparkles } from "lucide-react";
+import { Reply, Send } from "lucide-react";
 import { AvatarDisplay } from "@/components/PresetAvatar";
 import { btn, input, L, fmtDate, type AnyRec } from "@/components/screens/ui";
+import ReactionButton from "@/components/ReactionButton";
 
 function newRequestId(): string {
   return globalThis.crypto?.randomUUID?.() ?? `req-${Date.now()}-${Math.floor(Math.random() * 1e9)}`;
 }
-
-const KINDS = [
-  { kind: "love", Icon: Heart, bn: "ভালোবাসা", en: "Love" },
-  { kind: "like", Icon: Smile, bn: "পছন্দ", en: "Like" },
-  { kind: "sad", Icon: Frown, bn: "যত্ন", en: "Care" },
-  { kind: "wow", Icon: Sparkles, bn: "অবাক", en: "Wow" },
-];
 
 /**
  * Comment thread with replies and reactions. Every write is desired-state
@@ -78,12 +72,11 @@ export default function CommentThread({ comments, setComments, signedIn, lang, p
     } finally { setPending(""); }
   }
 
-  async function onReact(c: AnyRec, kind: string) {
+  async function onReact(c: AnyRec, kind: string, desired: boolean) {
     if (!signedIn) { setError(L(lang, "রিঅ্যাক্ট করতে সাইন ইন করুন।", "Sign in to react.")); return; }
-    const key = `react:${c.id}:${kind}`;
+    const key = `react:${c.id}`;
     if (pending === key) return;
     setPending(key); setError("");
-    const desired = !(c.myReactions || []).includes(kind);
     try {
       const d = await react(String(c.id), kind, desired);
       setComments(comments.map((x) => String(x.id) === String(c.id)
@@ -134,17 +127,9 @@ export default function CommentThread({ comments, setComments, signedIn, lang, p
               </span>
               <p style={{ margin: "3px 0 0", lineHeight: 1.6 }}>{c.body}</p>
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 6 }}>
-                {KINDS.map(({ kind, Icon, bn, en }) => {
-                  const active = (c.myReactions || []).includes(kind);
-                  const count = c.reactionCounts?.[kind] || 0;
-                  return (
-                    <button key={kind} type="button" className="feed-action comment-reaction" aria-pressed={active}
-                      disabled={pending === `react:${c.id}:${kind}`}
-                      aria-label={`${L(lang, bn, en)} ${count}`} onClick={() => onReact(c, kind)}>
-                      <Icon size={15} aria-hidden="true" /><span className="feed-action-label">{L(lang, bn, en)}</span>{count ? ` ${count}` : ""}
-                    </button>
-                  );
-                })}
+                <ReactionButton compact lang={lang} counts={c.reactionCounts || {}}
+                  mine={c.myReactions || []} pending={pending === `react:${c.id}`}
+                  onReact={(kind, desired) => onReact(c, kind, desired)} />
                 <button type="button" className="feed-action" aria-expanded={replyTo === String(c.id)}
                   onClick={() => { setReplyTo(replyTo === String(c.id) ? null : String(c.id)); setReplyDraft(""); }}>
                   <Reply size={15} aria-hidden="true" />{L(lang, "উত্তর দিন", "Reply")}{(c.replyCount ?? comments.filter((x) => String(x.parentId) === String(c.id)).length) ? ` (${c.replyCount ?? comments.filter((x) => String(x.parentId) === String(c.id)).length})` : ""}

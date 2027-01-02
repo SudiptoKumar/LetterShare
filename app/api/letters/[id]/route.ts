@@ -147,7 +147,7 @@ export async function POST(req: Request, ctx: Ctx) {
       if (!session) return apiError("Sign in to react.", 401);
       if (letter.visibility !== "public" || letter.status !== "published")
         return apiError("Reactions are for published public letters.", 400);
-      const kind = (["love", "like", "sad", "wow"].includes(String(body.kind)) ? body.kind : "love") as ReactionKind;
+      const kind = (["like", "love", "care", "haha", "wow", "sad", "angry"].includes(String(body.kind)) ? body.kind : "love") as ReactionKind;
       const desired = desiredState(body);
       const result = desired === null
         ? await toggleReaction(letter.id, session.user.id, kind)
@@ -166,7 +166,7 @@ export async function POST(req: Request, ctx: Ctx) {
       const commentId = typeof body.commentId === "string" ? body.commentId : "";
       const target = commentId ? await getComment(commentId) : null;
       if (!target || target.letterId !== letter.id) return apiError("Comment not found.", 404);
-      const kind = (["love", "like", "sad", "wow"].includes(String(body.kind)) ? body.kind : "love") as ReactionKind;
+      const kind = (["like", "love", "care", "haha", "wow", "sad", "angry"].includes(String(body.kind)) ? body.kind : "love") as ReactionKind;
       const desired = desiredState(body);
       const result = desired === null
         ? await toggleCommentReaction(target.id, session.user.id, kind)
