@@ -8,7 +8,7 @@ export default function TermsPage() {
   const sections: [string, string][] = lang === "bn" ? [
     ["সেবার ব্যবহার", "Letter Share চিঠি লেখা ও পাওয়ার জন্য। অন্যের নাম ভান করা, হয়রানি, হুমকি, স্প্যাম বা অবৈধ বিষয়বস্তু পাঠানো নিষেধ।"],
     ["বেনামীত্বের সীমা", "বেনামী চিঠিতে প্রাপক প্রেরককে দেখতে পান না, কিন্তু অপব্যবহারের ক্ষেত্রে সার্ভিস প্রেরণের রেকর্ড পর্যালোচনা করতে এবং ব্যবস্থা নিতে পারে। বেনামী মানে দায়মুক্তি নয়।"],
-    ["ডিভাইস ইঙ্গিত", "চালু থাকলে প্রাপক অ্যাকাউন্ট খোলার প্রথম ৩০ দিন ফ্রি আনলিমিটেড, পরে ১ ক্রেডিটে ফোনের মডেল ও ধরন (Android/iPhone), WiFi বা মোবাইল ডেটা, কোথা থেকে খুলেছেন (ব্রাউজার/WhatsApp/Facebook/Instagram/Messenger/Threads/X/Reddit/TikTok/Snapchat/LinkedIn/Pinterest/YouTube/Discord/Telegram), পাঠানোর সময়, ব্যাটারি, ডার্ক/লাইট মোড, লিখতে কত সময় ও কতবার মুছেছেন, আর জেলা, শহর, পোস্টকোড, অঞ্চল, দেশ, ISP, সংস্থা জানতে পারবেন।"],
+    ["ডিভাইস ইঙ্গিত", "সব চিঠিতেই প্রাপক অ্যাকাউন্ট খোলার প্রথম ৩০ দিন ফ্রি আনলিমিটেড, পরে ১ ক্রেডিটে ফোনের মডেল ও ধরন (Android/iPhone), WiFi বা মোবাইল ডেটা, কোথা থেকে খুলেছেন (ব্রাউজার/WhatsApp/Facebook/Instagram/Messenger/Threads/X/Reddit/TikTok/Snapchat/LinkedIn/Pinterest/YouTube/Discord/Telegram), পাঠানোর সময়, ব্যাটারি, ডার্ক/লাইট মোড, লিখতে কত সময় ও কতবার মুছেছেন, আর জেলা, শহর, পোস্টকোড, অঞ্চল, দেশ, ISP, সংস্থা জানতে পারবেন।"],
     ["লেখার রিপ্লে", "প্রাপক লেখাটি তৈরি হতে দেখতে পারবেন।"],
     ["আপনার বিষয়বস্তু", "আপনার লেখা আপনারই থাকে। সেবা চালানোর জন্য প্রয়োজনীয় পরিমাণে তা সংরক্ষণ ও প্রদর্শনের অনুমতি আপনি দেন। পাবলিক চিঠি সবাই পড়তে পারেন।"],
     ["মডারেশন", "রিপোর্ট করা চিঠি পর্যালোচনা করে সরানো হতে পারে এবং অ্যাকাউন্ট সীমিত বা বন্ধ করা হতে পারে।"],
@@ -17,7 +17,7 @@ export default function TermsPage() {
   ] : [
     ["Using the service", "Letter Share is for writing and receiving letters. Impersonation, harassment, threats, spam, and illegal content are not allowed."],
     ["Limits of anonymity", "The recipient cannot see who sent an anonymous letter, but the service can review sending records and act on abuse. Anonymous does not mean free of responsibility."],
-    ["Device hints", "When on, the receiver may unlock free and unlimited during their first 30 days, then with 1 credit: phone model and type (Android/iPhone), WiFi or mobile data, opened from (browser/WhatsApp/Facebook/Instagram/Messenger/Threads/X/Reddit/TikTok/Snapchat/LinkedIn/Pinterest/YouTube/Discord/Telegram), sent time, battery, dark/light mode, writing time and erases, plus district, city, postcode, region, country, ISP, organisation."],
+    ["Device hints", "On every letter the receiver may unlock free and unlimited during their first 30 days, then with 1 credit: phone model and type (Android/iPhone), WiFi or mobile data, opened from (browser/WhatsApp/Facebook/Instagram/Messenger/Threads/X/Reddit/TikTok/Snapchat/LinkedIn/Pinterest/YouTube/Discord/Telegram), sent time, battery, dark/light mode, writing time and erases, plus district, city, postcode, region, country, ISP, organisation."],
     ["Writing replay", "The recipient can watch the letter being created."],
     ["Your content", "Your writing stays yours. You allow us to store and display it as needed to run the service. Public letters can be read by anyone."],
     ["Moderation", "Reported letters may be reviewed and removed, and accounts may be limited or closed."],

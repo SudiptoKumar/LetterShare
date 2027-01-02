@@ -1,32 +1,84 @@
 "use client";
-import React, { Suspense, useEffect, useRef, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { createPortal } from "react-dom";
 import { useSearchParams } from "next/navigation";
-import LetterPaper from "@/components/LetterPaper";
-import TemplatePicker from "@/components/TemplatePicker";
-import { StampPicker } from "@/components/StampPicker";
 import ShareSheet from "@/components/ShareSheet";
 import { useLang } from "@/lib/i18n";
-import { api, btn, btnGhost, card, chip, input, label, wrap, C, L, ErrorBox, Toggle, PageHead, useMe, themeToApi } from "@/components/screens/ui";
+import { api, btn, btnGhost, card, wrap, C, L, ErrorBox, useMe, themeToApi } from "@/components/screens/ui";
 import { canonicalOrigin } from "@/lib/site";
 import { normalizeDeviceModel } from "@/lib/device-models";
-import ReplayPlayer from "@/components/ReplayPlayer";
+import { THEMES, getTheme } from "@/lib/themes";
+import { STAMPS, bnDigits, getStamp } from "@/lib/stamps";
 import {
   diffEvents, ensureFinal, replayDuration,
-  type ReplayEvent, type ReplayField, type ReplayFrame,
+  type ReplayEvent, type ReplayField,
 } from "@/lib/replay";
-const FONTS = [
-  { id: "galada", name: "Galada", family: "'Galada','Noto Serif Bengali',cursive" },
-  { id: "caveat", name: "Caveat", family: "'Caveat','Galada',cursive" },
-  { id: "kalam", name: "Kalam", family: "'Kalam','Hind Siliguri',cursive" },
-  { id: "serif", name: "Serif", family: "'Playfair Display','Noto Serif Bengali',Georgia,serif" },
-];
-// Drafts and consent choices are per person: on a shared device one user's
-// draft must never surface for another user or for a guest. The old shared
-// "lettershare-draft" key is deliberately not read, because its owner is
-// unknown.
+
+// Karn 2027-01-02, Design B Envelope Flap: no toggle buttons at all.
+// One rule for everyone, stated in Terms and Privacy: anonymous identity,
+// reply allowed, device hints on, writing replay on.
+const IDENTITY = "anonymous" as const;
+const REPLY_ALLOWED = true;
+const ALLOW_HINTS = true;
+const REPLAY_ON = true;
+const FONT_ID = "galada";
+const FONT_FAMILY = "'Galada','Noto Serif Bengali',cursive";
+
+// Theme circle designs, exact icon paths from the approved preview.
+const THEME_ICONS: Record<string, React.ReactNode> = {
+  classic: <><rect x="3" y="6" width="18" height="12" rx="2" /><path d="m3 7 9 6 9-6" /></>,
+  alpana: <path d="M12 20c-5 0-8.5-3-9.5-7.5C5.5 12 8 13 9.7 15 9 11.5 9.7 7.5 12 4c2.3 3.5 3 7.5 2.3 11C16 13 18.5 12 21.5 12.5 20.5 17 17 20 12 20Z" />,
+  shapla: <><path d="M12 14c-2.2-2.8-2.2-6.5 0-10 2.2 3.5 2.2 7.2 0 10Z" /><path d="M12 14c-3.5-.4-6-2.4-7-5.5 3-.3 5.5.8 7 3.5 1.5-2.7 4-3.8 7-3.5-1 3.1-3.5 5.1-7 5.5Z" /><path d="M3 19c2-1.4 4-1.4 6 0s4 1.4 6 0 4-1.4 6 0" /></>,
+  monsoon: <><path d="M7 15a4.5 4.5 0 1 1 .8-8.9A5.5 5.5 0 0 1 18.5 8 3.8 3.8 0 0 1 17.5 15Z" /><path d="M8 18l-1 3M12.5 18l-1 3M17 18l-1 3" /></>,
+  midnight: <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z" />,
+  love: <path d="M12 20.5S4 15.5 4 9.8A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7Z" />,
+  ruled: <><path d="M5 4h14v16H5z" /><path d="M8 9h8M8 13h8M8 17h5" /></>,
+  torn: <><path d="M6 3h9l4 5v13H6Z" /><path d="M15 3v5h4M9 13h6M9 17h4" /></>,
+  airmail: <><path d="M12 3l7 9-7 9-7-9Z" /><path d="M12 8l3.5 4L12 16 8.5 12Z" /></>,
+  cream: <><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4" /></>,
+  yellow: <><path d="M5 4h14v10l-5 6H5Z" /><path d="M19 14h-5v6" /></>,
+  eid: <><path d="M19 15A8 8 0 1 1 9 5a6.5 6.5 0 0 0 10 10Z" /><path d="m17.5 4 .7 1.8L20 6.5l-1.8.7-.7 1.8-.7-1.8L15 6.5l1.8-.7Z" /></>,
+  birthday: <><path d="M4 21h16M5 21v-6h14v6M5 15c2 1.6 4 1.6 7 0s5-1.6 7 0" /><path d="M12 11V8M12 5.5a1.6 1.6 0 1 0 0 .01" /></>,
+  thanks: <><path d="M12 21c-5-3-7-7-7-12 4 0 6 2 7 5 1-3 3-5 7-5 0 5-2 9-7 12Z" /><path d="M12 21v-7" /></>,
+  sorry: <path d="M12 3.5S6 10 6 14a6 6 0 0 0 12 0c0-4-6-10.5-6-10.5Z" />,
+  inland: <><path d="M4 7l8-3 8 3v10l-8 3-8-3Z" /><path d="M4 7l8 3 8-3M12 10v10" /></>,
+  congrats: <><path d="M12 4l1.8 4.6L18.5 10l-4.7 1.4L12 16l-1.8-4.6L5.5 10l4.7-1.4Z" /><path d="M19 16l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8Z" /></>,
+};
+
+function Icon({ children, size = 22 }: { children: React.ReactNode; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      {children}
+    </svg>
+  );
+}
+
+// Letter-related send icon: sealed envelope with a feather quill.
+function SendLetterIcon() {
+  return (
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <rect x="2.5" y="6" width="15" height="12" rx="2" />
+      <path d="m3 7.5 7 5 7-5" />
+      <circle cx="10" cy="14.5" r="2.1" fill="currentColor" stroke="none" />
+      <path d="M21.5 2.5c-3.2.3-5.6 2.2-6.7 5.2l-1.6 4.4 4.4-1.6c3-1.1 4.9-3.5 5.2-6.7Z" />
+      <path d="M13.2 12.1 19 6.3" />
+    </svg>
+  );
+}
+
 function draftKeyFor(owner: string) { return `lettershare-draft:${owner}`; }
-function prefsKeyFor(owner: string) { return `lettershare-compose-prefs:${owner}`; }
+
+function randomStamps(exclude: string[], count = 9) {
+  const pool = STAMPS.filter((s) => !exclude.includes(s.id));
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, count).map((s) => s.id);
+}
 
 function Composer({ initialTo = "" }: { initialTo?: string }) {
   const { lang } = useLang();
@@ -36,13 +88,10 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
   const [isPublic, setIsPublic] = useState(params.get("public") === "1");
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
-  const [theme, setTheme] = useState<any>("classic");
-  const [fontId, setFontId] = useState("galada");
+  const [themeId, setThemeId] = useState("alpana");
   const [stampId, setStampId] = useState("random");
-  const [identity, setIdentity] = useState<"anonymous" | "visible">("anonymous");
-  const [replyAllowed, setReplyAllowed] = useState(true); const [allowHints, setAllowHints] = useState(true);
-  const [replayOn, setReplayOn] = useState(true);
-  const [mobileTab, setMobileTab] = useState<"write" | "preview">("write");
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [sheetSet, setSheetSet] = useState<string[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [receipt, setReceipt] = useState<any>(null);
@@ -50,69 +99,45 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
   const eventsRef = useRef<ReplayEvent[]>([]);
   const firstWriteRef = useRef<number>(0);
   const erasedRef = useRef<number>(0);
-  // Replay clock starts at the first recorded change, never at page load,
-  // so idle time before writing does not inflate the replay duration.
   const startRef = useRef<number>(0);
   const prevBodyRef = useRef("");
   const prevSubjectRef = useRef("");
   const lastCaretRef = useRef<{ field: ReplayField; pos: number } | null>(null);
-  const [previewEvents, setPreviewEvents] = useState<ReplayEvent[]>([]);
-  const [previewFrame, setPreviewFrame] = useState<ReplayFrame | null>(null);
-  const composingRef = useRef(false);
   const restoredKeyRef = useRef<string | null>(null);
-  // One idempotency key per send attempt: a retry after a network drop
-  // returns the same letter from the server instead of posting twice.
   const sendRequestIdRef = useRef<string | null>(null);
   const [draftReady, setDraftReady] = useState(false);
-  // Identity comes from /api/auth/me (via useMe); until it resolves we do not
-  // read or write any draft, so nothing lands in the wrong person's key.
   const owner = state === "in" && me ? `user:${me.id || me.username}` : state === "out" ? "guest" : null;
   const draftKey = owner ? draftKeyFor(owner) : null;
+  const theme = getTheme(themeId);
+  const selectedIds = useMemo(
+    () => (stampId === "random" ? [] : stampId.split(/[|,]/).map((id) => id.trim()).filter(Boolean).slice(0, 3)),
+    [stampId],
+  );
+  const shownStamps = selectedIds.length ? selectedIds : ["bd-51-1972"];
 
-  function persistPrefs(next: { allowHints?: boolean; replayOn?: boolean }) {
-    if (!owner) return;
-    try {
-      const raw = localStorage.getItem(prefsKeyFor(owner));
-      const prev = raw ? JSON.parse(raw) : {};
-      localStorage.setItem(prefsKeyFor(owner), JSON.stringify({ ...prev, ...next }));
-    } catch { /* storage full */ }
-    // Account copy in Neon, so the choice follows the person across devices.
-    if (state === "in") api("/api/preferences", { method: "PUT", body: JSON.stringify(next) }).catch(() => { /* device copy kept */ });
-  }
   function draftPayload() {
-    return { to, subject, body, theme, fontId, stampId, font: fontId, isPublic, identity, replyAllowed, allowHints, replayOn, replayEvents: finalReplayEvents(), savedAt: new Date().toISOString() };
+    return {
+      to, subject, body, theme: themeId, fontId: FONT_ID, stampId, isPublic,
+      identity: IDENTITY, replyAllowed: REPLY_ALLOWED, allowHints: ALLOW_HINTS, replayOn: REPLAY_ON,
+      replayEvents: finalReplayEvents(), savedAt: new Date().toISOString(),
+    };
   }
 
   useEffect(() => {
     if (!owner || !draftKey || restoredKeyRef.current === draftKey) return;
     restoredKeyRef.current = draftKey;
     try {
-      // Saved consent choices first (hint consent + replay), then the draft
-      // itself overrides them, because the draft is the newer decision.
-      const prefsRaw = localStorage.getItem(prefsKeyFor(owner));
-      if (prefsRaw) {
-        const prefs = JSON.parse(prefsRaw);
-        if (typeof prefs.allowHints === "boolean") setAllowHints(prefs.allowHints);
-        if (typeof prefs.replayOn === "boolean") setReplayOn(prefs.replayOn);
-      }
       const raw = localStorage.getItem(draftKey);
       if (raw) {
         const d = JSON.parse(raw);
         if ((d.body || d.subject) && !body && !subject) {
-          setSubject(d.subject || ""); setBody(d.body || ""); prevBodyRef.current = d.body || ""; prevSubjectRef.current = d.subject || "";
+          setSubject(d.subject || ""); setBody(d.body || "");
+          prevBodyRef.current = d.body || ""; prevSubjectRef.current = d.subject || "";
           if (!params.get("to") && d.to) setTo(d.to);
           if (typeof d.isPublic === "boolean" && params.get("public") === null) setIsPublic(d.isPublic);
-          if (d.theme) setTheme(d.theme);
-          if (typeof d.stampId === "string") setStampId(d.stampId);
-          const savedFont = d.fontId || d.font;
-          if (savedFont && FONTS.some((f) => f.id === savedFont)) setFontId(savedFont);
-          if (d.identity === "anonymous" || d.identity === "visible") setIdentity(d.identity);
-          if (typeof d.replyAllowed === "boolean") setReplyAllowed(d.replyAllowed);
-          if (typeof d.allowHints === "boolean") setAllowHints(d.allowHints);
-          if (typeof d.replayOn === "boolean") setReplayOn(d.replayOn);
-          eventsRef.current = d.replayOn === false ? [] : (Array.isArray(d.replayEvents) ? d.replayEvents : []);
-          // Continue the restored timeline where it left off instead of
-          // restarting at zero and mixing old and new events.
+          if (d.theme) setThemeId(getTheme(d.theme).id);
+          if (typeof d.stampId === "string" && d.stampId !== "random") setStampId(d.stampId);
+          eventsRef.current = Array.isArray(d.replayEvents) ? d.replayEvents : [];
           if (eventsRef.current.length) {
             startRef.current = Date.now() - replayDuration(eventsRef.current);
             firstWriteRef.current = startRef.current;
@@ -122,26 +147,17 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
       }
     } catch { /* ignore broken draft */ }
     setDraftReady(true);
-    if (state === "in") {
-      api("/api/preferences").then((d) => {
-        const pref = d?.preferences;
-        if (!pref) return;
-        // Server defaults fill only what this device has not decided.
-        try {
-          if (!localStorage.getItem(prefsKeyFor(owner))) {
-            if (typeof pref.allowHints === "boolean") setAllowHints(pref.allowHints);
-            if (typeof pref.replayOn === "boolean") setReplayOn(pref.replayOn);
-          }
-          if (!localStorage.getItem(draftKey)) {
-            if (pref.defaultTheme) setTheme(pref.defaultTheme);
-            if (pref.defaultFontId && FONTS.some((f) => f.id === pref.defaultFontId)) setFontId(pref.defaultFontId);
-            if (pref.defaultStampId) setStampId(pref.defaultStampId);
-          }
-        } catch { /* ignore */ }
-      }).catch(() => { /* device defaults apply */ });
-    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [owner, draftKey]);
+
+  // A real stamp sits on the paper from the start: one random single stamp,
+  // exactly what will be sent unless the writer taps it and chooses.
+  useEffect(() => {
+    if (draftReady && stampId === "random") {
+      setStampId(STAMPS[Math.floor(Math.random() * STAMPS.length)].id);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draftReady]);
 
   useEffect(() => {
     if (receipt || !draftReady || !draftKey) return;
@@ -155,7 +171,7 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
     }, 600);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [to, subject, body, theme, fontId, stampId, isPublic, identity, replyAllowed, allowHints, replayOn, receipt, lang, draftReady, draftKey]);
+  }, [to, subject, body, themeId, stampId, isPublic, receipt, lang, draftReady, draftKey]);
 
   function replayNow() {
     if (!startRef.current) startRef.current = Date.now();
@@ -166,17 +182,15 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
     if (previous === next) return;
     const diffs = diffEvents(previous, next, 0, field);
     erasedRef.current += diffs.filter((e) => e.type === "delete").reduce((n, e) => n + (e.count || 0), 0);
-    if (replayOn && eventsRef.current.length < 20000) {
+    if (eventsRef.current.length < 20000) {
       const t = replayNow();
       eventsRef.current.push(...diffEvents(previous, next, t, field));
       const last = eventsRef.current[eventsRef.current.length - 1];
       lastCaretRef.current = { field, pos: (last.pos || 0) + (last.type === "insert" ? (last.text || "").length : 0) };
-    } else if (!firstWriteRef.current) {
-      firstWriteRef.current = Date.now();
     }
   }
   function recordCaret(field: ReplayField, pos: number) {
-    if (!replayOn || !startRef.current) return;
+    if (!startRef.current) return;
     const last = lastCaretRef.current;
     if (last && last.field === field && last.pos === pos) return;
     lastCaretRef.current = { field, pos };
@@ -185,7 +199,6 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
     }
   }
   function finalReplayEvents() {
-    if (!replayOn) return [];
     const end = startRef.current ? Date.now() - startRef.current : replayDuration(eventsRef.current);
     return ensureFinal(eventsRef.current, body, subject.trim(), end);
   }
@@ -195,27 +208,34 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
     setSubject(next);
   }
   function onBody(next: string) {
-    // Record every change, including Bangla IME interim values, at the
-    // moment it happens: playback then matches the writing exactly.
     recordField("body", next, prevBodyRef.current);
     prevBodyRef.current = next;
     setBody(next);
   }
-  function onCompositionStart() { composingRef.current = true; }
-  function onCompositionEnd(e: React.CompositionEvent<HTMLTextAreaElement>) {
-    composingRef.current = false;
-    onBody(e.currentTarget.value);
+
+  function openSheet() {
+    setSheetSet((prev) => (prev.length ? prev : randomStamps(selectedIds)));
+    setSheetOpen(true);
+  }
+  function shuffleSheet() {
+    // Every click: all 9 completely different, zero overlap with last set.
+    setSheetSet((prev) => randomStamps(prev));
+  }
+  function pickStamp(id: string) {
+    const next = selectedIds.includes(id)
+      ? selectedIds.filter((x) => x !== id)
+      : [...selectedIds, id].slice(0, 3);
+    setStampId(next.length ? next.join(",") : "random");
   }
 
   async function send(e: React.FormEvent) {
     e.preventDefault(); setError("");
     if (!isPublic && !to.trim()) { setError(L(lang, "কার কাছে পাঠাবেন, তার ব্যবহারকারীর নাম লিখুন অথবা পাবলিক করুন।", "Enter the recipient username, or make it a public letter.")); return; }
     if (!body.trim()) { setError(L(lang, "চিঠির লেখা খালি রাখা যাবে না।", "The letter body cannot be empty.")); return; }
-    if (identity === "visible" && state !== "in") { setError(L(lang, "নাম দেখিয়ে পাঠাতে সাইন ইন করতে হবে, যাতে কেউ অন্যের নাম ভান করতে না পারে। বেনামীভাবে অ্যাকাউন্ট ছাড়াই পাঠানো যায়।", "Visible identity needs sign-in, so nobody can fake another person's name. Anonymous sending works without an account.")); return; }
     setBusy(true);
     let deviceModel: string | null = null;
     let hintSignals: Record<string, unknown> | null = null;
-    if (allowHints && typeof navigator !== "undefined") {
+    if (typeof navigator !== "undefined") {
       const conn = (navigator as any).connection;
       let batteryPercent: number | undefined; let batteryCharging: boolean | undefined;
       try {
@@ -246,9 +266,9 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
           to: isPublic ? undefined : to.trim().replace(/^@/, ""),
           recipientUsername: isPublic ? undefined : to.trim().replace(/^@/, ""),
           isPublic, public: isPublic, visibility: isPublic ? "public" : "private",
-          subject: subject.trim(), body, theme: themeToApi(theme), fontId, font: fontId, stampId,
-          identity, anonymous: identity === "anonymous",
-          replyAllowed, allowHints, replay: replayOn, replayEnabled: replayOn,
+          subject: subject.trim(), body, theme: themeToApi(themeId), fontId: FONT_ID, font: FONT_ID, stampId,
+          identity: IDENTITY, anonymous: true,
+          replyAllowed: REPLY_ALLOWED, allowHints: ALLOW_HINTS, replay: REPLAY_ON, replayEnabled: REPLAY_ON,
           replayEvents: finalReplayEvents(),
           deviceModel, hintSignals,
           clientRequestId: sendRequestIdRef.current,
@@ -266,13 +286,14 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
     try {
       if (draftKey) localStorage.setItem(draftKey, JSON.stringify(draftPayload()));
     } catch { /* storage full */ }
-    if (state !== "in") { setDraftSaved(L(lang, "খসড়া এই ডিভাইসে সংরক্ষিত। সাইন ইন করলে ডাকবাক্সেও রাখা যাবে।", "Draft saved on this device. Sign in to keep drafts in your mailbox too.")); return; }
+    if (state !== "in") { setDraftSaved(L(lang, "খসড়া এই ডিভাইসে সংরক্ষিত।", "Draft saved on this device.")); return; }
     setBusy(true);
     try {
       await api("/api/letters", { method: "POST", body: JSON.stringify({
         draft: true, recipientUsername: isPublic ? undefined : to.trim().replace(/^@/, "") || undefined,
         visibility: isPublic ? "public" : "private", subject: subject.trim(), body,
-        theme: themeToApi(theme), fontId, font: fontId, stampId, identity, replyAllowed, allowHints, replayEnabled: replayOn,
+        theme: themeToApi(themeId), fontId: FONT_ID, font: FONT_ID, stampId,
+        identity: IDENTITY, replyAllowed: REPLY_ALLOWED, allowHints: ALLOW_HINTS, replayEnabled: REPLAY_ON,
         replayEvents: finalReplayEvents(),
       }) });
       setDraftSaved(L(lang, "খসড়া ডাকবাক্সে সংরক্ষিত হয়েছে।", "Draft saved to your mailbox."));
@@ -281,8 +302,6 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
 
   const origin = typeof window !== "undefined" ? canonicalOrigin(window.location.origin) : "";
   const shareUrl = receipt ? (receipt.shareUrl || (receipt.shareToken ? `${origin}/share/${receipt.shareToken}` : receipt.id ? `${origin}/letters/${receipt.id}` : "")) : "";
-  const senderName = identity === "visible" && me ? (me.displayName || me.username || "") : L(lang, "বেনামী", "Anonymous");
-  const fontFamily = FONTS.find((f) => f.id === fontId)?.family;
 
   if (receipt) {
     return (
@@ -298,129 +317,166 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
           {shareUrl && (
             <>
               <code style={{ display: "block", background: C.canvas, border: `1px solid ${C.border}`, borderRadius: 8, padding: 12, wordBreak: "break-all", margin: "16px 0" }}>{shareUrl}</code>
-              <ShareSheet title={subject || L(lang, "একটি চিঠি", "A letter")} text={L(lang, "আপনার জন্য একটি চিঠি", "A letter for you")} url={shareUrl} lang={lang} cardText={body.slice(0, 240)} theme={theme} />
+              <ShareSheet title={subject || L(lang, "একটি চিঠি", "A letter")} text={L(lang, "আপনার জন্য একটি চিঠি", "A letter for you")} url={shareUrl} lang={lang} cardText={body.slice(0, 240)} theme={theme.id} />
             </>
           )}
           <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap", marginTop: 20 }}>
             {receipt.id && <Link style={btn} href={`/letters/${receipt.id}`}>{L(lang, "চিঠিটি দেখুন", "View letter")}</Link>}
             <Link style={btnGhost} href="/mailbox">{L(lang, "ডাকবাক্স", "Mailbox")}</Link>
-            <button type="button" style={btnGhost} onClick={() => { setReceipt(null); setBody(""); setSubject(""); prevBodyRef.current = ""; eventsRef.current = []; startRef.current = 0; firstWriteRef.current = 0; erasedRef.current = 0; prevSubjectRef.current = ""; lastCaretRef.current = null; setPreviewEvents([]); setPreviewFrame(null); }}>{L(lang, "আরেকটি লিখুন", "Write another")}</button>
+            <button type="button" style={btnGhost} onClick={() => { setReceipt(null); setBody(""); setSubject(""); prevBodyRef.current = ""; eventsRef.current = []; startRef.current = 0; firstWriteRef.current = 0; erasedRef.current = 0; prevSubjectRef.current = ""; lastCaretRef.current = null; }}>{L(lang, "আরেকটি লিখুন", "Write another")}</button>
           </div>
         </div>
       </main>
     );
   }
 
-  const editor = (
-    <form onSubmit={send} style={card}>
-      {error && <ErrorBox message={error} />}
-      <div className="compose-toggle-row"><Toggle checked={isPublic} onChange={setIsPublic} labelText={L(lang, "পাবলিক চিঠি", "Public letter")} /></div>
-      {!isPublic && (
-        <>
-          <label style={label} htmlFor="to">{L(lang, "কার কাছে (ব্যবহারকারীর নাম)", "To (username)")} *</label>
-          <input id="to" style={input} value={to} onChange={(e) => setTo(e.target.value)} placeholder="@username" autoComplete="off" />
-        </>
-      )}
-      <label style={label} htmlFor="subject">{L(lang, "বিষয়", "Subject")}</label>
-      <input id="subject" style={input} value={subject} onChange={(e) => onSubject(e.target.value)} onSelect={(e) => recordCaret("subject", e.currentTarget.selectionStart ?? 0)} maxLength={120} />
-      <label style={label} htmlFor="body">{L(lang, "আপনার চিঠি", "Your letter")} *</label>
-      <div className="compose-letter-field" style={{ position: "relative", minWidth: 0 }}>
-        <textarea id="body" className="compose-letter-textarea" value={body} onChange={(e) => onBody(e.target.value)} onCompositionStart={onCompositionStart} onCompositionEnd={onCompositionEnd} onSelect={(e) => recordCaret("body", e.currentTarget.selectionStart ?? 0)} rows={12} maxLength={6000}
-          style={{ ...input, display: "block", width: "100%", boxSizing: "border-box", minHeight: 260, lineHeight: 1.8, fontFamily, fontSize: 19, resize: "vertical", padding: "18px 18px 44px", borderRadius: 12, backgroundColor: "#FFFCF2", backgroundImage: "repeating-linear-gradient(to bottom, transparent 0, transparent 33px, rgba(166,58,46,.14) 33px, rgba(166,58,46,.14) 34px)", backgroundPosition: "0 18px", boxShadow: "inset 0 1px 0 rgba(255,255,255,.9), inset 0 0 0 1px rgba(201,177,131,.25), 0 10px 24px rgba(90,58,28,.08)" }}
-          placeholder={L(lang, "প্রিয়…", "Dear…")} />
-        <span className="compose-letter-counter" aria-live="polite" style={{ position: "absolute", right: 12, bottom: 10, pointerEvents: "none", background: "rgba(255,252,242,.92)", border: `1px solid ${C.border}`, borderRadius: 999, padding: "2px 9px", color: C.muted, fontSize: 12.5, lineHeight: 1.5 }}>{body.length} / 6000</span>
-      </div>
-      {draftSaved ? <p className="compose-draft-status" style={{ color: C.muted, fontSize: 13, margin: "6px 0 0" }}>{draftSaved}</p> : null}
-
-      <details className="compose-advanced">
-        <summary className="compose-advanced-summary" style={{ display: "flex", alignItems: "center", flexWrap: "nowrap", gap: 10, minWidth: 0 }}>
-          <span className="compose-advanced-title" style={{ flex: "none", whiteSpace: "nowrap" }}>{L(lang, "আরও সেটিংস", "More settings")}</span>          <span className="compose-advanced-plus" aria-hidden="true" style={{ flex: "none", marginInlineStart: "auto", alignSelf: "center", display: "grid", placeItems: "center", width: 28, height: 28, lineHeight: 1, fontSize: 22, fontWeight: 500, color: C.primary }}>+</span>
-        </summary>
-        <div className="compose-advanced-body">
-          <fieldset style={{ border: "none", padding: 0, margin: 0 }}>
-            <legend style={{ fontWeight: 600, fontSize: 14, marginBottom: 8 }}>{L(lang, "আপনার পরিচয়", "Your identity")}</legend>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              <button type="button" style={chip(identity === "anonymous")} aria-pressed={identity === "anonymous"} onClick={() => setIdentity("anonymous")}>{L(lang, "বেনামী", "Anonymous")}</button>
-              <button type="button" style={chip(identity === "visible")} aria-pressed={identity === "visible"} onClick={() => setIdentity("visible")}>{L(lang, "নাম দেখিয়ে", "Show my name")}</button>
-            </div>
-            {identity === "visible" && state !== "in" && (
-              <p style={{ color: C.primary, fontSize: 14, lineHeight: 1.6 }}>{L(lang, "সাইন ইন লাগবে।", "Sign-in needed.")} <Link href="/signin?next=/compose" style={{ color: C.primary, fontWeight: 700 }}>{L(lang, "সাইন ইন করুন", "Sign in")}</Link></p>
-            )}
-          </fieldset>
-          <div className="compose-toggle-row"><Toggle checked={replyAllowed} onChange={setReplyAllowed} labelText={L(lang, "উত্তর দেওয়ার অনুমতি", "Allow a reply")} /></div>
-          <div className="compose-toggle-row"><Toggle checked={allowHints} onChange={(v) => { setAllowHints(v); persistPrefs({ allowHints: v }); }} labelText={L(lang, "ডিভাইস ইঙ্গিত", "Device hints")} /></div>
-          <div className="compose-toggle-row"><Toggle checked={replayOn} onChange={(v) => {
-              setReplayOn(v); persistPrefs({ replayOn: v });
-              if (!v) { eventsRef.current = []; startRef.current = 0; lastCaretRef.current = null; }
-              else if (!eventsRef.current.length && (body || subject)) {
-                // Seed the existing text so playback starts from the letter
-                // as it is now, then records every later edit exactly.
-                startRef.current = Date.now();
-                eventsRef.current = [
-                  ...diffEvents("", subject, 0, "subject"),
-                  ...diffEvents("", body, 0, "body"),
-                ];
-              }
-            }}
-            labelText={L(lang, "লেখার রিপ্লে", "Writing replay")} /></div>
-          <p style={{ ...label, marginTop: 8 }}>{L(lang, "কাগজের থিম", "Paper theme")}</p>
-          <TemplatePicker value={theme} onChange={setTheme} lang={lang} />
-          <StampPicker value={stampId} onChange={setStampId} lang={lang} multiple />
-          <p style={{ ...label, marginTop: 20 }}>{L(lang, "হাতের লেখার ফন্ট", "Handwriting font")}</p>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            {FONTS.map((f) => (
-              <button key={f.id} type="button" aria-pressed={fontId === f.id} onClick={() => setFontId(f.id)}
-                style={{ ...chip(fontId === f.id), fontFamily: f.family, fontSize: 18 }}>{f.name}</button>
-            ))}
-          </div>
-        </div>
-      </details>
-      <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 26 }}>
-        <button type="button" style={{ ...btnGhost, flex: "1 1 160px" }} disabled={busy} onClick={saveDraft}>
-          {L(lang, "খসড়া সংরক্ষণ", "Save draft")}
-        </button>
-      </div>
-      <button type="submit" style={{ ...btn, width: "100%", marginTop: 12, opacity: busy ? 0.65 : 1 }} disabled={busy}>
-        {busy ? L(lang, "পাঠাচ্ছি…", "Sending…") : isPublic ? L(lang, "প্রকাশ করুন", "Publish letter") : L(lang, "চিঠি পাঠান", "Send letter")}
-      </button>
-    </form>
-  );
-
-  const preview = (
-    <div style={{ position: "sticky", top: 16 }}>      <div className="ls-font-preview compose-preview-card" style={{ fontFamily }}>
-        <style>{`.ls-font-preview .letter-subject,.ls-font-preview .letter-body,.ls-font-preview .letter-signoff{font-family:${fontFamily} !important}`}</style>
-        <LetterPaper theme={theme} subject={previewFrame ? previewFrame.subject : subject}
-          body={previewFrame ? previewFrame.body : (body || L(lang, "এখানে আপনার চিঠি দেখা যাবে…", "Your letter will appear here…"))}
-          senderName={senderName} lang={lang} stampId={stampId === "random" ? undefined : stampId}
-          replayCaret={previewFrame ? { field: previewFrame.field, pos: previewFrame.caret } : null} />
-      </div>
-      {replayOn && (body || subject) && (
-        <div style={{ marginTop: 14 }}>
-          <button type="button" style={{ ...btnGhost, width: "100%" }}
-            onClick={() => { setPreviewFrame(null); setPreviewEvents(finalReplayEvents()); }}>
-            {L(lang, "রিপ্লে প্রিভিউ দেখুন", "Preview the writing replay")}
-          </button>
-          {previewEvents.length > 0 && (
-            <ReplayPlayer events={previewEvents} lang={lang} onFrame={setPreviewFrame}
-              title={L(lang, "রিপ্লে প্রিভিউ", "Replay preview")} />
-          )}
-        </div>
-      )}
-    </div>
-  );
+  const recipientInitial = (to.replace(/^@/, "").trim()[0] || "ক").toUpperCase();
 
   return (
-    <main style={wrap}>
-      <PageHead title={L(lang, "চিঠি লিখুন", "Write a letter")} />
-      <div className="ls-compose-tabs" style={{ display: "flex", gap: 8, marginBottom: 16, width: "100%", boxSizing: "border-box" }}>
-        <button type="button" style={{ ...chip(mobileTab === "write"), flex: "1 1 0", minWidth: 0 }} aria-pressed={mobileTab === "write"} onClick={() => setMobileTab("write")}>{L(lang, "লিখুন", "Write")}</button>
-        <button type="button" style={{ ...chip(mobileTab === "preview"), flex: "1 1 0", minWidth: 0 }} aria-pressed={mobileTab === "preview"} onClick={() => setMobileTab("preview")}>{L(lang, "প্রিভিউ", "Preview")}</button>
-      </div>
-      <div className="ls-compose-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,420px),1fr))", gap: 24, alignItems: "start", width: "100%", boxSizing: "border-box" }}>
-        <div className={mobileTab === "preview" ? "ls-hide-mobile" : ""}>{editor}</div>
-        <div className={mobileTab === "write" ? "ls-hide-mobile" : ""}>{preview}</div>
-      </div>
-      <style>{`@media (max-width:900px){.ls-hide-mobile{display:none!important}} @media (min-width:901px){.ls-compose-tabs{display:none!important}} .compose-toggle-row>label{align-items:center!important} .compose-toggle-row>label>input{margin-top:0!important;flex:none} .compose-advanced summary::after{content:none!important} .compose-advanced[open] .compose-advanced-plus{transform:rotate(45deg)} @media (max-width:480px){.compose-advanced summary{flex-wrap:nowrap!important;align-items:center!important}.compose-advanced-hint{width:auto!important}}`}</style>
+    <main className="compose-b">
+      <form id="compose-b-form" onSubmit={send} className="compose-b-form">
+        <header className="compose-b-flap">
+          <div className="compose-b-flaprow">
+            <Link href="/mailbox" className="compose-b-iconbtn compose-b-iconbtn-light">
+              <Icon><path d="m15 18-6-6 6-6" /></Icon>
+              {L(lang, "ফিরুন", "Back")}
+            </Link>
+            <div className="compose-b-recipient">
+              <i aria-hidden="true">{isPublic ? "✉" : recipientInitial}</i>
+              {isPublic ? (
+                <span>{L(lang, "পাবলিক চিঠি", "Public letter")}</span>
+              ) : (
+                <input id="to" value={to} onChange={(e) => setTo(e.target.value)}
+                  placeholder="@username" autoComplete="off"
+                  aria-label={L(lang, "কার কাছে (ব্যবহারকারীর নাম)", "To (username)")} />
+              )}
+            </div>
+            <span className="compose-b-themename">{lang === "bn" ? theme.nameBn : theme.nameEn}</span>
+          </div>
+          <div className="compose-b-moderow" role="group" aria-label={L(lang, "চিঠির ধরন", "Letter type")}>
+            <button type="button" className={`compose-b-iconbtn compose-b-iconbtn-light${!isPublic ? " is-on" : ""}`}
+              aria-pressed={!isPublic} onClick={() => setIsPublic(false)}>
+              <Icon><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></Icon>
+              {L(lang, "ব্যক্তিগত", "Private")}
+            </button>
+            <button type="button" className={`compose-b-iconbtn compose-b-iconbtn-light${isPublic ? " is-on" : ""}`}
+              aria-pressed={isPublic} onClick={() => setIsPublic(true)}>
+              <Icon><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z" /></Icon>
+              {L(lang, "পাবলিক", "Public")}
+            </button>
+            <button type="button" className="compose-b-iconbtn compose-b-iconbtn-light" disabled={busy} onClick={saveDraft}>
+              <Icon><path d="M6 3h12v18l-6-4-6 4Z" /></Icon>
+              {L(lang, "খসড়া", "Draft")}
+            </button>
+          </div>
+        </header>
+
+        <button type="button" className="compose-b-stamp" onClick={openSheet}
+          aria-label={L(lang, "ডাকটিকিট বাছুন", "Choose a stamp")} title={L(lang, "ডাকটিকিট বাছুন", "Choose a stamp")}>
+          {shownStamps.map((id) => {
+            const s = getStamp(id);
+            return s ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={id} src={s.image} alt={s.nameBn} loading="lazy" decoding="async" />
+            ) : null;
+          })}
+        </button>
+
+        <nav className="compose-b-arc" aria-label={L(lang, "চিঠির কাগজ", "Letter paper")}>
+          {THEMES.map((t) => (
+            <span key={t.id} className="compose-b-chipwrap">
+              <button type="button" className={`compose-b-chip${themeId === t.id ? " is-on" : ""}`}
+                style={{ background: t.paper, color: t.accent, borderColor: t.border }}
+                aria-pressed={themeId === t.id}
+                aria-label={lang === "bn" ? t.nameBn : t.nameEn}
+                title={lang === "bn" ? t.nameBn : t.nameEn}
+                onClick={() => setThemeId(t.id)}>
+                <Icon size={26}>{THEME_ICONS[t.id]}</Icon>
+              </button>
+              <span>{lang === "bn" ? t.nameBn : t.nameEn}</span>
+            </span>
+          ))}
+        </nav>
+
+        {error && <div className="compose-b-error"><ErrorBox message={error} /></div>}
+
+        <section className="compose-b-paper" data-theme-id={theme.id}
+          style={{
+            background: theme.paper, color: theme.ink, borderTopColor: theme.border,
+            ["--compose-b-accent" as any]: theme.accent,
+            ["--compose-b-border" as any]: theme.border,
+          }}>
+          <input id="subject" className="compose-b-subject" value={subject}
+            onChange={(e) => onSubject(e.target.value)}
+            onSelect={(e) => recordCaret("subject", e.currentTarget.selectionStart ?? 0)}
+            maxLength={120} placeholder={L(lang, "বিষয়", "Subject")}
+            aria-label={L(lang, "বিষয়", "Subject")} style={{ color: theme.accent }} />
+          <div className="compose-b-salut" style={{ fontFamily: FONT_FAMILY }}>
+            {L(lang, "প্রিয় তুমি,", "Dear you,")}
+          </div>
+          <textarea id="body" className="compose-b-body" value={body}
+            onChange={(e) => onBody(e.target.value)}
+            onSelect={(e) => recordCaret("body", e.currentTarget.selectionStart ?? 0)}
+            rows={9} maxLength={6000} style={{ fontFamily: FONT_FAMILY, color: theme.ink }}
+            placeholder={L(lang, "কিছু অনুভূতি কখনো মুখে বলা হয় না…", "Some feelings are never spoken…")}
+            aria-label={L(lang, "আপনার চিঠি", "Your letter")} />
+          <div className="compose-b-sign" style={{ fontFamily: FONT_FAMILY }}>
+            {L(lang, "ভালোবাসায়,", "With love,")}
+            <span>{L(lang, "বেনামী", "Anonymous")}</span>
+          </div>
+          <span className="compose-b-counter" aria-live="polite">{body.length} / 6000</span>
+        </section>
+
+        {draftSaved ? <p className="compose-b-draftstatus">{draftSaved}</p> : null}
+
+      </form>
+      {typeof document !== "undefined" && createPortal(
+        <button type="submit" form="compose-b-form" className="compose-b-send" disabled={busy}>
+          <SendLetterIcon />
+          {busy ? L(lang, "পাঠাচ্ছি…", "Sending…") : isPublic ? L(lang, "প্রকাশ করুন", "Publish") : L(lang, "পাঠান", "Send")}
+        </button>,
+        document.body,
+      )}
+
+      {sheetOpen && typeof document !== "undefined" && createPortal(
+        <div className="compose-b-sheetwrap" onClick={() => setSheetOpen(false)}>
+          <section className="compose-b-sheet" role="dialog" aria-modal="true"
+            aria-label={L(lang, "ডাকটিকিট", "Stamps")} onClick={(e) => e.stopPropagation()}>
+            <div className="compose-b-sheethead">
+              <b>{L(lang, "ডাকটিকিট", "Stamps")}</b>
+              <button type="button" className="compose-b-random" onClick={shuffleSheet}
+                aria-label={L(lang, "এলোমেলো ডাকটিকিট", "Random stamps")}
+                title={L(lang, "এলোমেলো ডাকটিকিট", "Random stamps")}>
+                <Icon size={25}><path d="M2 18h4l10.5-12H21" /><path d="m17.5 3 3.5 3-3.5 3" /><path d="M2 6h4l2.6 3.2" /><path d="m13.4 14.8 2.6 3.2h5" /><path d="m17.5 15 3.5 3-3.5 3" /></Icon>
+              </button>
+              <button type="button" className="compose-b-close" onClick={() => setSheetOpen(false)}
+                aria-label={L(lang, "বন্ধ", "Close")} title={L(lang, "বন্ধ", "Close")}>
+                <Icon><path d="M18 6 6 18M6 6l12 12" /></Icon>
+              </button>
+            </div>
+            <div className="compose-b-stampgrid">
+              {sheetSet.map((id, i) => {
+                const s = getStamp(id);
+                if (!s) return null;
+                const on = selectedIds.includes(id);
+                return (
+                  <button key={`${id}-${sheetSet.join(",")}`} type="button"
+                    className={`compose-b-stampcard${on ? " is-on" : ""}`}
+                    style={{ animationDelay: `${i * 45}ms` }}
+                    aria-pressed={on} title={`${s.nameBn} · ${bnDigits(s.year)}`}
+                    onClick={() => pickStamp(id)}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={s.image} alt={s.nameBn} loading="lazy" decoding="async" />
+                    <span>{s.nameBn}</span>
+                    <small>{bnDigits(s.year)}</small>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        </div>,
+        document.body,
+      )}
     </main>
   );
 }
