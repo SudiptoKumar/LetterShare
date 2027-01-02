@@ -98,12 +98,10 @@ export default function MailboxPage() {
     try { await navigator.clipboard.writeText(myLink); setCopied(true); setTimeout(() => setCopied(false), 2000); }
     catch { setNotice(L(lang, "কপি হয়নি, লিংকটি নিজে কপি করুন: ", "Copy failed, copy it manually: ") + myLink); }
   }
-  async function shareLink() {
-    const payload = { text: L(lang, "আমাকে বেনামী চিঠি লিখুন", "Write me an anonymous letter"), url: myLink };
-    if (typeof navigator !== "undefined" && "share" in navigator) {
-      try { await navigator.share(payload); return; } catch (e: any) { if (e?.name === "AbortError") return; }
-    }
-    await copyLink();
+  function shareLink() {
+    // Icon share sheet first (WhatsApp/Facebook/Instagram/...), native
+    // device share only as More inside the sheet.
+    document.getElementById("mailbox-share-sheet")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
   function downloadQr() {
     if (shareActions.current) shareActions.current.downloadLinkCard();
@@ -306,7 +304,7 @@ export default function MailboxPage() {
             </div>
 
             <div style={{ marginTop: 16 }}>
-              <ShareSheet title={me.displayName || `@${me.username}`} text={L(lang, "আমাকে বেনামী চিঠি লিখুন", "Write me an anonymous letter")} url={myLink} lang={lang} cardText={L(lang, "আমাকে বেনামী চিঠি লিখুন", "Write me an anonymous letter")} theme="classic" actionsRef={shareActions} username={me.username} bio={me.bio} avatarUrl={me.avatarUrl} avatarId={me.avatarId} />
+              <div id="mailbox-share-sheet"><ShareSheet title={me.displayName || `@${me.username}`} text={L(lang, "আমাকে বেনামী চিঠি লিখুন", "Write me an anonymous letter")} url={myLink} lang={lang} cardText={L(lang, "আমাকে বেনামী চিঠি লিখুন", "Write me an anonymous letter")} theme="classic" actionsRef={shareActions} username={me.username} bio={me.bio} avatarUrl={me.avatarUrl} avatarId={me.avatarId} /></div>
             </div>
             <Toggle checked={paused} onChange={togglePause} labelText={L(lang, "লিংক বন্ধ রাখুন (pause)", "Pause my link")} hint={L(lang, "বন্ধ থাকলে নতুন চিঠি আসবে না।", "While paused, no new letters can arrive.")} />
             {notice && <p aria-hidden="true" className="mailbox-notice mailbox-notice-share" style={{ color: C.secondary, fontWeight: 600 }}>{notice}</p>}

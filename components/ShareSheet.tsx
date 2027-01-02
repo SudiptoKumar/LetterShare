@@ -7,8 +7,9 @@ import {
   Copy,
   ImageDown,
   Mail,
+  MoreHorizontal,
   QrCode,
-  Share2,
+  RectangleVertical,
 } from "lucide-react";
 import {
   FacebookIcon, InstagramIcon, MessengerIcon, TelegramIcon, WhatsAppIcon, XIcon,
@@ -641,25 +642,19 @@ export function ShareSheet({
   const channels = [
     { key: "whatsapp", label: "WhatsApp", href: urls.whatsapp, Icon: WhatsAppIcon },
     { key: "facebook", label: "Facebook", href: urls.facebook, Icon: FacebookIcon },
+  ];
+  const channelsAfterInstagram = [
     { key: "x", label: "X", href: urls.x, Icon: XIcon },
     { key: "telegram", label: "Telegram", href: urls.telegram, Icon: TelegramIcon },
     { key: "messenger", label: "Messenger", href: urls.messenger, Icon: MessengerIcon },
     { key: "email", label: t("share.email"), href: urls.email, Icon: null },
   ];
 
-  // One primary action, then one clear action per channel. Instagram has no
-  // web share target, so its single action is the story card download below.
-  const primaryLabel = canNativeShare ? t("share.native") : t("share.copyLink");
+  // Icon sheet first: every platform, native share only as More inside.
   return (
     <section className="share-sheet" aria-label={t("share.title")}>
       <h3 style={{ fontSize: 20 }}>{t("share.shareLetter")}</h3>
 
-      <button type="button" className="btn btn-primary" style={{ width: "100%", minHeight: 48, opacity: pending ? 0.65 : 1 }}
-        disabled={!!pending} aria-busy={pending === "primary"}
-        onClick={() => runPending("primary", canNativeShare ? nativeShare : copyLink)}>
-        {canNativeShare ? <Share2 size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
-        {pending === "primary" ? (lang === "bn" ? "অপেক্ষা করুন…" : "Working…") : primaryLabel}
-      </button>
 
       <div className="share-card-preview share-card-preview--no-collide" aria-label={lang === "bn" ? "শেয়ার কার্ড প্রিভিউ" : "Share card preview"} style={{ minWidth: 0, boxSizing: "border-box" }}>
         <div className="share-card-preview-head" style={{ display: "flex", alignItems: "flex-start", gap: 10, minWidth: 0 }}>
@@ -696,6 +691,17 @@ export function ShareSheet({
       <div className="share-icon-grid">
         {channels.map(({ key, label, href, Icon }) => (
           <a key={key} className="share-icon-option" href={href} aria-label={label} title={label} onClick={() => onShared?.(key)}
+            target="_blank" rel="noopener noreferrer">
+            <span className="share-icon-circle"><Icon size={26} /></span>
+          </a>
+        ))}
+        <button type="button" className="share-icon-option" aria-label="Instagram" title="Instagram"
+          disabled={!!pending} aria-busy={pending === "instagram"}
+          onClick={() => runPending("instagram", downloadStory)}>
+          <span className="share-icon-circle"><InstagramIcon size={26} /></span>
+        </button>
+        {channelsAfterInstagram.map(({ key, label, href, Icon }) => (
+          <a key={key} className="share-icon-option" href={href} aria-label={label} title={label} onClick={() => onShared?.(key)}
             target={key === "email" || key === "messenger" ? undefined : "_blank"}
             rel="noopener noreferrer">
             <span className="share-icon-circle">{Icon ? <Icon size={26} /> : <Mail size={24} aria-hidden="true" />}</span>
@@ -706,10 +712,10 @@ export function ShareSheet({
           onClick={() => runPending("copy", copyLink)}>
           <span className="share-icon-circle">{status === t("share.copied") ? <Check size={24} aria-hidden="true" /> : <Copy size={24} aria-hidden="true" />}</span>
         </button>
-        <button type="button" className="share-icon-option" aria-label={lang === "bn" ? "Instagram স্টোরি কার্ড" : "Instagram story card"} title={lang === "bn" ? "Instagram স্টোরি কার্ড" : "Instagram story card"}
+        <button type="button" className="share-icon-option" aria-label={lang === "bn" ? "স্টোরি কার্ড" : "Story card"} title={lang === "bn" ? "স্টোরি কার্ড" : "Story card"}
           disabled={!!pending} aria-busy={pending === "story"}
           onClick={() => runPending("story", downloadStory)}>
-          <span className="share-icon-circle"><InstagramIcon size={26} /></span>
+          <span className="share-icon-circle"><RectangleVertical size={24} aria-hidden="true" /></span>
         </button>
         <button type="button" className="share-icon-option" aria-label={lang === "bn" ? "বর্গ কার্ড 1080" : "Square card 1080"} title={lang === "bn" ? "বর্গ কার্ড 1080" : "Square card 1080"}
           disabled={!!pending} aria-busy={pending === "square"}
@@ -726,6 +732,11 @@ export function ShareSheet({
           disabled={!!pending} aria-busy={pending === "link"}
           onClick={() => runPending("link", downloadLinkCard)}>
           <span className="share-icon-circle"><QrCode size={24} aria-hidden="true" /></span>
+        </button>
+        <button type="button" className="share-icon-option" aria-label={lang === "bn" ? "আরও, ডিভাইস শেয়ার" : "More, device share"} title={lang === "bn" ? "আরও, ডিভাইস শেয়ার" : "More, device share"}
+          disabled={!!pending} aria-busy={pending === "more"}
+          onClick={() => runPending("more", canNativeShare ? nativeShare : copyLink)}>
+          <span className="share-icon-circle"><MoreHorizontal size={24} aria-hidden="true" /></span>
         </button>
       </div>
 

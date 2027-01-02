@@ -74,14 +74,27 @@ export function hintConfig(env: Record<string, string | undefined> = process.env
 export type DeviceClass = "phone" | "tablet" | "computer" | "unknown";
 export type NetworkType = "wifi" | "mobile-data" | "ethernet";
 
+export type PhonePlatform = "android" | "iphone";
+export type OpenedFrom = "browser" | "facebook" | "instagram";
+export type ScreenMode = "dark" | "light";
 export interface HintMeta {
   deviceClass?: DeviceClass;
+  phonePlatform?: PhonePlatform;
+  openedFrom?: OpenedFrom;
+  sentAt?: string;
+  batteryPercent?: number;
+  batteryCharging?: boolean;
+  screenMode?: ScreenMode;
+  writingSeconds?: number;
+  erasedCount?: number;
   networkType?: NetworkType;
   /** Country or division level only, e.g. "BD" or "Dhaka Division". */
   coarseArea?: string;
   country?: string;
   region?: string;
+  district?: string;
   city?: string;
+  postcode?: string;
   isp?: string;
   org?: string;
   timezone?: string;
@@ -152,7 +165,15 @@ export function sanitizeHintMeta(raw: unknown): HintMeta {
   if (network) out.networkType = network;
   const area = coarseArea(typeof meta.coarseArea === "string" ? meta.coarseArea : null);
   if (area) out.coarseArea = area;
-  for (const key of ["country", "region", "city", "isp", "org", "timezone"] as const) {
+  if (meta.phonePlatform === "android" || meta.phonePlatform === "iphone") out.phonePlatform = meta.phonePlatform;
+  if (["browser", "facebook", "instagram"].includes(meta.openedFrom as string)) out.openedFrom = meta.openedFrom as OpenedFrom;
+  if (typeof meta.sentAt === "string" && Number.isFinite(Date.parse(meta.sentAt))) out.sentAt = new Date(meta.sentAt).toISOString();
+  if (typeof meta.batteryPercent === "number" && Number.isFinite(meta.batteryPercent)) out.batteryPercent = Math.max(0, Math.min(100, Math.round(meta.batteryPercent)));
+  if (typeof meta.batteryCharging === "boolean") out.batteryCharging = meta.batteryCharging;
+  if (meta.screenMode === "dark" || meta.screenMode === "light") out.screenMode = meta.screenMode;
+  if (typeof meta.writingSeconds === "number" && Number.isFinite(meta.writingSeconds)) out.writingSeconds = Math.max(0, Math.min(86400, Math.round(meta.writingSeconds)));
+  if (typeof meta.erasedCount === "number" && Number.isFinite(meta.erasedCount)) out.erasedCount = Math.max(0, Math.min(100000, Math.round(meta.erasedCount)));
+  for (const key of ["country", "region", "district", "city", "postcode", "isp", "org", "timezone"] as const) {
     const value = cleanHintText(meta[key]);
     if (value) out[key] = value;
   }
@@ -169,8 +190,37 @@ export function sanitizeHintMeta(raw: unknown): HintMeta {
  * only from platform geo headers (country level), never from the client,
  * and precise location is never requested or read.
  */
+export function phonePlatform(userAgent: string | null | undefined): PhonePlatform | null {
+  const ua = (userAgent ?? "").toLowerCase();
+  if (/iphone|ipad|ipod/.test(ua)) return "iphone";
+  if (ua.includes("android")) return "android";
+  return null;
+}
+export function openedFrom(userAgent: string | null | undefined, referrer: string | null | undefined): OpenedFrom {
+  const ua = (userAgent ?? "").toLowerCase();
+  const ref = (referrer ?? "").toLowerCase();
+  if (/instagram/.test(ua) || ref.includes("instagram.")) return "instagram";
+  if (/fban|fbav|fb_iab|facebook/.test(ua) || ref.includes("facebook.") || ref.includes("fb.")) return "facebook";
+  return "browser";
+}
+/** Browser-reported automatic signals, sender-consented, strictly sanitized. */
+export function sanitizeClientHintSignals(raw: unknown): Partial<HintMeta> {
+  if (!raw || typeof raw !== "object") return {};
+  const m = raw as Record<string, unknown>;
+  const out: Partial<HintMeta> = {};
+  const network = coarseNetwork(typeof m.networkType === "string" ? m.networkType : null);
+  if (network) out.networkType = network;
+  if (typeof m.referrer === "string" && m.referrer.length <= 300) out.openedFrom = openedFrom(null, m.referrer);
+  return { ...out, ...sanitizeHintMeta({
+    batteryPercent: m.batteryPercent, batteryCharging: m.batteryCharging,
+    screenMode: m.screenMode, writingSeconds: m.writingSeconds, erasedCount: m.erasedCount,
+  }) };
+}
+
 export function hintMetaFromHeaders(headers: { get(name: string): string | null }): HintMeta {
-  const meta: HintMeta = { deviceClass: coarseDevice(headers.get("user-agent")) };
+  const ua = headers.get("user-agent");
+  const meta: HintMeta = { deviceClass: coarseDevice(ua), openedFrom: openedFrom(ua, headers.get("referer")), sentAt: new Date().toISOString() };
+  const platform = phonePlatform(ua); if (platform) meta.phonePlatform = platform;
   const network = coarseNetwork(headers.get("x-network-type"));
   if (network) meta.networkType = network;
   const area = coarseArea(headers.get("cf-ipcountry") ?? headers.get("x-vercel-ip-country"));
@@ -193,10 +243,11 @@ export function hintMetaFromIpApi(data: unknown): Partial<HintMeta> {
   const out: Partial<HintMeta> = {};
   const country = cleanHintText(d.country); if (country) { out.country = country; out.coarseArea = country; }
   const region = cleanHintText(d.regionName); if (region) out.region = region;
+  const district = cleanHintText(d.district); if (district) out.district = district;
   const city = cleanHintText(d.city); if (city) out.city = city;
+  const postcode = cleanHintText(d.zip); if (postcode && /^[A-Za-z0-9][A-Za-z0-9 -]{1,11}$/.test(postcode)) out.postcode = postcode;
   const isp = cleanHintText(d.isp); if (isp) out.isp = isp;
   const org = cleanHintText(d.org); if (org) out.org = org;
-  const timezone = cleanHintText(d.timezone); if (timezone) out.timezone = timezone;
   if (typeof d.mobile === "boolean") out.mobile = d.mobile;
   if (typeof d.proxy === "boolean") out.proxy = d.proxy;
   if (typeof d.hosting === "boolean") out.hosting = d.hosting;
@@ -218,11 +269,16 @@ function senderIp(headers: { get(name: string): string | null }): string | null 
 export async function hintMetaAtSend(
   headers: { get(name: string): string | null },
   fetchFn: typeof fetch = fetch,
+  clientSignals?: unknown,
 ): Promise<HintMeta> {
-  const meta = hintMetaFromHeaders(headers);
+  const client = sanitizeClientHintSignals(clientSignals);
+  const meta = { ...hintMetaFromHeaders(headers), ...client };
+  // In-app browser UA (Facebook/Instagram) wins over a plain referrer guess.
+  const uaOpened = openedFrom(headers.get("user-agent"), headers.get("referer"));
+  if (uaOpened !== "browser") meta.openedFrom = uaOpened;
   const ip = senderIp(headers);
   if (!ip) return meta;
-  const fields = "status,country,regionName,city,isp,org,timezone,mobile,proxy,hosting";
+  const fields = "status,country,regionName,district,city,zip,isp,org,mobile,proxy,hosting";
   const key = process.env.IP_API_KEY;
   const url = key
     ? `https://pro.ip-api.com/json/${encodeURIComponent(ip)}?fields=${fields}&key=${encodeURIComponent(key)}`
@@ -230,7 +286,8 @@ export async function hintMetaAtSend(
   try {
     const res = await fetchFn(url, { signal: AbortSignal.timeout(2500) });
     if (!res.ok) return meta;
-    return { ...meta, ...hintMetaFromIpApi(await res.json()) };
+    const ipMeta = hintMetaFromIpApi(await res.json());
+    return { ...meta, ...ipMeta, ...(client.networkType ? { networkType: client.networkType } : {}) };
   } catch {
     return meta;
   }
@@ -241,7 +298,7 @@ export interface HintResult {
   /** True only when the sender stored allowHints === true for this letter. */
   allowed: boolean;
   /** Coarse fields, null where nothing was captured. Null when not allowed. */
-  hints: { deviceClass: DeviceClass | null; networkType: NetworkType | null; coarseArea: string | null; country?: string | null; region?: string | null; city?: string | null; isp?: string | null; org?: string | null; timezone?: string | null; mobile?: boolean | null; proxy?: boolean | null; hosting?: boolean | null; deviceModel?: string | null } | null;
+  hints: { deviceClass: DeviceClass | null; phonePlatform?: PhonePlatform | null; openedFrom?: OpenedFrom | null; sentAt?: string | null; batteryPercent?: number | null; batteryCharging?: boolean | null; screenMode?: ScreenMode | null; writingSeconds?: number | null; erasedCount?: number | null; networkType: NetworkType | null; coarseArea: string | null; country?: string | null; region?: string | null; district?: string | null; city?: string | null; postcode?: string | null; isp?: string | null; org?: string | null; timezone?: string | null; mobile?: boolean | null; proxy?: boolean | null; hosting?: boolean | null; deviceModel?: string | null } | null;
   /** How many of the optional, sender-consented fields actually have a value. */
   available: number;
 }
@@ -257,14 +314,19 @@ export function hintResult(letter: Pick<Letter, "allowHints" | "hintMeta" | "dev
   const deviceModel = normalizeDeviceModel(letter.deviceModel);
   const hints = {
     deviceClass: meta.deviceClass && meta.deviceClass !== "unknown" ? meta.deviceClass : null,
+    phonePlatform: meta.phonePlatform ?? null, openedFrom: meta.openedFrom ?? null,
+    sentAt: meta.sentAt ?? null, batteryPercent: meta.batteryPercent ?? null,
+    batteryCharging: meta.batteryCharging ?? null, screenMode: meta.screenMode ?? null,
+    writingSeconds: meta.writingSeconds ?? null, erasedCount: meta.erasedCount ?? null,
     networkType: meta.networkType ?? null,
     coarseArea: meta.coarseArea ?? null,
     country: meta.country ?? null,
     region: meta.region ?? null,
+    district: meta.district ?? null,
     city: meta.city ?? null,
+    postcode: meta.postcode ?? null,
     isp: meta.isp ?? null,
     org: meta.org ?? null,
-    timezone: meta.timezone ?? null,
     mobile: meta.mobile ?? null,
     proxy: meta.proxy ?? null,
     hosting: meta.hosting ?? null,

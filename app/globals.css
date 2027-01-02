@@ -3137,7 +3137,7 @@ textarea.input,.compose-textarea{background:var(--paper);line-height:1.8}
 }
 
 /* Share icon grid: icon-first, small nowrap labels, symmetric 5x2 */
-.share-icon-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 6px}
+.share-icon-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 6px}
 .share-icon-option{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 2px;border:0;background:transparent;color:var(--ink);font:inherit;cursor:pointer;text-decoration:none;min-width:0}
 .share-icon-circle{display:flex;align-items:center;justify-content:center;width:54px;height:54px;flex:none;border-radius:50%;background:var(--canvas);border:1px solid var(--border-strong);color:var(--secondary);transition:transform .15s var(--ease),border-color .15s}
 .share-icon-option:hover .share-icon-circle,.share-icon-option:focus-visible .share-icon-circle{border-color:var(--primary);transform:translateY(-1px)}
