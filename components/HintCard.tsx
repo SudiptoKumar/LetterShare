@@ -16,7 +16,7 @@
 // callback to POST /api/hints/earn, after which this card refetches.
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { AppWindow, BatteryCharging, BatteryMedium, CalendarClock, ChevronDown, ChevronUp, Coins, Contrast, Eye, Globe, History, Lock, MapPin, Network, PenLine, Phone, Play, Smartphone, Sparkles, Wifi } from "lucide-react";
+import { AppWindow, BatteryCharging, BatteryMedium, Cable, CalendarClock, ChevronDown, ChevronUp, Coins, Contrast, Eye, Globe, History, Lock, MapPin, Network, PenLine, Phone, Play, Signal, Smartphone, Sparkles, Wifi, Shield } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { Stamp } from "./Stamp";
 import { JuteThreadDivider, toBengaliNumerals } from "./Postcard";
@@ -193,12 +193,12 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
     : v === "tablet" ? L("ট্যাবলেট", "Tablet")
     : v === "computer" ? L("কম্পিউটার", "Computer")
     : null;
-  const networkLabel = (v: string | null) =>
+  const networkLabel = (v: string | null | undefined) =>
     v === "wifi" ? "Wi-Fi"
     : v === "mobile-data" ? L("মোবাইল ডেটা", "Mobile data")
     : v === "ethernet" ? L("তারযুক্ত নেট", "Wired network")
     : null;
-  const areaLabel = (v: string | null) => {
+  const areaLabel = (v: string | null | undefined) => {
     if (!v) return null;
     const country = COUNTRY_NAMES[v.toUpperCase()];
     return country ? (lang === "bn" ? country.bn : country.en) : v;
@@ -213,7 +213,7 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
   // Opened-from row: a real browser shows ব্রাউজার/Browser + its exact name
   // (Chrome/Safari/Opera/...); an in-app browser shows অ্যাপ/App + the app
   // name (WhatsApp/Facebook/...). Old letters stored only "browser", and a
-  // nameless in-app webview stores "app": both honestly show জানা নেই.
+  // nameless in-app webview stores "app": unknown, so the row is hidden.
   const OPENED_APP_NAMES: Record<string, string> = {
     whatsapp: "WhatsApp", facebook: "Facebook", instagram: "Instagram",
     messenger: "Messenger", threads: "Threads", telegram: "Telegram", x: "X",
@@ -231,7 +231,35 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
   const openedIsApp = !!openedAppName || revealed?.openedFrom === "app";
   const openedValue = openedAppName
     ?? (revealed?.openedFrom ? OPENED_BROWSER_NAMES[revealed.openedFrom] : undefined)
-    ?? L("জানা নেই", "Not available");
+    ?? null;
+
+  // SIM/mobile: the device-reported connection type wins. The IP lookup's
+  // mobile flag is only a fallback when the browser gave no type, and it
+  // never adds a second "mobile network" label beside "mobile data", nor
+  // contradicts a real Wi-Fi/wired connection (for example Wi-Fi through a
+  // SIM router still shows Wi-Fi, with the carrier as ISP).
+  const networkKind = revealed?.networkType ?? (revealed?.mobile ? "mobile-data" : null);
+  const networkValue = [
+    networkLabel(networkKind),
+    revealed?.proxy ? L("প্রক্সি/VPN", "Proxy/VPN") : null,
+    revealed?.hosting ? L("হোস্টিং/ডেটা সেন্টার", "Hosting/data centre") : null,
+  ].filter(Boolean).join(" · ") || null;
+  // Area parts can repeat (city = district, country = coarse area, "BD"
+  // beside "Bangladesh"): keep each place once, country name translated.
+  const areaValue = (() => {
+    if (!revealed) return null;
+    const country = areaLabel(revealed.country) ?? areaLabel(revealed.coarseArea);
+    const parts = [revealed.city, revealed.district, revealed.postcode, revealed.region, country]
+      .filter((v): v is string => !!v?.trim());
+    const seen = new Set<string>();
+    const unique = parts.filter((v) => {
+      const key = v.trim().toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    return unique.join(", ") || null;
+  })();
 
   const earnReady = !!view && view.config.adsEnabled && (view.testMode || !!onWatchAd);
   return (
@@ -290,48 +318,35 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
         </div>
       ) : revealed ? (
         <div className="stack stack-2 hint-result">
-          <HintRow icon={<Smartphone size={18} aria-hidden="true" />}
+          {(revealed.deviceModel || revealed.phonePlatform || deviceLabel(revealed.deviceClass)) && <HintRow icon={<Smartphone size={18} aria-hidden="true" />}
             label={L("ডিভাইস", "Device")}
-            value={revealed.deviceModel || (revealed.phonePlatform === "iphone" ? "iPhone" : revealed.phonePlatform === "android" ? "Android" : deviceLabel(revealed.deviceClass))}
-            missing={L("জানা নেই", "Not available")} />          {revealed.phonePlatform && <HintRow icon={<Phone size={18} aria-hidden="true" />}
+            value={revealed.deviceModel || (revealed.phonePlatform === "iphone" ? "iPhone" : revealed.phonePlatform === "android" ? "Android" : deviceLabel(revealed.deviceClass) ?? "")} />}          {revealed.phonePlatform && <HintRow icon={<Phone size={18} aria-hidden="true" />}
             label={L("ফোন", "Phone")}
-            value={revealed.phonePlatform === "iphone" ? "iPhone" : "Android"}
-            missing={L("জানা নেই", "Not available")} />}
-          {revealed.openedFrom && <HintRow icon={openedIsApp ? <AppWindow size={18} aria-hidden="true" /> : <Globe size={18} aria-hidden="true" />}
+            value={revealed.phonePlatform === "iphone" ? "iPhone" : "Android"} />}
+          {openedValue && <HintRow icon={openedIsApp ? <AppWindow size={18} aria-hidden="true" /> : <Globe size={18} aria-hidden="true" />}
             label={openedIsApp ? L("অ্যাপ", "App") : L("ব্রাউজার", "Browser")}
-            value={openedValue}
-            missing={L("জানা নেই", "Not available")} />}
+            value={openedValue} />}
           {revealed.sentAt && <HintRow icon={<CalendarClock size={18} aria-hidden="true" />}
             label={L("পাঠানো", "Sent at")}
-            value={new Date(revealed.sentAt).toLocaleString(lang === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}
-            missing={L("জানা নেই", "Not available")} />}
+            value={new Date(revealed.sentAt).toLocaleString(lang === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })} />}
           {revealed.batteryPercent != null && <HintRow icon={revealed.batteryCharging ? <BatteryCharging size={18} aria-hidden="true" /> : <BatteryMedium size={18} aria-hidden="true" />}
             label={L("ব্যাটারি", "Battery")}
-            value={L(`পাঠানোর সময় ${toBengaliNumerals(revealed.batteryPercent)}%${revealed.batteryCharging ? " (চার্জ হচ্ছে)" : ""}`, `Sent with ${revealed.batteryPercent}% battery${revealed.batteryCharging ? " (charging)" : ""}`)}
-            missing={L("জানা নেই", "Not available")} />}
+            value={L(`পাঠানোর সময় ${toBengaliNumerals(revealed.batteryPercent)}%${revealed.batteryCharging ? " (চার্জ হচ্ছে)" : ""}`, `Sent with ${revealed.batteryPercent}% battery${revealed.batteryCharging ? " (charging)" : ""}`)} />}
           {revealed.screenMode && <HintRow icon={<Contrast size={18} aria-hidden="true" />}
             label={L("স্ক্রিন", "Screen")}
-            value={revealed.screenMode === "dark" ? L("ডার্ক মোড", "Dark mode") : L("লাইট মোড", "Light mode")}
-            missing={L("জানা নেই", "Not available")} />}
+            value={revealed.screenMode === "dark" ? L("ডার্ক মোড", "Dark mode") : L("লাইট মোড", "Light mode")} />}
           {revealed.writingSeconds != null && <HintRow icon={<PenLine size={18} aria-hidden="true" />}
             label={L("লেখা", "Writing")}
-            value={L(`${toBengaliNumerals(Math.max(1, Math.round(revealed.writingSeconds / 60)))} মিনিট, ${toBengaliNumerals(revealed.erasedCount ?? 0)} বার মুছেছেন`, `Took ${Math.max(1, Math.round(revealed.writingSeconds / 60))} min, erased ${revealed.erasedCount ?? 0} times`)}
-            missing={L("জানা নেই", "Not available")} />}
-          <HintRow icon={<Wifi size={18} aria-hidden="true" />}
+            value={L(`${toBengaliNumerals(Math.max(1, Math.round(revealed.writingSeconds / 60)))} মিনিট, ${toBengaliNumerals(revealed.erasedCount ?? 0)} বার মুছেছেন`, `Took ${Math.max(1, Math.round(revealed.writingSeconds / 60))} min, erased ${revealed.erasedCount ?? 0} times`)} />}
+          {networkValue && <HintRow icon={networkKind === "mobile-data" ? <Signal size={18} aria-hidden="true" /> : networkKind === "ethernet" ? <Cable size={18} aria-hidden="true" /> : networkKind === "wifi" ? <Wifi size={18} aria-hidden="true" /> : <Shield size={18} aria-hidden="true" />}
             label={L("নেটওয়ার্ক", "Network")}
-            value={[networkLabel(revealed.networkType),
-              revealed.mobile ? L("মোবাইল নেটওয়ার্ক", "Mobile network") : null,
-              revealed.proxy ? L("প্রক্সি/VPN", "Proxy/VPN") : null,
-              revealed.hosting ? L("হোস্টিং/ডেটা সেন্টার", "Hosting/data centre") : null,
-            ].filter(Boolean).join(" · ") || null}
-            missing={L("জানা নেই", "Not available")} />
-          {revealed.isp && <HintStackRow icon={<Network size={21} aria-hidden="true" />}
+            value={networkValue} />}
+          {revealed.isp && <HintStackRow icon={<Network size={18} aria-hidden="true" />}
             label="ISP"
-            value={revealed.isp} missing={L("জানা নেই", "Not available")} />}
-          <HintStackRow icon={<MapPin size={21} aria-hidden="true" />}
+            value={revealed.isp} />}
+          {areaValue && <HintStackRow icon={<MapPin size={18} aria-hidden="true" />}
             label={L("এলাকা", "Area")}
-            value={[revealed.city, revealed.district, revealed.postcode, revealed.region, revealed.country || areaLabel(revealed.coarseArea)].filter(Boolean).join(", ") || null}
-            missing={L("জানা নেই", "Not available")} />        </div>
+            value={areaValue} />}        </div>
       ) : (
         <div className="stack stack-3">
           {confirming ? (
@@ -428,8 +443,8 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
   );
 }
 
-function HintRow({ icon, label, value, missing }: {
-  icon: React.ReactNode; label: string; value: string | null; missing: string;
+function HintRow({ icon, label, value }: {
+  icon: React.ReactNode; label: string; value: string;
 }) {
   return (
     <div className="row" style={{ justifyContent: "space-between", gap: 12, alignItems: "center" }}>
@@ -437,23 +452,24 @@ function HintRow({ icon, label, value, missing }: {
         {icon}
 <span>{label}</span>
       </span>
-      <span className={value ? "hint-value" : "hint-value muted"} style={{ flex: 1, minWidth: 0, textAlign: "right", overflowWrap: "anywhere" }}>{value ?? missing}</span>
+      <span className="hint-value" style={{ flex: 1, minWidth: 0, textAlign: "right", overflowWrap: "anywhere" }}>{value}</span>
     </div>
   );
 }
 
 /** ISP and area: icon + label on top, long value below from the beginning
- *  left edge, in the same English value font as the device row (POCO F3). */
-function HintStackRow({ icon, label, value, missing }: {
-  icon: React.ReactNode; label: string; value: string | null; missing: string;
+ *  left edge. Icon, label and value use the exact same size, weight and
+ *  colour as every other hint row. */
+function HintStackRow({ icon, label, value }: {
+  icon: React.ReactNode; label: string; value: string;
 }) {
   return (
     <div className="hint-stack-row">
-      <span className="hint-stack-top">
+      <span className="row small muted" style={{ gap: 8, alignItems: "center" }}>
         {icon}
-        <span className="hint-stack-label">{label}</span>
+        <span>{label}</span>
       </span>
-      <span className={value ? "hint-value hint-stack-value" : "hint-value hint-stack-value muted"}>{value ?? missing}</span>
+      <span className="hint-value hint-stack-value">{value}</span>
     </div>
   );
 }

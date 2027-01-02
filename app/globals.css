@@ -1793,21 +1793,10 @@ html[lang="bn"] .mailbox-group-title { letter-spacing: 0; text-transform: none; 
   font-weight: 400;
   line-height: 1.42;
 }
-/* ISP and area: red icon + brown bold label on top, value below starting
-   from the beginning left edge, full width. */
+/* ISP and area: same icon, label and value size, weight and colour as
+   every other hint row; value below starting from the beginning left
+   edge, full width. */
 .hint-stack-row { display: block; }
-.hint-stack-top {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--primary);
-}
-.hint-stack-label {
-  font-size: 14.5px;
-  line-height: 1.25;
-  font-weight: 700;
-  color: var(--secondary);
-}
 .hint-stack-value {
   display: block;
   margin-top: 5px;

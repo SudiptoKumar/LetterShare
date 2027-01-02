@@ -281,6 +281,40 @@ test("ip-api mapping keeps network/area, drops IP and coordinates", () => {
   assert.equal(meta.district, "Dhaka District"); assert.equal(meta.postcode, "1212");
 });
 
+test("SIM mobile network: carrier ISP + area kept, missing fields stay null, no fake", async () => {
+  // ip-api on a SIM connection: mobile flag + carrier name in isp.
+  const sim = hintMetaFromIpApi({ status: "success", country: "Bangladesh", regionName: "Dhaka Division", city: "Dhaka", isp: "Grameenphone", mobile: true, proxy: false, hosting: false });
+  assert.equal(sim.networkType, "mobile-data"); assert.equal(sim.isp, "Grameenphone");
+  assert.equal(sim.city, "Dhaka"); assert.equal(sim.country, "Bangladesh");
+  // Missing pieces are absent, never invented: no isp/city/postcode keys.
+  const sparse = hintMetaFromIpApi({ status: "success", country: "Bangladesh", mobile: true });
+  assert.equal(sparse.networkType, "mobile-data");
+  assert.ok(!("isp" in sparse) && !("city" in sparse) && !("postcode" in sparse));
+  assert.deepEqual(hintMetaFromIpApi({ status: "fail" }), {});
+  assert.deepEqual(hintMetaFromIpApi(null), {});
+  // Reveal: missing network/ISP/area are null (card hides those rows), and
+  // false flags alone never count as an available hint.
+  const empty = hintResult({ allowHints: true, hintMeta: { mobile: false, proxy: false, hosting: false, batteryCharging: false } });
+  assert.equal(empty.available, 0);
+  assert.equal(empty.hints.networkType, null); assert.equal(empty.hints.isp, null); assert.equal(empty.hints.coarseArea, null);
+  // Device-reported Wi-Fi wins over the IP mobile flag (SIM router case);
+  // with no device type, the mobile flag alone gives mobile-data.
+  const headers = new Map([
+    ["user-agent", "Mozilla/5.0 (Linux; Android 14) Chrome/120.0 Mobile Safari/537.36"],
+    ["x-forwarded-for", "203.0.113.7"],
+  ]);
+  const fetchFn = async () => ({ ok: true, json: async () => ({ status: "success", country: "Bangladesh", city: "Dhaka", isp: "Grameenphone", mobile: true, proxy: false, hosting: false }) });
+  const wifi = await hintMetaAtSend({ get: (n) => headers.get(n) ?? null }, fetchFn, { networkType: "wifi" });
+  assert.equal(wifi.networkType, "wifi"); assert.equal(wifi.isp, "Grameenphone");
+  const cell = await hintMetaAtSend({ get: (n) => headers.get(n) ?? null }, fetchFn, { networkType: "cellular" });
+  assert.equal(cell.networkType, "mobile-data");
+  const noType = await hintMetaAtSend({ get: (n) => headers.get(n) ?? null }, fetchFn, {});
+  assert.equal(noType.networkType, "mobile-data");
+  // Lookup failure keeps header facts only; nothing is guessed.
+  const failed = await hintMetaAtSend({ get: (n) => headers.get(n) ?? null }, async () => { throw new Error("down"); }, {});
+  assert.equal(failed.networkType, undefined); assert.equal(failed.isp, undefined);
+});
+
 test("30-day free unlimited: entitlement boundary and no credit spend", () => {
   const created = "2027-01-01T00:00:00.000Z";
   assert.equal(hintEntitlement(created, "2027-01-30T23:59:59.000Z").freeUnlimited, true);

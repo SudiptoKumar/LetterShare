@@ -403,7 +403,9 @@ export function hintResult(letter: Pick<Letter, "allowHints" | "hintMeta" | "dev
     hosting: meta.hosting ?? null,
     ...(deviceModel ? { deviceModel } : {}),
   };
-  const available = Object.values(hints).filter((v) => v !== null).length;
+  // False flags (not mobile / not proxy / not charging) are not a hint the
+  // recipient can see, so they never make an otherwise empty reveal count.
+  const available = Object.values(hints).filter((v) => v !== null && v !== false).length;
   return { allowed: true, hints, available };
 }
 
