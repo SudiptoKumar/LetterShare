@@ -295,9 +295,6 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
               : `${L(lang, "চিঠি পাঠানো হয়েছে", "Delivered to")} @${to.replace(/^@/, "")}.`}
             {receipt.receiptToken ? <> {L(lang, "রসিদ কোড (উত্তর দেখতে রাখুন)", "Receipt code (keep it to read replies)")}: <strong style={{ wordBreak: "break-all" }}>{receipt.receiptToken}</strong></> : null}
           </p>
-          {!isPublic && <p style={{ color: C.muted, lineHeight: 1.7 }}>{allowHints
-            ? L(lang, "ইঙ্গিত চালু আছে: প্রাপক ফোন, নেটওয়ার্ক, কোথা থেকে খুলেছেন, পাঠানোর সময়, ব্যাটারি, স্ক্রিন মোড, লেখার সময় ও মোছা, জেলা, শহর, পোস্টকোড, ISP জানতে পারবেন।", "Hints are on: the receiver may unlock phone, network, opened-from, sent time, battery, screen mode, writing time and erases, district, city, postcode, ISP.")
-            : L(lang, "ইঙ্গিত বন্ধ আছে: প্রাপক কোনো ইঙ্গিত পাবেন না।", "Hints are off: the receiver cannot unlock any hint for this letter.")}</p>}
           {shareUrl && (
             <>
               <code style={{ display: "block", background: C.canvas, border: `1px solid ${C.border}`, borderRadius: 8, padding: 12, wordBreak: "break-all", margin: "16px 0" }}>{shareUrl}</code>
@@ -353,7 +350,7 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
             )}
           </fieldset>
           <div className="compose-toggle-row"><Toggle checked={replyAllowed} onChange={setReplyAllowed} labelText={L(lang, "উত্তর দেওয়ার অনুমতি", "Allow a reply")} hint={L(lang, "প্রাপক চাইলে উত্তর দিতে পারবেন।", "The recipient can reply if they choose.")} /></div>
-          <div className="compose-toggle-row"><Toggle checked={allowHints} onChange={(v) => { setAllowHints(v); persistPrefs({ allowHints: v }); }} labelText={L(lang, "ডিভাইস ইঙ্গিত", "Device hints")} hint={L(lang, "চালু থাকলে প্রাপক অ্যাকাউন্ট খোলার প্রথম ৩০ দিন ফ্রি আনলিমিটেড, পরে ১ ক্রেডিটে ফোনের মডেল ও ধরন (Android/iPhone), WiFi বা মোবাইল ডেটা, কোথা থেকে খুলেছেন (ব্রাউজার/WhatsApp/Facebook/Instagram/Messenger/Threads/X/Reddit/TikTok/Snapchat/LinkedIn/Pinterest/YouTube/Discord/Telegram), পাঠানোর সময়, ব্যাটারি, ডার্ক/লাইট মোড, লিখতে কত সময় ও কতবার মুছেছেন, আর জেলা, শহর, পোস্টকোড, অঞ্চল, দেশ, ISP, সংস্থা জানতে পারবেন।", "When on, the receiver may unlock free and unlimited during their first 30 days, then with 1 credit: phone model and type (Android/iPhone), WiFi or mobile data, opened from (browser/WhatsApp/Facebook/Instagram/Messenger/Threads/X/Reddit/TikTok/Snapchat/LinkedIn/Pinterest/YouTube/Discord/Telegram), sent time, battery, dark/light mode, writing time and erases, plus district, city, postcode, region, country, ISP, organisation.")} /></div>
+          <div className="compose-toggle-row"><Toggle checked={allowHints} onChange={(v) => { setAllowHints(v); persistPrefs({ allowHints: v }); }} labelText={L(lang, "ডিভাইস ইঙ্গিত", "Device hints")} /></div>
           <div className="compose-toggle-row"><Toggle checked={replayOn} onChange={(v) => {
               setReplayOn(v); persistPrefs({ replayOn: v });
               if (!v) { eventsRef.current = []; startRef.current = 0; lastCaretRef.current = null; }
@@ -367,7 +364,7 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
                 ];
               }
             }}
-            labelText={L(lang, "লেখার রিপ্লে", "Writing replay")} hint={L(lang, "প্রাপক লেখাটি তৈরি হতে দেখতে পারবেন।", "Let the recipient watch the letter being written.")} /></div>
+            labelText={L(lang, "লেখার রিপ্লে", "Writing replay")} /></div>
           <p style={{ ...label, marginTop: 8 }}>{L(lang, "কাগজের থিম", "Paper theme")}</p>
           <TemplatePicker value={theme} onChange={setTheme} lang={lang} />
           <StampPicker value={stampId} onChange={setStampId} lang={lang} multiple />

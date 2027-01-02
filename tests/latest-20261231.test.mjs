@@ -25,7 +25,10 @@ test("latest: device model hint is sanitized and consent-gated", () => {
   assert.equal(normalizeDeviceModel(null, "Mozilla/5.0 (Linux; Android 14; SM-A536B)"), "Samsung Galaxy A53");
   assert.equal(normalizeDeviceModel("person@example.com"), null);
   assert.match(read("app/api/letters/route.ts"), /deviceModel: value\.allowHints \? await resolveDeviceModelName/);
-  assert.match(read("app/compose/page.tsx"), /phone model and type/);
+  assert.match(read("app/compose/page.tsx"), /labelText=\{L\(lang, "ডিভাইস ইঙ্গিত", "Device hints"\)\}/);
+  assert.doesNotMatch(read("app/compose/page.tsx"), /phone model and type/);
+  assert.match(read("app/privacy/page.tsx"), /phone model and type/);
+  assert.match(read("app/terms/page.tsx"), /phone model and type/);
   assert.match(read("db/migrations/007_device_model.sql"), /ADD COLUMN IF NOT EXISTS device_model/);
 });
 
