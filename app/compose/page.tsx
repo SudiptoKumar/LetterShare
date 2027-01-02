@@ -252,7 +252,7 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
             {receipt.receiptToken ? <> {L(lang, "রসিদ কোড (উত্তর দেখতে রাখুন)", "Receipt code (keep it to read replies)")}: <strong style={{ wordBreak: "break-all" }}>{receipt.receiptToken}</strong></> : null}
           </p>
           {!isPublic && <p style={{ color: C.muted, lineHeight: 1.7 }}>{allowHints
-            ? L(lang, "ইঙ্গিত চালু আছে: প্রাপক ১ ক্রেডিট দিয়ে ডিভাইসের ধরন ও সম্ভাব্য মডেল, মোটামুটি এলাকা ও নেটওয়ার্কের ধরন জানতে পারবেন। সঠিক ঠিকানা, আইপি, পরিচয় বা ফোন নয়।", "Hints are on: the receiver may unlock device type and possible model, coarse area and network type with 1 credit. Never exact location, IP, identity or phone.")
+            ? L(lang, "ইঙ্গিত চালু আছে: প্রাপক ১ ক্রেডিট দিয়ে ডিভাইসের মডেল, নেটওয়ার্কের ধরন, মোবাইল/প্রক্সি/হোস্টিং, ISP, সংস্থা, শহর, অঞ্চল, দেশ ও সময় অঞ্চল জানতে পারবেন।", "Hints are on: the receiver may unlock device model, network type, mobile/proxy/hosting, ISP, organisation, city, region, country and timezone with 1 credit.")
             : L(lang, "ইঙ্গিত বন্ধ আছে: প্রাপক কোনো ইঙ্গিত পাবেন না।", "Hints are off: the receiver cannot unlock any hint for this letter.")}</p>}
           {shareUrl && (
             <>
@@ -309,7 +309,7 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
             )}
           </fieldset>
           <div className="compose-toggle-row"><Toggle checked={replyAllowed} onChange={setReplyAllowed} labelText={L(lang, "উত্তর দেওয়ার অনুমতি", "Allow a reply")} hint={L(lang, "প্রাপক চাইলে উত্তর দিতে পারবেন।", "The recipient can reply if they choose.")} /></div>
-          <div className="compose-toggle-row"><Toggle checked={allowHints} onChange={(v) => { setAllowHints(v); persistPrefs({ allowHints: v }); }} labelText={L(lang, "ডিভাইস ইঙ্গিত", "Device hints")} hint={L(lang, "ডিভাইসের ধরন ও সম্ভাব্য মডেলসহ মোটামুটি তথ্য।", "Coarse details, including device type and possible model.")} /></div>
+          <div className="compose-toggle-row"><Toggle checked={allowHints} onChange={(v) => { setAllowHints(v); persistPrefs({ allowHints: v }); }} labelText={L(lang, "ডিভাইস ইঙ্গিত", "Device hints")} hint={L(lang, "চালু থাকলে প্রাপক ১ ক্রেডিটে ডিভাইসের মডেল, নেটওয়ার্কের ধরন, মোবাইল/প্রক্সি/হোস্টিং, ISP, সংস্থা, শহর, অঞ্চল, দেশ ও সময় অঞ্চল জানতে পারবেন।", "When on, the receiver may unlock device model, network type, mobile/proxy/hosting, ISP, organisation, city, region, country and timezone with 1 credit.")} /></div>
           <div className="compose-toggle-row"><Toggle checked={replayOn} onChange={(v) => { setReplayOn(v); persistPrefs({ replayOn: v }); if (!v) eventsRef.current = []; startRef.current = Date.now(); }}
             labelText={L(lang, "লেখার রিপ্লে", "Writing replay")} hint={L(lang, "প্রাপক লেখাটি তৈরি হতে দেখতে পারবেন।", "Let the recipient watch the letter being written.")} /></div>
           <p style={{ ...label, marginTop: 8 }}>{L(lang, "কাগজের থিম", "Paper theme")}</p>

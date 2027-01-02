@@ -25,6 +25,15 @@ interface HintValues {
   deviceClass: string | null;
   networkType: string | null;
   coarseArea: string | null;
+  country?: string | null;
+  region?: string | null;
+  city?: string | null;
+  isp?: string | null;
+  org?: string | null;
+  timezone?: string | null;
+  mobile?: boolean | null;
+  proxy?: boolean | null;
+  hosting?: boolean | null;
   deviceModel?: string | null;
 }
 interface LedgerEntry {
@@ -281,29 +290,38 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
         <div className="stack stack-2 hint-result">
           <HintRow icon={<Smartphone size={18} aria-hidden="true" />}
             label={L("ডিভাইস", "Device")}
-            source={revealed.deviceModel ? L("UA কোড থেকে মিলানো", "Mapped from UA code") : L("আনুমানিক ধারণা", "Estimated")}
             value={revealed.deviceModel || deviceLabel(revealed.deviceClass)}
             missing={L("জানা নেই", "Not available")} />
           <HintRow icon={<Wifi size={18} aria-hidden="true" />}
             label={L("নেটওয়ার্ক", "Network")}
-            source={L("ডিভাইস নিজে জানিয়েছে", "Device-reported")}
-            value={networkLabel(revealed.networkType)}
+            value={[networkLabel(revealed.networkType),
+              revealed.mobile ? L("মোবাইল নেটওয়ার্ক", "Mobile network") : null,
+              revealed.proxy ? L("প্রক্সি/VPN", "Proxy/VPN") : null,
+              revealed.hosting ? L("হোস্টিং/ডেটা সেন্টার", "Hosting/data centre") : null,
+            ].filter(Boolean).join(" · ") || null}
             missing={L("জানা নেই", "Not available")} />
+          {revealed.isp && <HintRow icon={<Wifi size={18} aria-hidden="true" />}
+            label="ISP"
+            value={revealed.isp} missing={L("জানা নেই", "Not available")} />}
+          {revealed.org && revealed.org !== revealed.isp && <HintRow icon={<Wifi size={18} aria-hidden="true" />}
+            label={L("সংস্থা", "Organisation")}
+            value={revealed.org} missing={L("জানা নেই", "Not available")} />}
           <HintRow icon={<MapPin size={18} aria-hidden="true" />}
-            label={L("দেশ", "Country")}
-            source={L("মোটামুটি, সঠিক অবস্থান নয়", "Approximate, not exact location")}
-            value={areaLabel(revealed.coarseArea)}
+            label={L("এলাকা", "Area")}
+            value={[revealed.city, revealed.region, revealed.country || areaLabel(revealed.coarseArea)].filter(Boolean).join(", ") || null}
             missing={L("জানা নেই", "Not available")} />
+          {revealed.timezone && <HintRow icon={<MapPin size={18} aria-hidden="true" />}
+            label={L("সময় অঞ্চল", "Timezone")}
+            value={revealed.timezone} missing={L("জানা নেই", "Not available")} />}
           <p className="small muted" style={{ margin: 0 }}>
-            {L("শুধু এই মোটামুটি তথ্যই প্রেরক অনুমতি দিয়েছেন। পরিচয়, ঠিকানা বা সঠিক অবস্থান কখনো দেখানো হয় না। এই চিঠি আবার দেখতে আর ক্রেডিট লাগবে না।",
-              "Only these coarse details were allowed by the sender. Identity, address, and exact location are never shown. Viewing this letter again costs nothing.")}
+            {L("এই চিঠি আবার দেখতে আর ক্রেডিট লাগবে না।", "Viewing this letter again costs nothing.")}
           </p>
         </div>
       ) : (
         <div className="stack stack-3">
           <p className="small muted" style={{ margin: 0 }}>
-            {L(`প্রেরক ইঙ্গিতের অনুমতি দিয়েছেন। ${cost} ক্রেডিটে ডিভাইসের ধরন, নেটওয়ার্ক আর মোটামুটি এলাকা জানা যাবে। পরিচয় বা সঠিক অবস্থান কখনো নয়।`,
-              `The sender allowed hints. For ${cost} credit you can see the device type, network, and coarse area. Never identity or exact location.`)}
+            {L(`প্রেরক ইঙ্গিতের অনুমতি দিয়েছেন। ${cost} ক্রেডিটে ডিভাইসের মডেল, নেটওয়ার্ক, ISP, সংস্থা, শহর, অঞ্চল, দেশ ও সময় অঞ্চল জানা যাবে।`,
+              `The sender allowed hints. For ${cost} credit you can see device model, network, ISP, organisation, city, region, country and timezone.`)}
           </p>
           {confirming ? (
             <div className="stack stack-2" role="group" aria-label={L("নিশ্চিত করুন", "Confirm")}>
@@ -415,19 +433,16 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
   );
 }
 
-function HintRow({ icon, label, source, value, missing }: {
-  icon: React.ReactNode; label: string; source: string; value: string | null; missing: string;
+function HintRow({ icon, label, value, missing }: {
+  icon: React.ReactNode; label: string; value: string | null; missing: string;
 }) {
   return (
     <div className="row" style={{ justifyContent: "space-between", gap: 12, alignItems: "center" }}>
       <span className="row small muted" style={{ gap: 8, alignItems: "center" }}>
         {icon}
-        <span>
-          {label}
-          <span className="hint-source">{source}</span>
-        </span>
+<span>{label}</span>
       </span>
-      <span className={value ? undefined : "small muted"}>{value ?? missing}</span>
+      <span className={value ? undefined : "small muted"} style={{ textAlign: "right" }}>{value ?? missing}</span>
     </div>
   );
 }

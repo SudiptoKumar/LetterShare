@@ -97,7 +97,7 @@ export interface Letter {
   identity: Identity;
   replyAllowed: boolean;
   allowHints?: boolean;
-  hintMeta?: { deviceClass?: string; networkType?: string; coarseArea?: string } | null;
+  hintMeta?: { deviceClass?: string; networkType?: string; coarseArea?: string; country?: string; region?: string; city?: string; isp?: string; org?: string; timezone?: string; mobile?: boolean; proxy?: boolean; hosting?: boolean } | null;
   /** Sanitized model label captured only when the sender allows hints. */
   deviceModel?: string | null;
   replayEnabled: boolean;

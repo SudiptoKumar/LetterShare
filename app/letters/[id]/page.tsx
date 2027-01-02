@@ -7,7 +7,7 @@ import { AvatarDisplay } from "@/components/PresetAvatar";
 import { StampPicker, StampImage } from "@/components/StampPicker";
 import { HintCard } from "@/components/HintCard";
 import ShareSheet, { createStoryCardBlob, downloadBlob } from "@/components/ShareSheet";
-import { Ban, Bookmark, Eye, Flag, Heart, HeartHandshake, ImagePlus, MessageCircle, Pause, Play, Share2, Star, ThumbsUp } from "lucide-react";
+import { Bookmark, Eye, Flag, Heart, HeartHandshake, ImagePlus, MessageCircle, Pause, Play, Share2, Star, ThumbsUp } from "lucide-react";
 import FollowButton from "@/components/FollowButton";
 import { useLang } from "@/lib/i18n";
 import { api, btn, btnGhost, card, chip, input, label, narrow, C, L, ErrorBox, Empty, SignInPrompt, pickArray, pickObj, senderLabel, useMe, fmtDate, AnyRec, themeFromApi } from "@/components/screens/ui";
@@ -143,6 +143,7 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
     } catch (e: any) { setError(e.message); return null; } finally { setBusy(""); }
   }
   async function onReact(kind: string) {
+    if (!isPublishedPublic) return;
     if (!me) { setNotice(L(lang, "রিঅ্যাক্ট করতে সাইন ইন করুন।", "Sign in to react.")); return; }
     const desired = !myReactions.includes(kind);
     const res = await act("reaction", { kind, desired });
@@ -162,11 +163,6 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
     if (reason === null) return;
     const res = await act("report", { reason });
     if (res) setNotice(L(lang, "রিপোর্ট পাঠানো হয়েছে। ধন্যবাদ।", "Report sent. Thank you."));
-  }
-  async function onBlock() {
-    if (!window.confirm(L(lang, "এই প্রেরককে ব্লক করবেন? তার নতুন চিঠি আর আসবে না।", "Block this sender? Their new letters will no longer reach you."))) return;
-    const res = await act("block", {});
-    if (res) setNotice(L(lang, "প্রেরক ব্লক করা হয়েছে।", "Sender blocked."));
   }
   async function onReply(e: React.FormEvent) {
     e.preventDefault(); if (!replyText.trim()) return;
@@ -225,6 +221,7 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
 
   const origin = typeof window !== "undefined" ? canonicalOrigin(window.location.origin) : "";
   const isPublic = letter?.isPublic || letter?.public || letter?.visibility === "public";
+  const isPublishedPublic = letter?.visibility === "public" && letter?.status === "published";
   const anonymous = letter?.anonymous || letter?.isAnonymous || letter?.identity === "anonymous";
   const replayText = replayMs !== null && events.length ? applyEvents(events, replayMs) : null;
   const author = !anonymous ? (letter?.sender || letter?.author || null) : null;
@@ -316,10 +313,11 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
 
             <div className="feed-summary" aria-label={L(lang, "চিঠির হিসাব", "Letter activity")}>
               <time dateTime={letter.createdAt} title={fmtDate(letter.createdAt, lang)}>{timeAgo(letter.createdAt, lang)}{isPublic ? ` · ${L(lang, "পাবলিক চিঠি", "Public letter")}` : ""}</time>
-              {reactionTotal > 0 && <span><Heart size={15} aria-hidden="true" />{reactionTotal}</span>}
-              {isPublic && comments.length > 0 && <span><MessageCircle size={15} aria-hidden="true" />{comments.length}</span>}
+              {isPublishedPublic && reactionTotal > 0 && <span><Heart size={15} aria-hidden="true" />{reactionTotal}</span>}
+              {isPublishedPublic && comments.length > 0 && <span><MessageCircle size={15} aria-hidden="true" />{comments.length}</span>}
               {Number(letter.views || 0) > 0 && <span><Eye size={15} aria-hidden="true" />{Number(letter.views || 0)} {L(lang, "বার পড়া", "reads")}</span>}
             </div>
+            {isPublishedPublic && (<>
             <div className="feed-reactions" role="group" aria-label={L(lang, "রিঅ্যাকশন", "Reactions")}>
               {REACTIONS.map(({ kind, Icon, bn, en }) => (
                 <button key={kind} type="button" className="feed-action feed-reaction"
@@ -344,8 +342,8 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
               <button type="button" className="feed-action feed-icon-action" title={L(lang, "রিপোর্ট", "Report")} aria-label={L(lang, "রিপোর্ট", "Report")} disabled={busy === "report"} onClick={onReport}>
                 <Flag size={18} aria-hidden="true" /><span className="feed-action-label">{L(lang, "রিপোর্ট", "Report")}</span>
               </button>
-              {!isPublic && <button type="button" className="feed-action feed-icon-action" title={L(lang, "প্রেরক ব্লক", "Block sender")} aria-label={L(lang, "প্রেরক ব্লক", "Block sender")} disabled={busy === "block"} onClick={onBlock}><Ban size={18} aria-hidden="true" /><span className="feed-action-label">{L(lang, "প্রেরক ব্লক", "Block sender")}</span></button>}
             </div>
+            </>)}
 
             <div className="story-share-actions">
               <button type="button" style={btn} disabled={storyBusy !== ""} onClick={() => photoInputRef.current?.click()}>
@@ -401,7 +399,7 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
               </form>
             )}
 
-            {isPublic && (
+            {isPublishedPublic && (
               <section id="letter-comments" style={{ marginTop: 26 }}>
                 <h2 style={{ fontSize: 20 }}>{L(lang, "মন্তব্য", "Comments")} ({comments.length})</h2>
                 <CommentThread comments={comments} setComments={setComments} signedIn={!!me} lang={lang}
