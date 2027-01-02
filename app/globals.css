@@ -3415,10 +3415,10 @@ body{background-image:url("/doodle-wallpaper.svg");background-size:420px 420px;b
 .feed-primary-actions .reaction-button-wrap,.letter-actions .reaction-button-wrap{position:static}
 .reaction-tray-compact{left:0;right:auto;width:min(344px,calc(100vw - 32px));bottom:calc(100% + 8px)}
 
-/* Feather visibility (Karn 2027-01-02): brighter, larger, thicker detail.
-   Same design 2/4 shapes; gold halo + dark edge on red, dark edge on light. */
-.feather-icon{flex:none;overflow:visible;--feather-halo:#7a2d1d;--feather-edge:#3d140f}
-.btn-primary .feather-icon,.app-nav a.nav-write-link .feather-icon,.bottom-nav a.nav-write svg.feather-icon,.mobile-menu a[aria-current="page"] .feather-icon{color:#fffdf4;--feather-halo:#f0b84a;--feather-edge:#45150e;filter:drop-shadow(0 1px 1px rgba(45,10,5,.45))}
-.bottom-nav a.nav-write svg.feather-icon{padding:2px;border-width:2px}
-.mobile-menu-icon .feather-icon{color:var(--primary);--feather-fill:#fff8e9}
-.mobile-menu a[aria-current="page"] .feather-icon{color:#fffdf4}
+/* Feather Option 3 original thin (Karn 2027-01-02): design 4 Write,
+   design 2 menu, fill only. No halo, edge, bold stroke or shadow. */
+.feather-icon{flex:none}
+.btn-primary .feather-icon,.app-nav a.nav-write-link .feather-icon,.bottom-nav a.nav-write svg.feather-icon,.mobile-menu a[aria-current="page"] .feather-icon{color:#fff8e9}
+.bottom-nav a.nav-write svg.feather-icon{padding:11px}
+.mobile-menu-icon .feather-icon{color:var(--primary)}
+.mobile-menu a[aria-current="page"] .feather-icon{color:#fff8e9}
