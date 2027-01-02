@@ -67,9 +67,9 @@ test("server profile rules: validation, cooldown, claims, no-store, OG latest", 
   assert.match(read("lib/auth.ts"), /"cache-control": "no-store"/);
   assert.match(read("lib/auth.ts"), /updatedAt: profile\.updatedAt/);
   const og = read("lib/og.tsx");
-  assert.match(og, /avatarSrc/);
+  assert.doesNotMatch(og, /avatarSrc/);
   assert.match(og, /Cache-Control": "no-store"/);
   assert.match(read("app/[username]/layout.tsx"), /getProfileByPreviousUsername/);
   assert.match(read("app/[username]/layout.tsx"), /opengraph-image\?v=\$\{v\}/);
-  assert.match(read("app/[username]/opengraph-image/route.tsx"), /presetAvatar\(profile\.avatarId\)/);
+  assert.doesNotMatch(read("app/[username]/opengraph-image/route.tsx"), /presetAvatar|avatarUrl/);
 });

@@ -1,10 +1,9 @@
-import { postcardOg, OG_SIZE } from "@/lib/og";
+import { postcardOg } from "@/lib/og";
 import { getLetterById, getProfileByUserId } from "@/lib/store";
 export const dynamic = "force-dynamic";
-export const size = OG_SIZE;
-export const contentType = "image/png";
-export const alt = "Letter Share public letter card";
-export default async function Image({ params }: { params: Promise<{ id: string }> }) {
+// Route handler (not metadata file convention) so layout's versioned
+// og:image URL wins and crawlers refetch after card redesigns.
+export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const letter = await getLetterById(id).catch(() => null);
   const pub = letter && letter.visibility === "public" && letter.status === "published";
@@ -14,8 +13,8 @@ export default async function Image({ params }: { params: Promise<{ id: string }
     return postcardOg({
       title: "এই চিঠিটি পাওয়া যায়নি",
       subtitle: "404",
-      line: "Letter Share · হৃদয়ের ডাকঘর",
-      initial: "?",
+      line: "দূরত্ব থাকুক, অনুভূতি নয়।",
+      path: "lettershare.vercel.app",
     });
   }
   const author = letter.identity === "visible" && letter.senderId
@@ -23,7 +22,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
   return postcardOg({
     title: letter.subject || "একটি চিঠি",
     subtitle: author ? (author.displayName && author.displayName !== author.username && author.displayName !== `@${author.username}` ? `${author.displayName} · @${author.username}` : `@${author.username}`) : "বেনামী প্রেরক",
-    line: "Letter Share · হৃদয়ের ডাকঘর",
-    initial: "চ",
+    line: "দূরত্ব থাকুক, অনুভূতি নয়।",
+    path: "lettershare.vercel.app",
   });
 }

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { getProfileByPreviousUsername, getProfileByUsername } from "@/lib/store";
 import { profileShareDescription, profileShareTitle } from "@/lib/share";
+import { profileVersion } from "@/lib/profile";
+import { OG_CARD_VERSION } from "@/lib/site";
 
 export async function generateMetadata({ params }: { params: Promise<{ username: string }> }): Promise<Metadata> {
   const { username } = await params;
@@ -11,6 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ username:
   const canonical = profile?.username || wanted;
   const title = profileShareTitle(profile?.displayName, canonical);
   const description = profile?.bio?.trim() ? profile.bio.trim().slice(0, 160) : profileShareDescription();
-  return { title, description, alternates: { canonical: `/me/${canonical}` }, openGraph: { title, description, type: "profile", url: `/me/${canonical}` }, twitter: { card: "summary", title, description } };
+  const v = `${profileVersion(profile?.updatedAt)}-${OG_CARD_VERSION}`;
+  return { title, description, alternates: { canonical: `/me/${canonical}` }, openGraph: { title, description, type: "profile", url: `/me/${canonical}`, images: [`/${canonical}/opengraph-image?v=${v}`] }, twitter: { card: "summary_large_image", title, description, images: [`/${canonical}/twitter-image?v=${v}`] } };
 }
 export default function Layout({ children }: { children: ReactNode }) { return children; }

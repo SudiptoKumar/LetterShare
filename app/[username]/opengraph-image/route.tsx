@@ -1,6 +1,5 @@
 import { postcardOg, truncateOgText } from "@/lib/og";
 import { getProfileByPreviousUsername, getProfileByUsername } from "@/lib/store";
-import { presetAvatar } from "@/lib/avatars";
 import { profileShareTitle } from "@/lib/share";
 export const dynamic = "force-dynamic";
 // Route handler (not the metadata file convention) so the layout's
@@ -15,8 +14,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ usernam
     return postcardOg({
       title: "এই ডাকবাক্সটি পাওয়া যায়নি",
       subtitle: "404",
-      line: "Letter Share · হৃদয়ের ডাকঘর",
-      initial: "?",
+      line: "দূরত্ব থাকুক, অনুভূতি নয়।",
+      path: "lettershare.vercel.app",
     });
   }
   const name = truncateOgText(profileShareTitle(profile.displayName, profile.username), 42);
@@ -24,9 +23,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ usernam
   return postcardOg({
     title: name,
     subtitle: hasDisplayName ? `@${profile.username}` : "Letter Share",
-    line: "আমাকে বেনামী চিঠি লিখুন",
-    initial: truncateOgText(name, 1).toUpperCase() || "চ",
-    avatarSrc: profile.avatarUrl || presetAvatar(profile.avatarId)?.src || null,
-    bio: profile.bio?.trim() || null,
+    // Invitation stays outside the card, in share text and metadata.
+    line: "দূরত্ব থাকুক, অনুভূতি নয়।",
+    path: `lettershare.vercel.app/${profile.username}`,
   });
 }

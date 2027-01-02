@@ -24,7 +24,7 @@ test("karn phone fix: balanced lang pill, perfect nav circle, footer brand",()=>
   assert.match(shell,/brand\.tagline/);
   assert.match(shell,/brand\.footerLine/);
 });
-test("share icon grid + og avatar clear of stamp",()=>{
+test("share icon grid + og card no avatar, Shapla divider",()=>{
   const css=read("app/globals.css");
   assert.match(css,/\.share-icon-grid\{display:grid;grid-template-columns:repeat\(4/);
   assert.doesNotMatch(read("components/ShareSheet.tsx"),/share-icon-label|storyCardHint/);
@@ -33,8 +33,9 @@ test("share icon grid + og avatar clear of stamp",()=>{
   assert.match(sheet,/share-icon-grid/);
   assert.doesNotMatch(sheet,/share-pill-label/);
   const og=read("lib/og.tsx");
-  assert.match(og,/cx="950" cy="478" r="54"/);
-  assert.match(og,/x="820" y="140" width="260" height="220"/);
+  assert.doesNotMatch(og,/avatarSrc|avatarClip/);
+  assert.match(og,/shaplaPondDivider/);
+  assert.match(og,/x="790" y="150" width="350" height="292"/);
 });
 test("no red/cream diagonal stripe; Border 1 edges, old diamond border zero",()=>{
   const css=read("app/globals.css");

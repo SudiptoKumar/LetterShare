@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { getProfileByPreviousUsername, getProfileByUsername } from "@/lib/store";
 import { profileVersion } from "@/lib/profile";
 import { profileShareDescription, profileShareTitle } from "@/lib/share";
+import { OG_CARD_VERSION } from "@/lib/site";
 
 export async function generateMetadata({ params }: { params: Promise<{ username: string }> }): Promise<Metadata> {
   const { username } = await params;
@@ -12,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ username:
   const canonical = profile?.username || wanted;
   const title = profileShareTitle(profile?.displayName, canonical);
   const description = profile?.bio?.trim() ? profile.bio.trim().slice(0, 160) : profileShareDescription();
-  const v = profileVersion(profile?.updatedAt);
+  const v = `${profileVersion(profile?.updatedAt)}-${OG_CARD_VERSION}`;
   return {
     title, description,
     alternates: { canonical: `/${canonical}` },
