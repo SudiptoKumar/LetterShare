@@ -1,14 +1,13 @@
 "use client";
 import Link from "next/link";
 import { Mailbox } from "lucide-react";
-import { AlpanaDivider } from "@/components/AlpanaDivider";
 import { Envelope } from "@/components/Envelope";
 import { LetterPaper } from "@/components/LetterPaper";
 import { Postmark } from "@/components/Postcard";
 import { useLang } from "@/lib/i18n";
 import { THEMES } from "@/lib/themes";
 import { FeatherIcon } from "@/components/FeatherIcon";
-import { BoatDoodle, LotusDoodle, PaddyDoodle, PaisleyDoodle } from "@/components/BengaliDoodles";
+import Image from "next/image";
 import { StampSheet } from "@/components/StampSheet";
 
 export default function HomePage() {
@@ -16,10 +15,7 @@ export default function HomePage() {
   return (
     <>
       <section className="container hero" aria-labelledby="hero-title">
-        <span className="hero-doodle hero-doodle-tl" aria-hidden="true"><PaisleyDoodle size={52} /></span>
-        <span className="hero-doodle hero-doodle-tr" aria-hidden="true"><LotusDoodle size={52} /></span>
-        <span className="hero-doodle hero-doodle-bl" aria-hidden="true"><BoatDoodle size={52} /></span>
-        <span className="hero-doodle hero-doodle-br" aria-hidden="true"><PaddyDoodle size={52} /></span>
+        <Image className="heritage-alpona-one" src="/alpona-1.svg" alt="" width={360} height={360} aria-hidden="true" />
         <p className="eyebrow">{t("home.eyebrow")}</p>
         <h1 id="hero-title" className="hero-title">{t("home.headline")}</h1>
         <p className="hero-support">{t("home.support")}</p>
@@ -37,7 +33,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <div className="container" aria-hidden="true"><AlpanaDivider /></div>
+      <div className="heritage-border heritage-border-one" aria-hidden="true" />
 
       <section className="container section-tight" aria-labelledby="templates-title">
         <h2 id="templates-title" className="center">{t("home.templatesTitle")}</h2>
@@ -54,7 +50,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <div className="container" aria-hidden="true"><AlpanaDivider /></div>
+      <div className="heritage-border heritage-border-six" aria-hidden="true" />
 
       <StampSheet />
     </>

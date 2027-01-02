@@ -17,7 +17,6 @@ import {
   X,
 } from "lucide-react";
 import { useLang } from "@/lib/i18n";
-import { AlpanaDivider } from "./AlpanaDivider";
 import { BrandLogo } from "./BrandLogo";
 import { LanguageToggle } from "./LanguageToggle";
 import { AvatarDisplay } from "./PresetAvatar";
@@ -180,7 +179,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
 
-        <AlpanaDivider />
+        <div className="heritage-border heritage-border-header" aria-hidden="true" />
       </header>
 
       {menuOpen ? (
@@ -214,6 +213,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </main>
 
       <footer className="app-footer">
+        <div className="heritage-border heritage-border-seven" aria-hidden="true" />
         <div className="app-footer-inner">
           <Link href="/" className="footer-brand" aria-label="Letter Share">
             <img
