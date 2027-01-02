@@ -17,7 +17,8 @@ test("latest: up to three single stamps, random remains default", () => {
   assert.equal(isValidStampChoice("bd-flag-1971,bd-map-1971"), true);
   assert.equal(isValidStampChoice("bd-flag-1971,bd-map-1971,bd-flag-1971,bd-map-1971"), false);
   assert.match(read("app/compose/page.tsx"), /useState\("random"\)/);
-  assert.match(read("app/compose/page.tsx"), /<StampPicker[^>]*multiple/);
+  assert.match(read("app/compose/page.tsx"), /compose-b-stampgrid/);
+  assert.match(read("app/compose/page.tsx"), /zero overlap/);
 });
 
 test("latest: device model hint is sanitized and consent-gated", () => {
@@ -25,7 +26,8 @@ test("latest: device model hint is sanitized and consent-gated", () => {
   assert.equal(normalizeDeviceModel(null, "Mozilla/5.0 (Linux; Android 14; SM-A536B)"), "Samsung Galaxy A53");
   assert.equal(normalizeDeviceModel("person@example.com"), null);
   assert.match(read("app/api/letters/route.ts"), /deviceModel: value\.allowHints \? await resolveDeviceModelName/);
-  assert.match(read("app/compose/page.tsx"), /labelText=\{L\(lang, "ডিভাইস ইঙ্গিত", "Device hints"\)\}/);
+  assert.match(read("app/compose/page.tsx"), /const ALLOW_HINTS = true;/);
+  assert.doesNotMatch(read("app/compose/page.tsx"), /<Toggle/);
   assert.doesNotMatch(read("app/compose/page.tsx"), /phone model and type/);
   assert.match(read("app/privacy/page.tsx"), /phone model and type/);
   assert.match(read("app/terms/page.tsx"), /phone model and type/);

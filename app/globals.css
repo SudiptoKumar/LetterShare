@@ -3408,3 +3408,70 @@ body{background-image:url("/doodle-wallpaper.svg");background-size:420px 420px;b
 .bottom-nav a.nav-write svg.feather-icon{padding:11px}
 .mobile-menu-icon .feather-icon{color:var(--primary)}
 .mobile-menu a[aria-current="page"] .feather-icon{color:#fff8e9}
+
+/* Compose Design B Envelope Flap (Karn 2027-01-02): big flap header,
+   theme arc on seam, full-bleed direct writing, wide send bar.
+   No toggles, no preview, no subtext. */
+.compose-b{max-width:760px;margin:0 auto;padding:0 0 18px;position:relative}
+.compose-b-form{position:relative}
+.compose-b-flap{height:248px;background:#8f1b24;color:#fff8e9;position:relative;padding:16px 18px;clip-path:polygon(0 0,100% 0,100% 72%,50% 100%,0 72%)}
+.compose-b-flap:before{content:"";position:absolute;inset:0;background:url("/doodle-wallpaper.svg");background-size:420px;opacity:.16;pointer-events:none}
+.compose-b-flaprow{position:relative;display:flex;align-items:center;gap:10px}
+.compose-b-iconbtn{min-width:44px;height:44px;padding:0 13px;border-radius:999px;border:1.5px solid #e0cda6;background:#fffdf7;color:#6b4a2f;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:13px;font-weight:800;white-space:nowrap;text-decoration:none;cursor:pointer;transition:transform .15s,background .15s,color .15s}
+.compose-b-iconbtn:active{transform:scale(.92)}
+.compose-b-iconbtn-light{background:transparent;border-color:rgba(255,248,233,.45);color:#fff8e9}
+.compose-b-iconbtn-light.is-on{background:#fff8e9;color:#8f1b24;border-color:#fff8e9}
+.compose-b-recipient{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;flex:1;min-width:0}
+.compose-b-recipient i{width:36px;height:36px;border-radius:50%;background:#fff8e9;color:#a5232c;display:grid;place-items:center;font-style:normal;font-weight:800;flex:0 0 auto}
+.compose-b-recipient input{flex:1;min-width:0;border:0;background:transparent;color:#fff8e9;font:inherit;font-weight:800;outline:0}
+.compose-b-recipient input::placeholder{color:rgba(255,248,233,.65)}
+.compose-b-themename{font-family:"Noto Serif Bengali",serif;font-weight:800;font-size:17px;color:#f6cf8f;white-space:nowrap}
+.compose-b-moderow{position:relative;display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.compose-b-stamp{position:absolute;top:118px;right:18px;z-index:3;display:flex;gap:4px;border:2px dashed #d9a05b;background:#fff;padding:4px;border-radius:7px;transform:rotate(3deg);box-shadow:0 10px 22px rgba(0,0,0,.3);cursor:pointer;transition:transform .15s}
+.compose-b-stamp:active{transform:scale(.94) rotate(1deg)}
+.compose-b-stamp img{width:68px;height:88px;object-fit:contain;display:block}
+.compose-b-stamp img+img{width:52px}
+.compose-b-arc{position:relative;z-index:2;display:flex;gap:10px;overflow-x:auto;padding:6px 18px 10px;margin-top:-58px;scrollbar-width:none}
+.compose-b-arc::-webkit-scrollbar{display:none}
+.compose-b-chipwrap{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:3px;width:66px}
+.compose-b-chipwrap span{font-size:11px;font-weight:700;color:#6b4a2f;white-space:nowrap;max-width:66px;overflow:hidden;text-overflow:ellipsis}
+.compose-b-chip{width:56px;height:56px;border-radius:50%;border:2px solid;display:grid;place-items:center;position:relative;padding:0;cursor:pointer;box-shadow:0 6px 16px rgba(90,55,20,.2);transition:transform .15s,box-shadow .15s}
+.compose-b-chip:active{transform:scale(.9)}
+.compose-b-chip.is-on{border:3px solid #a5232c;box-shadow:0 0 0 3px #f3d9c8,0 6px 14px rgba(90,55,20,.18)}
+.compose-b-chip.is-on:after{content:"";position:absolute;right:-1px;bottom:-1px;width:16px;height:16px;border-radius:50%;background:#a5232c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff8e9' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/10px no-repeat;border:2px solid #fffaf0}
+.compose-b-error{margin:10px 18px 0}
+.compose-b-paper{margin:8px 0 0;min-height:430px;padding:18px 24px 34px;border-top:1.5px solid;position:relative;transition:background .18s,color .18s,border-color .18s}
+.compose-b-subject{border:0;background:transparent;font:800 25px "Noto Serif Bengali",serif;outline:0;width:calc(100% - 92px)}
+.compose-b-subject::placeholder{opacity:.45}
+.compose-b-salut{font-size:21px;font-weight:700;margin-top:16px}
+.compose-b-body{width:100%;border:0;background:transparent;font-size:21px;line-height:1.65;outline:0;resize:vertical;min-height:170px;margin-top:8px}
+.compose-b-body::placeholder{opacity:.45}
+.compose-b-sign{font-size:20px;font-weight:700}
+.compose-b-sign span{display:block}
+.compose-b-counter{position:absolute;right:16px;bottom:12px;font-size:12px;opacity:.55}
+.compose-b-draftstatus{color:var(--muted);font-size:13px;margin:8px 18px 0}
+.compose-b-send{position:sticky;bottom:calc(var(--bottom-nav-height) + 14px);z-index:5;display:flex;align-items:center;justify-content:center;gap:9px;width:calc(100% - 36px);height:58px;margin:14px 18px 0;border:0;border-radius:18px;background:#a5232c;color:#fff8e9;font-size:17px;font-weight:800;box-shadow:0 8px 20px rgba(165,35,44,.35);cursor:pointer;transition:transform .15s,opacity .15s}
+.compose-b-send:active{transform:scale(.97)}
+.compose-b-send:disabled{opacity:.65}
+.compose-b-sheetwrap{position:fixed;inset:0;background:rgba(43,28,18,.45);display:flex;align-items:flex-end;justify-content:center;z-index:90}
+.compose-b-sheet{width:min(760px,100%);max-height:76dvh;overflow:auto;background:#fffaf0;border-radius:26px 26px 0 0;padding:16px 16px 30px}
+.compose-b-sheethead{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.compose-b-sheethead b{font-family:"Noto Serif Bengali",serif;font-size:20px;flex:1;color:#2b2118}
+.compose-b-random{width:50px;height:50px;padding:0;border-radius:50%;flex:0 0 auto;border:0;background:#a5232c;color:#fff8e9;display:grid;place-items:center;box-shadow:0 8px 18px rgba(165,35,44,.32);cursor:pointer;transition:transform .2s}
+.compose-b-random:active{transform:scale(.9) rotate(-8deg)}
+.compose-b-close{width:50px;height:50px;padding:0;border-radius:50%;flex:0 0 auto;border:1.5px solid #e0cda6;background:#fffdf7;color:#6b4a2f;display:grid;place-items:center;cursor:pointer}
+.compose-b-stampgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.compose-b-stampcard{border:1.5px solid #e4d3ac;border-radius:14px;background:#fffdf7;padding:9px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;animation:composeBStampPop .38s cubic-bezier(.22,1.4,.36,1) both}
+.compose-b-stampcard img{width:100%;height:104px;object-fit:contain;display:block}
+.compose-b-stampcard span{font-size:12.5px;font-weight:700;color:#2b2118;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.compose-b-stampcard small{font-size:11.5px;color:#6b4a2f}
+.compose-b-stampcard.is-on{border:3px solid #a5232c;background:#fff3e4}
+@keyframes composeBStampPop{from{opacity:0;transform:scale(.55) rotate(-5deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@media(max-width:480px){.compose-b-themename{display:none}.compose-b-subject{width:calc(100% - 84px)}}
+@media(prefers-reduced-motion:reduce){.compose-b-stampcard{animation:none}.compose-b-chip,.compose-b-iconbtn,.compose-b-send,.compose-b-random,.compose-b-stamp{transition:none}}
+.compose-b-stampcard{min-width:0}
+.compose-b-stampcard img{max-width:100%}
+.compose-b-stamp img{height:auto;max-height:88px}
+.compose-b-paper{padding-bottom:96px}
+.compose-b-send{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--bottom-nav-height) + 14px);width:min(724px,calc(100% - 36px));margin:0}
+.compose-b-send:active{transform:translateX(-50%) scale(.97)}
