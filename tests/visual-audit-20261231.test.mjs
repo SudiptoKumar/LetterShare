@@ -35,11 +35,15 @@ test("share icon grid + og avatar clear of stamp",()=>{
   assert.match(og,/cx="950" cy="478" r="54"/);
   assert.match(og,/x="820" y="140" width="260" height="220"/);
 });
-test("no red/cream diagonal stripe; alpana diamond edges",()=>{
+test("no red/cream diagonal stripe; Border 1 edges, old diamond border zero",()=>{
   const css=read("app/globals.css");
   assert.doesNotMatch(css,/repeating-linear-gradient\(\s*-45deg/);
-  assert.match(css,/Alpana diamond edges/);
-  assert.doesNotMatch(read("lib/auth-email.ts"),/airmailRow/);
+  assert.match(css,/Border 1 edges everywhere/);
+  assert.doesNotMatch(css,/M9 2 L15 7/);
+  assert.doesNotMatch(read("lib/auth-email.ts"),/airmailRow|9670|alpana-border/);
+  assert.match(read("lib/auth-email.ts"),/border-1\.png/);
+  assert.match(read("lib/auth-email.ts"),/border-7\.png/);
+  assert.doesNotMatch(read("components/AlpanaDivider.tsx"),/diamond|alpana-motif/);
   assert.match(read("lib/themes.ts"),/Nakshi Kantha/);
 });
 test("envelope open: letter clear, postmark/stamp fade",()=>{
@@ -65,7 +69,12 @@ test("bengali doodle wallpaper all pages light/dark",()=>{
   const css=read("app/globals.css");
   assert.match(css,/body\{background-image:url\("\/doodle-wallpaper\.svg"\)/);
   assert.match(css,/\[data-theme="dark"\] body\{background-image:url\("\/doodle-wallpaper-dark\.svg"\)\}/);
-  assert.match(read("public/doodle-wallpaper.svg"),/opacity="0\.075"/);
+  const light=read("public/doodle-wallpaper.svg");
+  assert.match(light,/opacity="0\.11"/);
+  // WhatsApp-like high density: 64 motifs + 64 fillers per tile, varied size/rotation/flip, no empty gaps
+  assert.ok((light.match(/<g transform=/g)||[]).length>=64);
+  assert.match(light,/rotate\(-28 /); assert.match(light,/rotate\(90 /); assert.match(light,/scale\(-/);
+  assert.match(css,/background-size:420px 420px/);
 });
 test("footer compact: many varied doodles, brand one line",()=>{
   const shell=read("components/AppShell.tsx");
@@ -78,10 +87,11 @@ test("footer equal brand size + full doodle background",()=>{
   const css=read("app/globals.css");
   assert.match(css,/\.footer-brand-name,\.footer-brand-subtitle\{font-size:20px/);
   assert.match(css,/\.footer-brand-name,\.footer-brand-subtitle\{font-size:19px\}/);
-  assert.match(css,/\.app-footer\{background-color:var\(--footer-bg\);background-image:linear-gradient\(rgba\(60,24,16,\.55\),rgba\(60,24,16,\.55\)\),url\("\/footer-doodle-wallpaper\.svg"\)/);
+  assert.match(css,/\.app-footer\{background-color:var\(--footer-bg\);background-image:linear-gradient\(rgba\(60,24,16,\.38\),rgba\(60,24,16,\.38\)\),url\("\/footer-doodle-wallpaper\.svg"\)/);
   const svg=read("public/footer-doodle-wallpaper.svg");
-  assert.match(svg,/stroke="#f5e9d4"/);
-  assert.match(svg,/scale\(-0\.85 0\.85\)/);
+  assert.match(svg,/stroke="#f3e2c2"/);
+  assert.ok((svg.match(/<g transform=/g)||[]).length>=64);
+  assert.match(svg,/scale\(-/);
   assert.doesNotMatch(read("components/AppShell.tsx"),/footer-doodles/);
 });
 test("follow icon perfect circle, no oval stretch",()=>{

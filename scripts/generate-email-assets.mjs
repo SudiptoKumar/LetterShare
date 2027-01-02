@@ -2,7 +2,7 @@
 // Gmail strips SVG, so every decorative motif ships as a PNG under
 // public/email/ and is referenced by absolute URL from lib/auth-email.ts.
 // Run: node scripts/generate-email-assets.mjs
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
@@ -54,19 +54,14 @@ await png("alpana-corner.png", `<svg xmlns="http://www.w3.org/2000/svg" width="4
   <circle cy="2" r="2.8" fill="${GOLD}"/></g>
 </svg>`, 480, 480);
 
-// --- Alpana border strip -------------------------------------------------
-const motif = (x) => `<g transform="translate(${x} 28)">
-  <path d="M0 -17 L13 0 L0 17 L-13 0 Z" fill="none" stroke="${RED}" stroke-width="3.4"/>
-  <path d="M0 -8 L6 0 L0 8 L-6 0 Z" fill="${RED}"/>
-  <circle cx="30" cy="0" r="3.6" fill="${GOLD}"/>
-  <path d="M48 -13 C 58 -4, 58 4, 48 13 C 38 4, 38 -4, 48 -13 Z" fill="none" stroke="${TERRA}" stroke-width="3"/>
-  <circle cx="48" cy="0" r="3" fill="${TERRA}"/>
-  <circle cx="66" cy="0" r="3.6" fill="${GOLD}"/></g>`;
-await png("alpana-border.png", `<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="56" viewBox="0 0 1240 56">
-  <line x1="0" y1="5" x2="1240" y2="5" stroke="${GOLD}" stroke-width="2"/>
-  <line x1="0" y1="51" x2="1240" y2="51" stroke="${GOLD}" stroke-width="2"/>
-  ${Array.from({ length: 13 }, (_, i) => motif(28 + i * 96)).join("")}
-</svg>`, 1240, 56);
+// --- Karn-selected Border 1 / Border 7 strips  ---
+for (const [name, src, tileW] of [["border-1.png", "border-1.svg", 60], ["border-7.png", "border-7.svg", 76]]) {
+  const svg = await readFile(path.join(root, "public", src), "utf8");
+  const inner = svg.replace(/<\/?svg[^>]*>/g, "");
+  const tiles = Array.from({ length: Math.ceil(1240 / tileW) }, (_, i) =>
+    `<g transform="translate(${i * tileW} 0)">${inner}</g>`).join("");
+  await png(name, `<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="56" viewBox="0 0 1240 56">${tiles}</svg>`, 1240, 56);
+}
 
 // --- Nakshi running-stitch strip ----------------------------------------
 const stitches = Array.from({ length: 40 }, (_, i) =>

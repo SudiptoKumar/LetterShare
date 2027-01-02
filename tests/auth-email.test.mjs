@@ -19,11 +19,12 @@ test("render: Bangla verify letter matches website theme", () => {
   assert.match(html, /#FFFCF2/); // paper card
   assert.match(html, /#A5232C/); // red button / Alpana
   assert.match(html, /#5C2418/); // deep terracotta jamdani footer
-  assert.match(html, /#B4552D/); // terracotta Alpana / airmail edge
   assert.doesNotMatch(html, /#355743/i); // no Christmas red-green pairing
   assert.match(html, /email\/stamp-postmark\.png/); // supplied logo stamp + postmark
   assert.match(html, /email\/alpana-corner\.png/);
-  assert.match(html, /email\/alpana-border\.png/);
+  assert.match(html, /email\/border-7\.png/);
+  assert.match(html, /email\/border-1\.png/);
+  assert.doesNotMatch(html, /9670|alpana-border/);
   assert.match(html, /email\/nakshi-stitch\.png/);
   assert.match(html, /email\/jamdani-footer\.png/);
   assert.match(html, /email\/wax-seal\.png/);
