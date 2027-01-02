@@ -302,6 +302,35 @@ test("browser signals: platform, opened-from, battery, screen, writing sanitized
   assert.equal(openedFrom("Mozilla Instagram 300", null), "instagram");
   assert.equal(openedFrom("Mozilla Chrome", "https://www.facebook.com/"), "facebook");
   assert.equal(openedFrom("Mozilla Chrome", null), "browser");
+  const samples = [
+    ["Mozilla/5.0 (Linux; Android 13) Chrome/120 Mobile Safari/537.36 WhatsApp/2.24.1.78", null, "whatsapp"],
+    ["Mozilla/5.0 (iPhone) AppleWebKit WhatsApp/24.1", null, "whatsapp"],
+    ["Mozilla Chrome", "https://wa.me/", "whatsapp"],
+    ["Mozilla Chrome", "android-app://com.whatsapp", "whatsapp"],
+    ["Mozilla FBAN/FB4A FBAV/440", null, "facebook"],
+    ["Mozilla Instagram 300.0 Android", null, "instagram"],
+    ["Mozilla FBAN/MessengerForAndroid FBAV/440", null, "messenger"],
+    ["Mozilla FB_IAB/MESSENGER", null, "messenger"],
+    ["Mozilla Chrome", "https://www.messenger.com/", "messenger"],
+    ["Mozilla Barcelona 300.0 Android", null, "threads"],
+    ["Mozilla Chrome", "https://www.threads.net/", "threads"],
+    ["Mozilla Telegram-Android/10.0", null, "telegram"],
+    ["Mozilla Chrome", "https://t.me/", "telegram"],
+    ["Mozilla TwitterAndroid/10.0", null, "x"],
+    ["Mozilla Chrome", "https://x.com/", "x"],
+    ["Mozilla Reddit/2024.1 Android", null, "reddit"],
+    ["Mozilla musical_ly_2024 TikTok", null, "tiktok"],
+    ["Mozilla Snapchat/12.0 Android", null, "snapchat"],
+    ["Mozilla LinkedInApp/4.1 Android", null, "linkedin"],
+    ["Mozilla Pinterest/12.0 Android", null, "pinterest"],
+    ["Mozilla YouTube/19.0 Android", null, "youtube"],
+    ["Mozilla Chrome", "https://youtu.be/", "youtube"],
+    ["Mozilla Discord/200 Android", null, "discord"],
+    ["Mozilla Chrome", "https://discord.com/channels", "discord"],
+  ];
+  for (const [ua, ref, want] of samples) assert.equal(openedFrom(ua, ref), want, `${ua} ${ref}`);
+  assert.equal(sanitizeClientHintSignals({ userAgent: "Mozilla WhatsApp/2.24" }).openedFrom, "whatsapp");
+  assert.equal(hintResult({ allowHints: true, hintMeta: { openedFrom: "whatsapp" } }).hints.openedFrom, "whatsapp");
   const clean = sanitizeClientHintSignals({ networkType: "wifi", batteryPercent: 15, batteryCharging: true, screenMode: "dark", writingSeconds: 300, erasedCount: 3, referrer: "https://l.instagram.com/", ip: "1.2.3.4", lat: 1 });
   assert.deepEqual(clean, { networkType: "wifi", openedFrom: "instagram", batteryPercent: 15, batteryCharging: true, screenMode: "dark", writingSeconds: 300, erasedCount: 3 });
   assert.deepEqual(sanitizeClientHintSignals({ batteryPercent: 999, screenMode: "blue", writingSeconds: -5 }), { batteryPercent: 100, writingSeconds: 0 });

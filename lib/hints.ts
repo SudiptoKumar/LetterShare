@@ -75,7 +75,7 @@ export type DeviceClass = "phone" | "tablet" | "computer" | "unknown";
 export type NetworkType = "wifi" | "mobile-data" | "ethernet";
 
 export type PhonePlatform = "android" | "iphone";
-export type OpenedFrom = "browser" | "facebook" | "instagram";
+export type OpenedFrom = "browser" | "whatsapp" | "facebook" | "instagram" | "messenger" | "threads" | "telegram" | "x" | "reddit" | "tiktok" | "snapchat" | "linkedin" | "pinterest" | "youtube" | "discord";
 export type ScreenMode = "dark" | "light";
 export interface HintMeta {
   deviceClass?: DeviceClass;
@@ -166,7 +166,7 @@ export function sanitizeHintMeta(raw: unknown): HintMeta {
   const area = coarseArea(typeof meta.coarseArea === "string" ? meta.coarseArea : null);
   if (area) out.coarseArea = area;
   if (meta.phonePlatform === "android" || meta.phonePlatform === "iphone") out.phonePlatform = meta.phonePlatform;
-  if (["browser", "facebook", "instagram"].includes(meta.openedFrom as string)) out.openedFrom = meta.openedFrom as OpenedFrom;
+  if (["browser", "whatsapp", "facebook", "instagram", "messenger", "threads", "telegram", "x", "reddit", "tiktok", "snapchat", "linkedin", "pinterest", "youtube", "discord"].includes(meta.openedFrom as string)) out.openedFrom = meta.openedFrom as OpenedFrom;
   if (typeof meta.sentAt === "string" && Number.isFinite(Date.parse(meta.sentAt))) out.sentAt = new Date(meta.sentAt).toISOString();
   if (typeof meta.batteryPercent === "number" && Number.isFinite(meta.batteryPercent)) out.batteryPercent = Math.max(0, Math.min(100, Math.round(meta.batteryPercent)));
   if (typeof meta.batteryCharging === "boolean") out.batteryCharging = meta.batteryCharging;
@@ -199,6 +199,22 @@ export function phonePlatform(userAgent: string | null | undefined): PhonePlatfo
 export function openedFrom(userAgent: string | null | undefined, referrer: string | null | undefined): OpenedFrom {
   const ua = (userAgent ?? "").toLowerCase();
   const ref = (referrer ?? "").toLowerCase();
+  // In-app tokens first; Messenger/Threads before Facebook/Instagram
+  // because their UAs also carry FBAN/Instagram markers. WhatsApp appends
+  // WhatsApp/<ver> (older WA4A / com.whatsapp); referrer hosts cover
+  // Custom Tab opens with a plain UA.
+  if (/whatsapp|wa4a|com\.whatsapp/.test(ua) || /(^|\/|\.)(whatsapp\.com|wa\.me)\b/.test(ref) || ref.includes("android-app://com.whatsapp")) return "whatsapp";
+  if (/messenger|orca|fb_iab\/messenger|fban\/messenger/.test(ua) || /(^|\/|\.)(messenger\.com|m\.me)\b/.test(ref)) return "messenger";
+  if (/barcelona|threads/.test(ua) || /(^|\/|\.)threads\.(net|com)\b/.test(ref)) return "threads";
+  if (/telegram|tgandroid|org\.telegram/.test(ua) || /(^|\/|\.)(t\.me|telegram\.(me|org))\b/.test(ref) || ref.includes("android-app://org.telegram")) return "telegram";
+  if (/twitter|x for|com\.twitter/.test(ua) || /(^|\/|\.)(x\.com|twitter\.com|t\.co)\b/.test(ref)) return "x";
+  if (/reddit|com\.reddit/.test(ua) || /(^|\/|\.)reddit\.com\b/.test(ref) || ref.includes("android-app://com.reddit")) return "reddit";
+  if (/tiktok|musical_ly|bytedance|zhiliaoapp/.test(ua) || /(^|\/|\.)tiktok\.com\b/.test(ref)) return "tiktok";
+  if (/snapchat/.test(ua) || /(^|\/|\.)snapchat\.com\b/.test(ref)) return "snapchat";
+  if (/linkedin/.test(ua) || /(^|\/|\.)linkedin\.com\b/.test(ref)) return "linkedin";
+  if (/pinterest/.test(ua) || /(^|\/|\.)pinterest\./.test(ref)) return "pinterest";
+  if (/youtube|com\.google\.android\.youtube/.test(ua) || /(^|\/|\.)(youtube\.com|youtu\.be)\b/.test(ref)) return "youtube";
+  if (/discord/.test(ua) || /(^|\/|\.)(discord\.com|discord\.gg)\b/.test(ref)) return "discord";
   if (/instagram/.test(ua) || ref.includes("instagram.")) return "instagram";
   if (/fban|fbav|fb_iab|facebook/.test(ua) || ref.includes("facebook.") || ref.includes("fb.")) return "facebook";
   return "browser";
@@ -210,7 +226,11 @@ export function sanitizeClientHintSignals(raw: unknown): Partial<HintMeta> {
   const out: Partial<HintMeta> = {};
   const network = coarseNetwork(typeof m.networkType === "string" ? m.networkType : null);
   if (network) out.networkType = network;
-  if (typeof m.referrer === "string" && m.referrer.length <= 300) out.openedFrom = openedFrom(null, m.referrer);
+  // Client UA/brands catch in-app browsers whose token the server header
+  // may strip (WhatsApp Custom Tab); only the coarse app name is kept.
+  const clientUa = [m.userAgent, m.brands].filter((v) => typeof v === "string" && v.length <= 600).join(" ");
+  const clientRef = typeof m.referrer === "string" && m.referrer.length <= 300 ? m.referrer : null;
+  if (clientUa || clientRef) out.openedFrom = openedFrom(clientUa || null, clientRef);
   return { ...out, ...sanitizeHintMeta({
     batteryPercent: m.batteryPercent, batteryCharging: m.batteryCharging,
     screenMode: m.screenMode, writingSeconds: m.writingSeconds, erasedCount: m.erasedCount,
@@ -273,7 +293,8 @@ export async function hintMetaAtSend(
 ): Promise<HintMeta> {
   const client = sanitizeClientHintSignals(clientSignals);
   const meta = { ...hintMetaFromHeaders(headers), ...client };
-  // In-app browser UA (Facebook/Instagram) wins over a plain referrer guess.
+  // Server in-app UA wins over a referrer guess; client app detection
+  // stands when the header UA is plain (WhatsApp Custom Tab).
   const uaOpened = openedFrom(headers.get("user-agent"), headers.get("referer"));
   if (uaOpened !== "browser") meta.openedFrom = uaOpened;
   const ip = senderIp(headers);
