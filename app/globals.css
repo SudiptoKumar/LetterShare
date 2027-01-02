@@ -3364,3 +3364,16 @@ body{background-image:url("/doodle-wallpaper.svg");background-size:360px 360px;b
   body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   .app-footer{padding-bottom:30px}
 }
+
+/* Karn-selected Alpona 1/5 and Border 1/6/7 (2027-01-02) */
+.heritage-alpona-one{position:absolute!important;z-index:0!important;top:14px;left:50%;width:min(312px,84vw);height:auto;transform:translateX(-50%);opacity:.16;pointer-events:none}
+.heritage-border{height:38px;background-repeat:repeat-x;background-position:center;background-size:auto 100%;opacity:.9}
+.heritage-border-one{background-image:url("/border-1.svg")}
+.heritage-border-six{background-image:url("/border-6.svg")}
+.heritage-border-seven{height:34px;background-image:url("/border-7-cream.svg");opacity:.82}
+.heritage-alpona-five{display:block;width:104px;height:104px;margin:-4px auto 2px;opacity:.72}
+.heritage-border-header{height:24px;background-image:url("/border-7.svg")}
+.hero-postcard::before{height:22px;background:url("/border-1.svg") repeat-x center/auto 100%;opacity:.9}
+/* Border 1 top edge on each individual public letter post */
+.feed-card::before{height:30px;background:url("/border-1.svg") repeat-x center/auto 100%;opacity:.95}
+.feed-card{padding-top:44px}
