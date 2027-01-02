@@ -32,3 +32,45 @@ test("homepage stamp sheet: four alternating moving rows below letter papers", (
   assert.doesNotMatch(sheet, /lib\/stamps/);
   assert.doesNotMatch(page, /home-hybrid|home-route-band/);
 });
+
+function webpSize(buffer) {
+  const type = buffer.toString("ascii", 12, 16);
+  if (type === "VP8X") {
+    return [1 + buffer.readUIntLE(24, 3), 1 + buffer.readUIntLE(27, 3)];
+  }
+  if (type === "VP8L") {
+    const bits = buffer.readUInt32LE(21);
+    return [1 + (bits & 0x3fff), 1 + ((bits >> 14) & 0x3fff)];
+  }
+  if (type === "VP8 ") {
+    return [buffer.readUInt16LE(26) & 0x3fff, buffer.readUInt16LE(28) & 0x3fff];
+  }
+  throw new Error(`Unsupported WebP chunk ${type}`);
+}
+
+test("homepage stamp sheet: long vertical stamps only, no stamp count", () => {
+  const sheet = read("components/StampSheet.tsx");
+  const css = read("app/globals.css");
+  const i18n = read("lib/i18n.ts");
+  const images = [...sheet.matchAll(/image: "(\/stamps\/[\w-]+\.webp)"/g)].map((m) => m[1]);
+
+  assert.equal(images.length, 40);
+  for (const image of images) {
+    const [width, height] = webpSize(readFileSync(new URL(`../public${image}`, import.meta.url)));
+    assert.ok(height / width >= 1.18, `${image} is not long vertical format: ${width}x${height}`);
+  }
+
+  assert.match(css, /\.stamp-marquee-item\{[^}]*width:64px;height:88px/);
+  assert.match(css, /\.stamp-marquee-item img\{width:54px;height:76px;object-fit:contain\}/);
+  assert.doesNotMatch(i18n, /১,৬৯৫টি আসল একক ডাকটিকিট|1,695 real single stamps/);
+  assert.match(i18n, /আসল একক ডাকটিকিট।/);
+  assert.match(i18n, /Real single stamps\./);
+});
+
+test("footer ends at bottom nav with no empty doodle tail", () => {
+  const css = read("app/globals.css");
+  const tail = css.slice(css.indexOf("Footer tail fix"));
+  assert.match(tail, /body\{padding-bottom:calc\(64px \+ env\(safe-area-inset-bottom\)\)\}/);
+  assert.match(tail, /\.app-footer\{padding-bottom:30px\}/);
+  assert.doesNotMatch(tail, /\+ 30px\)\}/);
+});
