@@ -1,7 +1,7 @@
 "use client";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, ChevronUp, Copy, Check, QrCode, Settings, Share2 } from "lucide-react";
+import { BadgeCheck, ChevronDown, ChevronUp, Copy, Check, Link2, QrCode, Settings, Share2 } from "lucide-react";
 import { PostBoxMenuIcon } from "@/components/BengaliMenuIcons";
 import ShareSheet from "@/components/ShareSheet";
 import { AvatarDisplay } from "@/components/PresetAvatar";
@@ -253,7 +253,7 @@ export default function MailboxPage() {
             <h2 style={{ margin: "0 0 6px", fontSize: 18 }}>{L(lang, "আপনার চিঠির লিংক", "Your letter link")}</h2>            <code className="mailbox-link-url" style={{ display: "block", background: C.canvas, border: `1px solid ${C.border}`, borderRadius: 8, padding: "12px 14px", wordBreak: "normal", overflowWrap: "normal" }}>{myLinkParts.map((part, i) => <React.Fragment key={i}>{part}<wbr /></React.Fragment>)}</code>
             <div className="link-actions">
               <button type="button" style={btn} onClick={copyLink}>
-                {copied ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
+                {copied ? <BadgeCheck size={18} aria-hidden="true" /> : <Link2 size={18} aria-hidden="true" />}
                 {copied ? L(lang, "কপি হয়েছে", "Copied") : L(lang, "কপি", "Copy")}
               </button>
               <button type="button" style={btnGhost} onClick={shareLink}>
