@@ -16,7 +16,7 @@
 // callback to POST /api/hints/earn, after which this card refetches.
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, ChevronUp, Coins, History, Lock, MapPin, Play, Smartphone, Sparkles, Wifi } from "lucide-react";
+import { ChevronDown, ChevronUp, History, Lock, MapPin, Play, Smartphone, Sparkles, Wifi } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { Stamp } from "./Stamp";
 import { JuteThreadDivider, toBengaliNumerals } from "./Postcard";
@@ -45,6 +45,7 @@ interface LedgerEntry {
   createdAt: string;
 }
 interface HintView {
+  entitlement?: { freeUnlimited: boolean; accountCreatedAt: string | null; freeUntil: string | null };
   balance: number;
   history: LedgerEntry[];
   config: { freeCredits: number; adCredits: number; adsEnabled: boolean; hintCost: number };
@@ -121,6 +122,10 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
   const senderPrivate = view ? view.letter?.allowHints === false : allowHints === false;
   const balance = view?.balance ?? 0;
   const cost = view?.config.hintCost ?? 1;
+  const freeUnlimited = view?.entitlement?.freeUnlimited === true;
+  const freeUntilLabel = view?.entitlement?.freeUntil
+    ? new Date(view.entitlement.freeUntil).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "long", year: "numeric" })
+    : null;
 
   async function spendCredit() {
     setWorking("use");
@@ -231,9 +236,10 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
         <span className="row" style={{ gap: 8, alignItems: "center" }}>
           {view ? (
             <span className="badge row" style={{ gap: 6, alignItems: "center" }}>
-              <Coins size={16} aria-hidden="true" />
-              {lang === "bn" ? toBengaliNumerals(balance) : balance}{" "}
-              {L("ক্রেডিট", balance === 1 ? "credit" : "credits")}
+              <Sparkles size={16} aria-hidden="true" />
+              {freeUnlimited
+                ? L("ফ্রি আনলিমিটেড", "Free unlimited")
+                : <>{lang === "bn" ? toBengaliNumerals(balance) : balance}{" "}{L("ক্রেডিট", balance === 1 ? "credit" : "credits")}</>}
             </span>
           ) : null}
           <button
@@ -255,22 +261,21 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
                 "Hints revealed. Expand to view again; it costs nothing.")
             : senderPrivate
               ? L("প্রেরক এই চিঠির ইঙ্গিত বন্ধ রেখেছেন।", "The sender turned hints off for this letter.")
-              : L("কার্ডটি খুললে ইঙ্গিত আর ক্রেডিটের হিসাব দেখা যাবে।",
-                  "Expand to see hints and your credit history.")}
+              : L("কার্ডটি খুললে ইঙ্গিত দেখা যাবে।", "Expand to see hints.")}
         </p>
       ) : (
         <>
 
       {loadError === "signin" ? (
         <p className="small muted" style={{ margin: 0 }}>
-          {L("ইঙ্গিত ক্রেডিট দেখতে সাইন ইন করুন। নতুন অ্যাকাউন্টে ফ্রি ক্রেডিট থাকে।",
-            "Sign in to see your hint credits. New accounts start with free credits.")}{" "}
+          {L("ইঙ্গিত দেখতে সাইন ইন করুন। অ্যাকাউন্ট খোলার প্রথম ৩০ দিন সব ইঙ্গিত ফ্রি ও আনলিমিটেড।",
+            "Sign in to see hints. Hints are free and unlimited for the first 30 days after account creation.")}{" "}
           <Link href="/signin">{L("সাইন ইন করুন", "Sign in")}</Link>
         </p>
       ) : loadError === "error" ? (
         <div className="stack stack-2">
           <p className="small muted" style={{ margin: 0 }}>
-            {L("ক্রেডিটের তথ্য আনা যায়নি।", "Your credit details could not be loaded.")}
+            {L("ইঙ্গিতের তথ্য আনা যায়নি।", "Hint details could not be loaded.")}
           </p>
           <button type="button" className="btn btn-outline btn-sm" style={{ minHeight: 44 }} onClick={() => void load()}>
             {L("আবার চেষ্টা করুন", "Try again")}
@@ -288,6 +293,7 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
         </div>
       ) : revealed ? (
         <div className="stack stack-2 hint-result">
+          {freeUnlimited && freeUntilLabel ? <p className="small" style={{ margin: 0 }}><strong>{L(`ফ্রি আনলিমিটেড ইঙ্গিত ${freeUntilLabel} পর্যন্ত।`, `Free unlimited hints until ${freeUntilLabel}.`)}</strong></p> : null}
           <HintRow icon={<Smartphone size={18} aria-hidden="true" />}
             label={L("ডিভাইস", "Device")}
             value={revealed.deviceModel || deviceLabel(revealed.deviceClass)}
@@ -314,14 +320,17 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
             label={L("সময় অঞ্চল", "Timezone")}
             value={revealed.timezone} missing={L("জানা নেই", "Not available")} />}
           <p className="small muted" style={{ margin: 0 }}>
-            {L("এই চিঠি আবার দেখতে আর ক্রেডিট লাগবে না।", "Viewing this letter again costs nothing.")}
+            {freeUnlimited ? L("ফ্রি আনলিমিটেড সময়ে সব নতুন চিঠির ইঙ্গিত দেখা যাবে।", "During your free unlimited period, hints for all new letters are included.") : L("এই চিঠি আবার দেখতে আর ক্রেডিট লাগবে না।", "Viewing this letter again costs nothing.")}
           </p>
         </div>
       ) : (
         <div className="stack stack-3">
           <p className="small muted" style={{ margin: 0 }}>
-            {L(`প্রেরক ইঙ্গিতের অনুমতি দিয়েছেন। ${cost} ক্রেডিটে ডিভাইসের মডেল, নেটওয়ার্ক, ISP, সংস্থা, শহর, অঞ্চল, দেশ ও সময় অঞ্চল জানা যাবে।`,
-              `The sender allowed hints. For ${cost} credit you can see device model, network, ISP, organisation, city, region, country and timezone.`)}
+            {freeUnlimited
+              ? L(`অ্যাকাউন্ট খোলার প্রথম ৩০ দিন ফ্রি আনলিমিটেড ইঙ্গিত${freeUntilLabel ? `, ${freeUntilLabel} পর্যন্ত` : ""}। ডিভাইসের মডেল, নেটওয়ার্ক, ISP, সংস্থা, শহর, অঞ্চল, দেশ ও সময় অঞ্চল জানা যাবে।`,
+                  `Free unlimited hints for your first 30 days${freeUntilLabel ? `, until ${freeUntilLabel}` : ""}. See device model, network, ISP, organisation, city, region, country and timezone.`)
+              : L(`প্রেরক ইঙ্গিতের অনুমতি দিয়েছেন। ${cost} ক্রেডিটে ডিভাইসের মডেল, নেটওয়ার্ক, ISP, সংস্থা, শহর, অঞ্চল, দেশ ও সময় অঞ্চল জানা যাবে।`,
+                  `The sender allowed hints. For ${cost} credit you can see device model, network, ISP, organisation, city, region, country and timezone.`)}
           </p>
           {confirming ? (
             <div className="stack stack-2" role="group" aria-label={L("নিশ্চিত করুন", "Confirm")}>
@@ -342,13 +351,13 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
             </div>
           ) : (
             <button type="button" className="btn btn-primary" style={{ minHeight: 44, alignSelf: "flex-start" }}
-              disabled={working !== null || balance < cost}
-              onClick={() => setConfirming(true)}>
+              disabled={working !== null || (!freeUnlimited && balance < cost)}
+              onClick={() => freeUnlimited ? void spendCredit() : setConfirming(true)}>
               <Sparkles size={18} aria-hidden="true" />
-              {L(`${cost} ক্রেডিটে ইঙ্গিত দেখুন`, `Reveal hints for ${cost} credit`)}
+              {working === "use" ? L("অপেক্ষা করুন…", "Working…") : freeUnlimited ? L("ফ্রি ইঙ্গিত দেখুন", "Reveal hints free") : L(`${cost} ক্রেডিটে ইঙ্গিত দেখুন`, `Reveal hints for ${cost} credit`)}
             </button>
           )}
-          {balance < cost ? (
+          {!freeUnlimited && balance < cost ? (
             <p className="small muted" style={{ margin: 0 }}>
               {L("আপনার ক্রেডিট শেষ। বিজ্ঞাপন দেখে ফ্রিতে আরও আয় করুন। ক্রেডিট কেনা যায় না।",
                 "You are out of credits. Earn more free by watching a rewarded ad. Credits cannot be bought.")}
@@ -357,7 +366,8 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
         </div>
       )}
 
-      {view && loadError === null ? (
+      {freeUnlimited && notice ? <p className="alert" role="status" style={{ margin: 0 }}>{notice}</p> : null}
+      {view && loadError === null && !freeUnlimited ? (
         <div className="stack stack-2">
           <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>
             <button type="button" className="btn btn-outline" style={{ minHeight: 44 }}

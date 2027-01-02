@@ -274,7 +274,22 @@ export function hintResult(letter: Pick<Letter, "allowHints" | "hintMeta" | "dev
   return { allowed: true, hints, available };
 }
 
-export type RevealPlan = "already" | "sender_private" | "unavailable" | "insufficient" | "spend";
+export const FREE_HINT_DAYS = 30;
+export interface HintEntitlement {
+  freeUnlimited: boolean;
+  accountCreatedAt: string | null;
+  freeUntil: string | null;
+}
+/** Testing rule: first 30 days after account creation, hints are free and unlimited. */
+export function hintEntitlement(accountCreatedAt: string | null | undefined, now: string = new Date().toISOString()): HintEntitlement {
+  const created = accountCreatedAt ? Date.parse(accountCreatedAt) : NaN;
+  const at = Date.parse(now);
+  if (!Number.isFinite(created) || !Number.isFinite(at)) return { freeUnlimited: false, accountCreatedAt: accountCreatedAt ?? null, freeUntil: null };
+  const freeUntilMs = created + FREE_HINT_DAYS * 24 * 60 * 60 * 1000;
+  return { freeUnlimited: at < freeUntilMs, accountCreatedAt: new Date(created).toISOString(), freeUntil: new Date(freeUntilMs).toISOString() };
+}
+
+export type RevealPlan = "already" | "sender_private" | "unavailable" | "insufficient" | "spend" | "free";
 
 /**
  * Decide a reveal before any money-like state changes. Consent is checked
@@ -286,12 +301,14 @@ export function planReveal(input: {
   balance: number;
   alreadyRevealed: boolean;
   config?: HintConfig;
+  freeUnlimited?: boolean;
 }): { plan: RevealPlan; cost: number; result: HintResult } {
   const cost = (input.config ?? hintConfig()).hintCost;
   const result = hintResult(input.letter);
   if (input.alreadyRevealed && result.allowed) return { plan: "already", cost: 0, result };
   if (!result.allowed) return { plan: "sender_private", cost: 0, result };
   if (result.available === 0) return { plan: "unavailable", cost: 0, result };
+  if (input.freeUnlimited) return { plan: "free", cost: 0, result };
   if (input.balance < cost) return { plan: "insufficient", cost, result };
   return { plan: "spend", cost, result };
 }
@@ -419,7 +436,7 @@ export function applyAdReward(
  */
 export function spendForHint(
   state: HintState,
-  input: { userId: string; letter: Pick<Letter, "id" | "allowHints" | "hintMeta">; config?: HintConfig },
+  input: { userId: string; letter: Pick<Letter, "id" | "allowHints" | "hintMeta">; config?: HintConfig; accountCreatedAt?: string | null },
   now: string = new Date().toISOString(),
   newId: IdGen = randomUUID,
 ): { plan: RevealPlan; cost: number; balance: number; result: HintResult; entry: LedgerEntry | null } {
@@ -428,11 +445,14 @@ export function spendForHint(
   const alreadyRevealed = state.reveals.some(
     (r) => r.userId === input.userId && r.letterId === input.letter.id,
   );
+  const entitlement = hintEntitlement(input.accountCreatedAt, now);
   const { plan, cost, result } = planReveal({
     letter: input.letter, balance: account.balance, alreadyRevealed, config,
+    freeUnlimited: entitlement.freeUnlimited,
   });
-  if (plan !== "spend") return { plan, cost, balance: account.balance, result, entry: null };
+  if (plan !== "spend" && plan !== "free") return { plan, cost, balance: account.balance, result, entry: null };
   state.reveals.push({ id: newId(), userId: input.userId, letterId: input.letter.id, createdAt: now });
+  if (plan === "free") return { plan, cost: 0, balance: account.balance, result, entry: null };
   account.balance -= cost;
   account.updatedAt = now;
   const entry: LedgerEntry = {
@@ -647,6 +667,7 @@ const mapLedger = (r: Row): LedgerEntry => ({
 
 // -------------------------------------------------------------- public API
 export interface HintAccountView {
+  entitlement: HintEntitlement;
   balance: number;
   history: LedgerEntry[];
   config: HintConfig;
@@ -654,6 +675,18 @@ export interface HintAccountView {
   /** True when labelled local test grants are available (never production). */
   testMode: boolean;
   adProviderConfigured: boolean;
+}
+
+async function accountCreatedAt(userId: string, q?: Query): Promise<string | null> {
+  if (hintMode() === "neon") {
+    const rows = q
+      ? await q(`SELECT created_at FROM "user" WHERE id = $1`, [userId])
+      : await dbQuery(`SELECT created_at FROM "user" WHERE id = $1`, [userId]);
+    return rows[0]?.created_at ? iso(rows[0].created_at) : null;
+  }
+  const store = await import("./store.ts");
+  const user = await store.getUserById(userId);
+  return user?.createdAt ?? null;
 }
 
 /** Balance + credit history, granting the free signup credits once. */
@@ -664,18 +697,20 @@ export async function getHintAccountView(userId: string): Promise<HintAccountVie
     adProviderConfigured: adProviderConfigured(),
   };
   if (hintMode() === "local") {
+    const entitlement = hintEntitlement(await accountCreatedAt(userId));
     return mutateLocal((state) => {
       const { account } = grantSignupCredits(state, userId, config);
-      return { ...base, balance: account.balance, history: historyFor(state, userId) };
+      return { ...base, entitlement, balance: account.balance, history: historyFor(state, userId) };
     });
   }
   return withTxn(async (q) => {
     const account = await ensureAccountNeon(q, userId, config);
+    const entitlement = hintEntitlement(await accountCreatedAt(userId, q));
     const rows = await q(
       `SELECT * FROM credit_ledger WHERE user_id = $1 ORDER BY created_at DESC LIMIT 50`,
       [userId],
     );
-    return { ...base, balance: account.balance, history: rows.map(mapLedger) };
+    return { ...base, entitlement, balance: account.balance, history: rows.map(mapLedger) };
   });
 }
 
@@ -752,6 +787,7 @@ export type RevealCode =
   | "unavailable" | "insufficient_credits" | "not_found" | "not_recipient";
 
 export interface RevealOutcome {
+  entitlement: HintEntitlement;
   code: RevealCode;
   /** Credits actually spent by this call (0 or 1). */
   spent: number;
@@ -770,15 +806,15 @@ export async function revealHintForLetter(userId: string, letterId: string): Pro
   const config = hintConfig();
   const letter = await loadLetter(letterId);
   const view = await getHintAccountView(userId);
-  if (!letter) return { code: "not_found", spent: 0, balance: view.balance, allowHints: false, hints: null, available: 0 };
+  if (!letter) return { entitlement: view.entitlement, code: "not_found", spent: 0, balance: view.balance, allowHints: false, hints: null, available: 0 };
   if (letter.recipientId !== userId)
-    return { code: "not_recipient", spent: 0, balance: view.balance, allowHints: false, hints: null, available: 0 };
+    return { entitlement: view.entitlement, code: "not_recipient", spent: 0, balance: view.balance, allowHints: false, hints: null, available: 0 };
   if (letter.status !== "delivered")
-    return { code: "not_found", spent: 0, balance: view.balance, allowHints: false, hints: null, available: 0 };
+    return { entitlement: view.entitlement, code: "not_found", spent: 0, balance: view.balance, allowHints: false, hints: null, available: 0 };
 
   const planToCode: Record<RevealPlan, RevealCode> = {
     already: "already_revealed", sender_private: "sender_private",
-    unavailable: "unavailable", insufficient: "insufficient_credits", spend: "revealed",
+    unavailable: "unavailable", insufficient: "insufficient_credits", spend: "revealed", free: "revealed",
   };
 
   if (hintMode() === "local") {
@@ -787,13 +823,14 @@ export async function revealHintForLetter(userId: string, letterId: string): Pro
     // and mutateLocal is synchronous, so this is the current stored state.
     const fresh = await loadLetter(letterId);
     if (!fresh || fresh.recipientId !== userId || fresh.status !== "delivered")
-      return { code: "not_found", spent: 0, balance: view.balance, allowHints: false, hints: null, available: 0 };
+      return { entitlement: view.entitlement, code: "not_found", spent: 0, balance: view.balance, allowHints: false, hints: null, available: 0 };
     return mutateLocal((state) => {
-      const out = spendForHint(state, { userId, letter: fresh, config });
+      const out = spendForHint(state, { userId, letter: fresh, config, accountCreatedAt: view.entitlement.accountCreatedAt });
       return {
+        entitlement: view.entitlement,
         code: planToCode[out.plan], spent: out.plan === "spend" ? out.cost : 0,
         balance: out.balance, allowHints: out.result.allowed,
-        hints: out.plan === "spend" || out.plan === "already" ? out.result.hints : null,
+        hints: out.plan === "spend" || out.plan === "free" || out.plan === "already" ? out.result.hints : null,
         available: out.result.available,
       };
     });
@@ -801,6 +838,7 @@ export async function revealHintForLetter(userId: string, letterId: string): Pro
 
   return withTxn(async (q) => {
     const account = await ensureAccountNeon(q, userId, config);
+    const entitlement = hintEntitlement(await accountCreatedAt(userId, q));
     // Recheck consent + status INSIDE the spend transaction, row-locked:
     // a letter hidden / hints turned off after the pre-check must not spend.
     const letterRows = await q(
@@ -808,23 +846,24 @@ export async function revealHintForLetter(userId: string, letterId: string): Pro
     );
     const row = letterRows[0];
     if (!row || row.recipient_id !== userId || row.status !== "delivered")
-      return { code: "not_found" as RevealCode, spent: 0, balance: account.balance, allowHints: false, hints: null, available: 0 };
+      return { entitlement, code: "not_found" as RevealCode, spent: 0, balance: account.balance, allowHints: false, hints: null, available: 0 };
     const freshLetter = { id: letterId, allowHints: row.allow_hints === true, hintMeta: row.hint_meta ?? null, deviceModel: row.device_model ?? null };
     const revealRows = await q(
       `SELECT id FROM hint_reveals WHERE user_id = $1 AND letter_id = $2`, [userId, letterId],
     );
     const { plan, cost, result } = planReveal({
       letter: freshLetter, balance: account.balance, alreadyRevealed: revealRows.length > 0, config,
+      freeUnlimited: entitlement.freeUnlimited,
     });
     let balance = account.balance;
     let spent = 0;
-    if (plan === "spend") {
+    if (plan === "spend" || plan === "free") {
       const inserted = await q(
         `INSERT INTO hint_reveals (id, user_id, letter_id, created_at) VALUES ($1,$2,$3,now())
          ON CONFLICT (user_id, letter_id) DO NOTHING RETURNING id`,
         [randomUUID(), userId, letterId],
       );
-      if (inserted.length > 0) {
+      if (inserted.length > 0 && plan === "spend") {
         balance -= cost;
         spent = cost;
         await q(
@@ -839,9 +878,10 @@ export async function revealHintForLetter(userId: string, letterId: string): Pro
       }
     }
     return {
-      code: spent > 0 ? "revealed" : plan === "spend" ? "already_revealed" : planToCode[plan],
+      entitlement,
+      code: spent > 0 || plan === "free" ? "revealed" : plan === "spend" ? "already_revealed" : planToCode[plan],
       spent, balance, allowHints: result.allowed,
-      hints: plan === "spend" || plan === "already" ? result.hints : null,
+      hints: plan === "spend" || plan === "free" || plan === "already" ? result.hints : null,
       available: result.available,
     };
   });
