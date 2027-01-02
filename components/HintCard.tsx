@@ -16,7 +16,7 @@
 // callback to POST /api/hints/earn, after which this card refetches.
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { AppWindow, BatteryCharging, BatteryMedium, Building2, CalendarClock, ChevronDown, ChevronUp, Coins, Contrast, Eye, Globe, History, Lock, MapPin, Network, PenLine, Phone, Play, Smartphone, Sparkles, Wifi } from "lucide-react";
+import { AppWindow, BatteryCharging, BatteryMedium, CalendarClock, ChevronDown, ChevronUp, Coins, Contrast, Eye, Globe, History, Lock, MapPin, Network, PenLine, Phone, Play, Smartphone, Sparkles, Wifi } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { Stamp } from "./Stamp";
 import { JuteThreadDivider, toBengaliNumerals } from "./Postcard";
@@ -33,7 +33,6 @@ interface HintValues {
   region?: string | null;
   city?: string | null;
   isp?: string | null;
-  org?: string | null;
   mobile?: boolean | null;
   proxy?: boolean | null;
   hosting?: boolean | null;
@@ -326,14 +325,11 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
               revealed.hosting ? L("হোস্টিং/ডেটা সেন্টার", "Hosting/data centre") : null,
             ].filter(Boolean).join(" · ") || null}
             missing={L("জানা নেই", "Not available")} />
-          {revealed.isp && <HintRow icon={<Network size={18} aria-hidden="true" />}
-            label="ISP" align="left"
+          {revealed.isp && <HintStackRow icon={<Network size={21} aria-hidden="true" />}
+            label="ISP"
             value={revealed.isp} missing={L("জানা নেই", "Not available")} />}
-          {revealed.org && revealed.org !== revealed.isp && <HintRow icon={<Building2 size={18} aria-hidden="true" />}
-            label={L("সংস্থা", "Organisation")} align="left"
-            value={revealed.org} missing={L("জানা নেই", "Not available")} />}
-          <HintRow icon={<MapPin size={18} aria-hidden="true" />}
-            label={L("এলাকা", "Area")} align="left"
+          <HintStackRow icon={<MapPin size={21} aria-hidden="true" />}
+            label={L("এলাকা", "Area")}
             value={[revealed.city, revealed.district, revealed.postcode, revealed.region, revealed.country || areaLabel(revealed.coarseArea)].filter(Boolean).join(", ") || null}
             missing={L("জানা নেই", "Not available")} />        </div>
       ) : (
@@ -432,8 +428,8 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
   );
 }
 
-function HintRow({ icon, label, value, missing, align = "right" }: {
-  icon: React.ReactNode; label: string; value: string | null; missing: string; align?: "left" | "right";
+function HintRow({ icon, label, value, missing }: {
+  icon: React.ReactNode; label: string; value: string | null; missing: string;
 }) {
   return (
     <div className="row" style={{ justifyContent: "space-between", gap: 12, alignItems: "center" }}>
@@ -441,7 +437,23 @@ function HintRow({ icon, label, value, missing, align = "right" }: {
         {icon}
 <span>{label}</span>
       </span>
-      <span className={value ? undefined : "small muted"} style={{ flex: 1, minWidth: 0, textAlign: align, overflowWrap: "anywhere" }}>{value ?? missing}</span>
+      <span className={value ? "hint-value" : "hint-value muted"} style={{ flex: 1, minWidth: 0, textAlign: "right", overflowWrap: "anywhere" }}>{value ?? missing}</span>
+    </div>
+  );
+}
+
+/** ISP and area: icon + label on top, long value below from the beginning
+ *  left edge, in the same English value font as the device row (POCO F3). */
+function HintStackRow({ icon, label, value, missing }: {
+  icon: React.ReactNode; label: string; value: string | null; missing: string;
+}) {
+  return (
+    <div className="hint-stack-row">
+      <span className="hint-stack-top">
+        {icon}
+        <span className="hint-stack-label">{label}</span>
+      </span>
+      <span className={value ? "hint-value hint-stack-value" : "hint-value hint-stack-value muted"}>{value ?? missing}</span>
     </div>
   );
 }

@@ -1783,6 +1783,36 @@ html[lang="bn"] .mailbox-group-title { letter-spacing: 0; text-transform: none; 
   background: var(--canvas);
   padding: 14px 16px;
 }
+/* One English value font for every hint row, device (POCO F3) included,
+   so ISP and area match it exactly in family, size and weight. */
+.hint-value {
+  font-family: var(--font-sans-bn), var(--font-sans-en);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.42;
+}
+/* ISP and area: red icon + brown bold label on top, value below starting
+   from the beginning left edge, full width. */
+.hint-stack-row { display: block; }
+.hint-stack-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--primary);
+}
+.hint-stack-label {
+  font-size: 14.5px;
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--secondary);
+}
+.hint-stack-value {
+  display: block;
+  margin-top: 5px;
+  padding-left: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
 @media (max-width: 560px) {
   .hint-card .btn { width: 100%; }
   .hint-card-stamp { transform: scale(0.85); transform-origin: top right; }
