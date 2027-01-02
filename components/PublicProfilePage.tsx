@@ -96,7 +96,7 @@ export default function PublicProfilePage({ username }: { username: string }) {
                             signedIn={!!me} lang={lang} onError={setError}
                             onChange={(next) => setRelationship((r) => ({ following: next.following, followers: typeof next.followers === "number" ? next.followers : r.followers }))} />
                         )}
-                        {!paused && <Link className="btn btn-primary public-profile-write" href={`/compose?to=${encodeURIComponent(profileUsername)}`}><FeatherIcon size={26} />{L(lang, "চিঠি লিখুন", "Write")}</Link>}
+                        {!paused && <Link className="btn btn-primary public-profile-write" href={`/compose?to=${encodeURIComponent(profileUsername)}`}><FeatherIcon size={36} />{L(lang, "চিঠি লিখুন", "Write")}</Link>}
                       </div>
                     </div>
                     {profile.bio?.trim() && <p className="public-profile-bio">{profileBioPreview(profile.bio)}</p>}

@@ -9,20 +9,27 @@ const SECONDARY_PATH =
  * Karn supplied feather designs from his SVG pack.
  * Primary (design 2, quill-ornate-scroll): Write buttons and nav write.
  * Secondary (design 4, quill-outline): menu write and quieter places.
- * Path fill is currentColor: white on red buttons, dark or red on light.
+ * Exact supplied paths, cropped to their real bounds so the tall artwork
+ * uses the full icon height on phone. Layered strokes of the same path
+ * make the fine detail brighter: gold halo and dark edge on red buttons,
+ * dark red edge on light, cream-white fill from currentColor.
  */
-export function FeatherIcon({ size = 22, className, variant = "primary" }: FeatherIconProps) {
+export function FeatherIcon({ size = 30, className, variant = "primary" }: FeatherIconProps) {
+  const secondary = variant === "secondary";
+  const d = secondary ? SECONDARY_PATH : PRIMARY_PATH;
   return (
     <svg
-      className={className}
-      width={size}
+      className={`feather-icon ${secondary ? "feather-secondary" : "feather-primary"}${className ? ` ${className}` : ""}`}
+      width={Math.round(size * (secondary ? 0.56 : 0.65))}
       height={size}
-      viewBox="0 0 500 500"
-      fill="currentColor"
+      viewBox={secondary ? "112 4 276 492" : "88 0 324 500"}
+      fill="var(--feather-fill, currentColor)"
       aria-hidden="true"
       focusable="false"
     >
-      <path d={variant === "secondary" ? SECONDARY_PATH : PRIMARY_PATH} fillRule="evenodd" />
+      <path d={d} fillRule="evenodd" stroke="var(--feather-halo, #7a2d1d)" strokeWidth={secondary ? 20 : 22} strokeLinejoin="round" />
+      <path d={d} fillRule="evenodd" stroke="var(--feather-edge, #3d140f)" strokeWidth={secondary ? 12 : 13} strokeLinejoin="round" />
+      <path d={d} fillRule="evenodd" stroke="currentColor" strokeWidth={secondary ? 6 : 7} strokeLinejoin="round" />
     </svg>
   );
 }
