@@ -52,7 +52,11 @@ test("no organisation row; ISP and area stack from the beginning left edge", () 
   assert.match(css, /\.hint-stack-value \{[^}]*display: block;[^}]*padding-left: 0;[^}]*text-align: left;/);
   // ISP/area English values share the device row value font (POCO F3):
   // one .hint-value class on normal rows and stack rows alike.
-  assert.match(css, /\.hint-value \{[^}]*font-size: 16px;[^}]*font-weight: 400;/);
+  assert.match(css, /\.hint-value,\s*\.hint-value\.muted \{[^}]*color: var\(--ink\);[^}]*font-size: 16px;[^}]*font-weight: 400;/);
+  // Icon colours stay as the previous design: normal rows muted,
+  // ISP/area stack icons red. No icon colour override.
+  assert.ok(!css.includes(".hint-row-label"));
+  assert.match(css, /\.hint-stack-top \{[^}]*color: var\(--primary\);/);
   assert.match(src, /className=\{value \? "hint-value" : "hint-value muted"\}/);
   assert.match(src, /className=\{value \? "hint-value hint-stack-value" : "hint-value hint-stack-value muted"\}/);
 });
