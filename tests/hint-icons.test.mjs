@@ -8,7 +8,6 @@ test("hint card uses a suitable unique icon for every row", () => {
   const expected = {
     "ডিভাইস": "Smartphone",
     "ফোন": "Phone",
-    "খুলেছেন": "AppWindow",
     "পাঠানো": "CalendarClock",
     "ব্যাটারি": "BatteryMedium",
     "স্ক্রিন": "Contrast",
@@ -24,6 +23,14 @@ test("hint card uses a suitable unique icon for every row", () => {
     assert.ok(src.slice(Math.max(0, at - 220), at).includes(`<${icon} `), `${label} must use ${icon}`);
   }
   assert.match(src, /batteryCharging \? <BatteryCharging/);
+  // Opened-from row is ব্রাউজার/Browser + exact browser name, or
+  // অ্যাপ/App + exact app name. The old খুলেছেন label is gone.
+  assert.ok(!src.includes("খুলেছেন") && !src.includes("Opened from"));
+  assert.match(src, /openedIsApp \? L\("অ্যাপ", "App"\) : L\("ব্রাউজার", "Browser"\)/);
+  assert.match(src, /openedIsApp \? <AppWindow /);
+  assert.match(src, /: <Globe /);
+  for (const name of ['chrome: "Chrome"', 'safari: "Safari"', 'opera: "Opera"', 'whatsapp: "WhatsApp"', 'facebook: "Facebook"', 'telegram: "Telegram"'])
+    assert.ok(src.includes(name), `missing ${name}`);
   const rowIcons = [...src.matchAll(/<HintRow icon=\{([^}]*)\}/g)].map((m) => m[1]);
   assert.equal(rowIcons.length, 11);
   for (const repeated of ["Smartphone", "Wifi", "History"]) {

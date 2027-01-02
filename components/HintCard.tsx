@@ -16,7 +16,7 @@
 // callback to POST /api/hints/earn, after which this card refetches.
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { AppWindow, BatteryCharging, BatteryMedium, Building2, CalendarClock, ChevronDown, ChevronUp, Coins, Contrast, Eye, History, Lock, MapPin, Network, PenLine, Phone, Play, Smartphone, Sparkles, Wifi } from "lucide-react";
+import { AppWindow, BatteryCharging, BatteryMedium, Building2, CalendarClock, ChevronDown, ChevronUp, Coins, Contrast, Eye, Globe, History, Lock, MapPin, Network, PenLine, Phone, Play, Smartphone, Sparkles, Wifi } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { Stamp } from "./Stamp";
 import { JuteThreadDivider, toBengaliNumerals } from "./Postcard";
@@ -211,6 +211,29 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
     : kind === "hint_spend" ? L("একটি চিঠির ইঙ্গিত", "Hint for one letter")
     : kind;
 
+  // Opened-from row: a real browser shows ব্রাউজার/Browser + its exact name
+  // (Chrome/Safari/Opera/...); an in-app browser shows অ্যাপ/App + the app
+  // name (WhatsApp/Facebook/...). Old letters stored only "browser", and a
+  // nameless in-app webview stores "app": both honestly show জানা নেই.
+  const OPENED_APP_NAMES: Record<string, string> = {
+    whatsapp: "WhatsApp", facebook: "Facebook", instagram: "Instagram",
+    messenger: "Messenger", threads: "Threads", telegram: "Telegram", x: "X",
+    reddit: "Reddit", tiktok: "TikTok", snapchat: "Snapchat",
+    linkedin: "LinkedIn", pinterest: "Pinterest", youtube: "YouTube", discord: "Discord",
+  };
+  const OPENED_BROWSER_NAMES: Record<string, string> = {
+    chrome: "Chrome", safari: "Safari", opera: "Opera", "opera-mini": "Opera Mini",
+    firefox: "Firefox", edge: "Edge", "samsung-internet": "Samsung Internet",
+    brave: "Brave", vivaldi: "Vivaldi", yandex: "Yandex Browser",
+    "uc-browser": "UC Browser", duckduckgo: "DuckDuckGo",
+    "mi-browser": "Mi Browser", "qq-browser": "QQ Browser", arc: "Arc",
+  };
+  const openedAppName = revealed?.openedFrom ? OPENED_APP_NAMES[revealed.openedFrom] : undefined;
+  const openedIsApp = !!openedAppName || revealed?.openedFrom === "app";
+  const openedValue = openedAppName
+    ?? (revealed?.openedFrom ? OPENED_BROWSER_NAMES[revealed.openedFrom] : undefined)
+    ?? L("জানা নেই", "Not available");
+
   const earnReady = !!view && view.config.adsEnabled && (view.testMode || !!onWatchAd);
   return (
     <section className="card stack stack-3 postcard-card hint-card" style={{ paddingTop: 28 }} aria-label={L("ইঙ্গিত ক্রেডিট", "Hint credits")}>
@@ -275,9 +298,9 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
             label={L("ফোন", "Phone")}
             value={revealed.phonePlatform === "iphone" ? "iPhone" : "Android"}
             missing={L("জানা নেই", "Not available")} />}
-          {revealed.openedFrom && <HintRow icon={<AppWindow size={18} aria-hidden="true" />}
-            label={L("খুলেছেন", "Opened from")}
-            value={({ whatsapp: "WhatsApp", facebook: "Facebook", instagram: "Instagram", messenger: "Messenger", threads: "Threads", telegram: "Telegram", x: "X", reddit: "Reddit", tiktok: "TikTok", snapchat: "Snapchat", linkedin: "LinkedIn", pinterest: "Pinterest", youtube: "YouTube", discord: "Discord" } as Record<string, string>)[revealed.openedFrom] ?? L("ব্রাউজার", "Browser")}
+          {revealed.openedFrom && <HintRow icon={openedIsApp ? <AppWindow size={18} aria-hidden="true" /> : <Globe size={18} aria-hidden="true" />}
+            label={openedIsApp ? L("অ্যাপ", "App") : L("ব্রাউজার", "Browser")}
+            value={openedValue}
             missing={L("জানা নেই", "Not available")} />}
           {revealed.sentAt && <HintRow icon={<CalendarClock size={18} aria-hidden="true" />}
             label={L("পাঠানো", "Sent at")}

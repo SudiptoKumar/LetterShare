@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   adRewardToken, applyAdReward, coarseArea, coarseDevice, coarseNetwork,
   createHintRateLimiter, emptyHintState, grantSignupCredits, hintConfig,
-  hintEntitlement, hintMetaFromHeaders, hintMetaFromIpApi, hintResult, historyFor, openedFrom, phonePlatform, planReveal, sanitizeClientHintSignals, sanitizeHintMeta,
+  hintEntitlement, hintMetaAtSend, hintMetaFromHeaders, hintMetaFromIpApi, hintResult, historyFor, openedFrom, phonePlatform, planReveal, preferOpenedFrom, sanitizeClientHintSignals, sanitizeHintMeta,
   spendForHint, verifyAdRewardToken,
 } from "../lib/hints.ts";
 
@@ -82,7 +82,7 @@ test("sanitizeHintMeta drops identity, IP and precise fields", () => {
 
 test("hintMetaFromHeaders captures coarse send-time facts only", () => {
   const headers = new Map([
-    ["user-agent", "Mozilla/5.0 (Linux; Android 14) Mobile Safari"],
+    ["user-agent", "Mozilla/5.0 (Linux; Android 14) Chrome/120.0 Mobile Safari/537.36"],
     ["x-network-type", "cellular"],
     ["cf-ipcountry", "BD"],
     ["x-forwarded-for", "203.0.113.7"],
@@ -90,7 +90,7 @@ test("hintMetaFromHeaders captures coarse send-time facts only", () => {
   const meta = hintMetaFromHeaders({ get: (n) => headers.get(n) ?? null });
   assert.equal(meta.deviceClass, "phone"); assert.equal(meta.networkType, "mobile-data");
   assert.equal(meta.coarseArea, "BD"); assert.equal(meta.phonePlatform, "android");
-  assert.equal(meta.openedFrom, "browser"); assert.ok(Number.isFinite(Date.parse(meta.sentAt)));
+  assert.equal(meta.openedFrom, "chrome"); assert.ok(Number.isFinite(Date.parse(meta.sentAt)));
   assert.ok(!JSON.stringify(meta).includes("203.0.113.7"));
 });
 
@@ -301,7 +301,7 @@ test("browser signals: platform, opened-from, battery, screen, writing sanitized
   assert.equal(openedFrom("Mozilla FBAN/FB4A", null), "facebook");
   assert.equal(openedFrom("Mozilla Instagram 300", null), "instagram");
   assert.equal(openedFrom("Mozilla Chrome", "https://www.facebook.com/"), "facebook");
-  assert.equal(openedFrom("Mozilla Chrome", null), "browser");
+  assert.equal(openedFrom("Mozilla Chrome/120.0", null), "chrome");
   // Karn WhatsApp in-app browser + every Meta/social app, UA and referrer.
   const samples = [
     ["Mozilla/5.0 (Linux; Android 13) Chrome/120 Mobile Safari/537.36 WhatsApp/2.24.1.78", null, "whatsapp"],
@@ -338,4 +338,63 @@ test("browser signals: platform, opened-from, battery, screen, writing sanitized
   const r = hintResult({ allowHints: true, hintMeta: { ...clean, phonePlatform: "android", sentAt: NOW, district: "Dhaka", postcode: "1212" } });
   assert.equal(r.hints.batteryPercent, 15); assert.equal(r.hints.erasedCount, 3);
   assert.equal(r.hints.postcode, "1212"); assert.equal(r.hints.openedFrom, "instagram");
+});
+
+test("opened-from: exact browser name, app name in-app, legacy browser kept", async () => {
+  const browsers = [
+    ["Mozilla/5.0 (Linux; Android 14) Chrome/120.0 Mobile Safari/537.36", "chrome"],
+    ["Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) AppleWebKit/605 Version/17.0 Mobile/15E148 Safari/604.1", "safari"],
+    ["Mozilla/5.0 (Macintosh) AppleWebKit/605 Version/17.0 Safari/605.1", "safari"],
+    ["Mozilla/5.0 (Linux; Android 14) Chrome/120 Mobile Safari/537 OPR/80.0", "opera"],
+    ["Opera/9.80 (Android; Opera Mini/36.2) Presto/2.12", "opera-mini"],
+    ["Mozilla/5.0 (iPhone) AppleWebKit OPiOS/17.0 Mobile Safari/605", "opera"],
+    ["Mozilla/5.0 (Android 14; Mobile; rv:121.0) Gecko/121.0 Firefox/121.0", "firefox"],
+    ["Mozilla/5.0 (iPhone) AppleWebKit FxiOS/121.0 Mobile Safari/605", "firefox"],
+    ["Mozilla/5.0 (Windows NT 10.0) Chrome/120 Safari/537 Edg/120.0", "edge"],
+    ["Mozilla/5.0 (Linux; Android 14) Chrome/120 Mobile Safari/537 EdgA/120.0", "edge"],
+    ["Mozilla/5.0 (iPhone) AppleWebKit EdgiOS/120.0 Mobile Safari/605", "edge"],
+    ["Mozilla/5.0 (Linux; Android 14; SM-S918B) SamsungBrowser/24.0 Chrome/117 Mobile Safari/537", "samsung-internet"],
+    ["Mozilla/5.0 (Linux; Android 14) Chrome/120 Mobile Safari/537 Brave", "brave"],
+    ["Mozilla/5.0 (Windows NT 10.0) Chrome/120 Safari/537 Vivaldi/6.5", "vivaldi"],
+    ["Mozilla/5.0 (Linux; Android 14) Chrome/120 YaBrowser/24.1 Mobile Safari/537", "yandex"],
+    ["Mozilla/5.0 (Linux; Android 14) UCBrowser/13.4 Mobile Safari/537", "uc-browser"],
+    ["Mozilla/5.0 (iPhone) AppleWebKit DuckDuckGo/7 Mobile Safari/605", "duckduckgo"],
+    ["Mozilla/5.0 (Linux; Android 14) Chrome/120 MiuiBrowser/17.0 Mobile Safari/537", "mi-browser"],
+    ["Mozilla/5.0 (iPhone) AppleWebKit CriOS/120.0 Mobile/15E148 Safari/604", "chrome"],
+    ["Mozilla/5.0", "browser"],
+  ];
+  for (const [ua, want] of browsers) assert.equal(openedFrom(ua, null), want, ua);
+  // In-app webview with no readable app name is অ্যাপ/App, never Chrome.
+  assert.equal(openedFrom("Mozilla/5.0 (Linux; Android 14; Pixel 8 Build/x; wv) AppleWebKit Chrome/120 Mobile Safari/537", null), "app");
+  assert.equal(openedFrom("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) AppleWebKit/605 Mobile/15E148", null), "app");
+  assert.equal(openedFrom("Mozilla Chrome/120", "android-app://com.example.reader"), "app");
+  // App detection still beats the Chrome/Safari tokens inside its UA.
+  assert.equal(openedFrom("Mozilla/5.0 (Linux; Android 14) Chrome/120 Mobile Safari/537 WhatsApp/2.24", null), "whatsapp");
+  // Stored values sanitize through; junk and raw UA never do.
+  for (const v of ["chrome", "safari", "opera", "app", "browser", "whatsapp"])
+    assert.equal(sanitizeHintMeta({ openedFrom: v }).openedFrom, v);
+  assert.equal(sanitizeHintMeta({ openedFrom: "Mozilla Chrome/120" }).openedFrom, undefined);
+  // Old letters: legacy "browser" and old app slugs reveal unchanged.
+  assert.equal(hintResult({ allowHints: true, hintMeta: { openedFrom: "browser" } }).hints.openedFrom, "browser");
+  assert.equal(hintResult({ allowHints: true, hintMeta: { openedFrom: "facebook" } }).hints.openedFrom, "facebook");
+  // Precedence: app either side, then specific browser, then unknown.
+  assert.equal(preferOpenedFrom("chrome", "whatsapp"), "whatsapp");
+  assert.equal(preferOpenedFrom("whatsapp", "chrome"), "whatsapp");
+  assert.equal(preferOpenedFrom("chrome", "brave"), "brave");
+  assert.equal(preferOpenedFrom("safari", "browser"), "safari");
+  assert.equal(preferOpenedFrom("browser", undefined), "browser");
+  // Send-time capture: client brands name Brave; server app UA stands.
+  const headersOf = (ua) => ({ get: (n) => (n === "user-agent" ? ua : null) });
+  const brave = await hintMetaAtSend(
+    headersOf("Mozilla/5.0 (Linux; Android 14) Chrome/120 Mobile Safari/537"),
+    fetch, { userAgent: "Mozilla/5.0 Chrome/120", brands: "Chromium Google Chrome Brave" });
+  assert.equal(brave.openedFrom, "brave");
+  const wa = await hintMetaAtSend(
+    headersOf("Mozilla/5.0 (Linux; Android 14) Chrome/120 Mobile Safari/537 WhatsApp/2.24"),
+    fetch, { userAgent: "Mozilla/5.0 Chrome/120", brands: "Google Chrome" });
+  assert.equal(wa.openedFrom, "whatsapp");
+  const safari = await hintMetaAtSend(
+    headersOf("Mozilla/5.0 (iPhone) AppleWebKit Version/17 Mobile/15E148 Safari/604"),
+    fetch, { userAgent: "Mozilla/5.0 (iPhone) AppleWebKit Version/17 Mobile/15E148 Safari/604" });
+  assert.equal(safari.openedFrom, "safari");
 });

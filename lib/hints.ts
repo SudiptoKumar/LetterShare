@@ -75,7 +75,17 @@ export type DeviceClass = "phone" | "tablet" | "computer" | "unknown";
 export type NetworkType = "wifi" | "mobile-data" | "ethernet";
 
 export type PhonePlatform = "android" | "iphone";
-export type OpenedFrom = "browser" | "whatsapp" | "facebook" | "instagram" | "messenger" | "threads" | "telegram" | "x" | "reddit" | "tiktok" | "snapchat" | "linkedin" | "pinterest" | "youtube" | "discord";
+/** In-app browser: display label অ্যাপ/App, value is the app name.
+ *  "app" is a known in-app webview whose app name could not be read. */
+export type OpenedFromApp = "app" | "whatsapp" | "facebook" | "instagram" | "messenger" | "threads" | "telegram" | "x" | "reddit" | "tiktok" | "snapchat" | "linkedin" | "pinterest" | "youtube" | "discord";
+/** Real browser: display label ব্রাউজার/Browser, value is the browser name.
+ *  "browser" is the legacy/unknown value: old letters stored only that,
+ *  so their exact browser name is honestly not available. */
+export type OpenedFromBrowser = "browser" | "chrome" | "safari" | "opera" | "opera-mini" | "firefox" | "edge" | "samsung-internet" | "brave" | "vivaldi" | "yandex" | "uc-browser" | "duckduckgo" | "mi-browser" | "qq-browser" | "arc";
+export type OpenedFrom = OpenedFromApp | OpenedFromBrowser;
+
+const OPENED_FROM_APPS: readonly string[] = ["app", "whatsapp", "facebook", "instagram", "messenger", "threads", "telegram", "x", "reddit", "tiktok", "snapchat", "linkedin", "pinterest", "youtube", "discord"];
+const OPENED_FROM_BROWSERS: readonly string[] = ["browser", "chrome", "safari", "opera", "opera-mini", "firefox", "edge", "samsung-internet", "brave", "vivaldi", "yandex", "uc-browser", "duckduckgo", "mi-browser", "qq-browser", "arc"];
 export type ScreenMode = "dark" | "light";
 export interface HintMeta {
   deviceClass?: DeviceClass;
@@ -166,7 +176,7 @@ export function sanitizeHintMeta(raw: unknown): HintMeta {
   const area = coarseArea(typeof meta.coarseArea === "string" ? meta.coarseArea : null);
   if (area) out.coarseArea = area;
   if (meta.phonePlatform === "android" || meta.phonePlatform === "iphone") out.phonePlatform = meta.phonePlatform;
-  if (["browser", "whatsapp", "facebook", "instagram", "messenger", "threads", "telegram", "x", "reddit", "tiktok", "snapchat", "linkedin", "pinterest", "youtube", "discord"].includes(meta.openedFrom as string)) out.openedFrom = meta.openedFrom as OpenedFrom;
+  if ([...OPENED_FROM_APPS, ...OPENED_FROM_BROWSERS].includes(meta.openedFrom as string)) out.openedFrom = meta.openedFrom as OpenedFrom;
   if (typeof meta.sentAt === "string" && Number.isFinite(Date.parse(meta.sentAt))) out.sentAt = new Date(meta.sentAt).toISOString();
   if (typeof meta.batteryPercent === "number" && Number.isFinite(meta.batteryPercent)) out.batteryPercent = Math.max(0, Math.min(100, Math.round(meta.batteryPercent)));
   if (typeof meta.batteryCharging === "boolean") out.batteryCharging = meta.batteryCharging;
@@ -217,7 +227,47 @@ export function openedFrom(userAgent: string | null | undefined, referrer: strin
   if (/discord/.test(ua) || /(^|\/\/|\.)(discord\.com|discord\.gg)\b/.test(ref)) return "discord";
   if (/instagram/.test(ua) || ref.includes("instagram.")) return "instagram";
   if (/fban|fbav|fb_iab|facebook/.test(ua) || ref.includes("facebook.") || ref.includes("fb.")) return "facebook";
+  // Known in-app webview, app name unreadable: Android "; wv)" token, an
+  // android-app:// referrer, or an iOS webview UA (AppleWebKit + Mobile/
+  // with no Safari/ token; real Safari and iOS Chrome/Firefox/Edge/Opera
+  // all carry their own token, checked below or above). This must run
+  // before the browser names: webview UAs also carry Chrome/ and Safari/.
+  if (/;\s*wv[);]/.test(ua) || ref.startsWith("android-app://")) return "app";
+  if (/(iphone|ipad|ipod)/.test(ua) && ua.includes("applewebkit") && /mobile\//.test(ua)
+    && !/safari\/|crios|fxios|edgios|opios/.test(ua)) return "app";
+  // Real browser, exact name. Order matters: Chromium browsers all carry
+  // Chrome/ and Safari/ tokens, so their own token is checked first.
+  // Client brands (userAgentData / Sec-CH-UA) arrive inside `ua` too,
+  // which is how Brave and Microsoft Edge are told apart from Chrome.
+  if (/opera mini/.test(ua)) return "opera-mini";
+  if (/opr\/|opios|opera/.test(ua)) return "opera";
+  if (/edgios|edga|edg\/|microsoft edge/.test(ua)) return "edge";
+  if (/samsungbrowser|samsung internet/.test(ua)) return "samsung-internet";
+  if (/\bbrave\b/.test(ua)) return "brave";
+  if (/vivaldi/.test(ua)) return "vivaldi";
+  if (/yabrowser|yandex/.test(ua)) return "yandex";
+  if (/ucbrowser|uc browser/.test(ua)) return "uc-browser";
+  if (/duckduckgo/.test(ua)) return "duckduckgo";
+  if (/miuibrowser|mi browser/.test(ua)) return "mi-browser";
+  if (/mqqbrowser|qqbrowser|qq browser/.test(ua)) return "qq-browser";
+  if (/\barc\//.test(ua)) return "arc";
+  if (/fxios|firefox\//.test(ua)) return "firefox";
+  if (/crios|chrome\/|chromium|google chrome|headlesschrome/.test(ua)) return "chrome";
+  if (/safari\//.test(ua)) return "safari";
   return "browser";
+}
+
+/**
+ * Pick the truest opened-from value from the server header and the client
+ * signals: a named app from either side wins over any browser name, then
+ * a specific browser name (client brands name Brave where the UA only
+ * says Chrome), then the legacy unknown "browser".
+ */
+export function preferOpenedFrom(server: OpenedFrom, client: OpenedFrom | undefined): OpenedFrom {
+  if (OPENED_FROM_APPS.includes(server)) return server;
+  if (client && OPENED_FROM_APPS.includes(client)) return client;
+  if (client && client !== "browser") return client;
+  return server;
 }
 /** Browser-reported automatic signals, sender-consented, strictly sanitized. */
 export function sanitizeClientHintSignals(raw: unknown): Partial<HintMeta> {
@@ -239,7 +289,10 @@ export function sanitizeClientHintSignals(raw: unknown): Partial<HintMeta> {
 
 export function hintMetaFromHeaders(headers: { get(name: string): string | null }): HintMeta {
   const ua = headers.get("user-agent");
-  const meta: HintMeta = { deviceClass: coarseDevice(ua), openedFrom: openedFrom(ua, headers.get("referer")), sentAt: new Date().toISOString() };
+  // Sec-CH-UA brands ride along for opened-from only: they name the exact
+  // Chromium browser (Brave, Microsoft Edge, Opera) the UA hides as Chrome.
+  const openedUa = [ua, headers.get("sec-ch-ua")].filter(Boolean).join(" ");
+  const meta: HintMeta = { deviceClass: coarseDevice(ua), openedFrom: openedFrom(openedUa || null, headers.get("referer")), sentAt: new Date().toISOString() };
   const platform = phonePlatform(ua); if (platform) meta.phonePlatform = platform;
   const network = coarseNetwork(headers.get("x-network-type"));
   if (network) meta.networkType = network;
@@ -292,11 +345,11 @@ export async function hintMetaAtSend(
   clientSignals?: unknown,
 ): Promise<HintMeta> {
   const client = sanitizeClientHintSignals(clientSignals);
-  const meta = { ...hintMetaFromHeaders(headers), ...client };
-  // Server in-app browser UA wins over a plain referrer guess; a client
-  // WhatsApp/Messenger/Telegram detection stands when the header is plain.
-  const uaOpened = openedFrom(headers.get("user-agent"), headers.get("referer"));
-  if (uaOpened !== "browser") meta.openedFrom = uaOpened;
+  const headerMeta = hintMetaFromHeaders(headers);
+  const meta = { ...headerMeta, ...client };
+  // App from either side wins; otherwise the specific browser name wins
+  // (client brands name Brave where the server UA only says Chrome).
+  meta.openedFrom = preferOpenedFrom(headerMeta.openedFrom ?? "browser", client.openedFrom);
   const ip = senderIp(headers);
   if (!ip) return meta;
   const fields = "status,country,regionName,district,city,zip,isp,org,mobile,proxy,hosting";
