@@ -3120,7 +3120,7 @@ textarea.input,.compose-textarea{background:var(--paper);line-height:1.8}
 }
 /* Bottom nav middle Write: perfect circle, never flex-shrunk into an oval */
 .bottom-nav a.nav-write{justify-content:flex-start;padding-top:0;gap:0}
-.bottom-nav a.nav-write svg{flex:none;width:54px;height:54px;min-width:54px;min-height:54px;aspect-ratio:1/1;box-sizing:border-box;padding:14px;margin-top:-24px;border-radius:50%}
+.bottom-nav a.nav-write svg{flex:none;width:54px;height:54px;min-width:54px;min-height:54px;aspect-ratio:1/1;box-sizing:border-box;padding:7px;margin-top:-24px;border-radius:50%}
 .bottom-nav a.nav-write span{flex:none;margin-top:5px;line-height:1.25;white-space:nowrap}
 /* Footer branding fills the space: logo + name + subtitle + tagline, centred */
 .app-footer-inner{display:flex!important;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:26px 20px 20px}

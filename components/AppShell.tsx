@@ -20,7 +20,7 @@ import { useLang } from "@/lib/i18n";
 import { BrandLogo } from "./BrandLogo";
 import { LanguageToggle } from "./LanguageToggle";
 import { AvatarDisplay } from "./PresetAvatar";
-import { FeatherIcon } from "./FeatherIcon";
+import { FeatherIcon, SecondaryFeatherIcon } from "./FeatherIcon";
 import {
   AlpanaSettingsMenuIcon,
   NakshiFeedMenuIcon,
@@ -43,7 +43,7 @@ const NAV = [
 const MENU_NAV = [
   { href: "/mailbox", key: "nav.mailbox", Icon: PostBoxMenuIcon },
   { href: "/feed", key: "nav.feed", Icon: NakshiFeedMenuIcon },
-  { href: "/compose", key: "nav.write", Icon: FeatherIcon },
+  { href: "/compose", key: "nav.write", Icon: SecondaryFeatherIcon },
   { href: "/people", key: "nav.people", Icon: ShaplaPeopleMenuIcon },
   { href: "/messages", key: "nav.messages", Icon: PaisleyMessageMenuIcon },
   { href: "/stamps", key: "nav.stamps", Icon: ShaplaStampMenuIcon },
@@ -141,7 +141,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 className={href === "/compose" ? "nav-write-link" : undefined}
                 aria-current={isCurrent(pathname, href) ? "page" : undefined}
               >
-                {href === "/compose" && <Icon size={18} aria-hidden="true" />}
+                {href === "/compose" && <Icon size={22} aria-hidden="true" />}
                 {t(key)}
               </Link>
             ))}
