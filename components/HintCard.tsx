@@ -16,7 +16,7 @@
 // callback to POST /api/hints/earn, after which this card refetches.
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, ChevronUp, History, Lock, MapPin, Play, Smartphone, Sparkles, Wifi } from "lucide-react";
+import { AppWindow, BatteryCharging, BatteryMedium, Building2, CalendarClock, ChevronDown, ChevronUp, Coins, Contrast, Eye, History, Lock, MapPin, Network, PenLine, Phone, Play, Smartphone, Sparkles, Wifi } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { Stamp } from "./Stamp";
 import { JuteThreadDivider, toBengaliNumerals } from "./Postcard";
@@ -223,7 +223,7 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
         <span className="row" style={{ gap: 8, alignItems: "center" }}>
           {view ? (
             <span className="badge row" style={{ gap: 6, alignItems: "center" }}>
-              <Sparkles size={16} aria-hidden="true" />
+              <Coins size={16} aria-hidden="true" />
               {freeUnlimited
                 ? L("ফ্রি আনলিমিটেড", "Free unlimited")
                 : <>{lang === "bn" ? toBengaliNumerals(balance) : balance}{" "}{L("ক্রেডিট", balance === 1 ? "credit" : "credits")}</>}
@@ -271,27 +271,27 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
           <HintRow icon={<Smartphone size={18} aria-hidden="true" />}
             label={L("ডিভাইস", "Device")}
             value={revealed.deviceModel || (revealed.phonePlatform === "iphone" ? "iPhone" : revealed.phonePlatform === "android" ? "Android" : deviceLabel(revealed.deviceClass))}
-            missing={L("জানা নেই", "Not available")} />          {revealed.phonePlatform && <HintRow icon={<Smartphone size={18} aria-hidden="true" />}
+            missing={L("জানা নেই", "Not available")} />          {revealed.phonePlatform && <HintRow icon={<Phone size={18} aria-hidden="true" />}
             label={L("ফোন", "Phone")}
             value={revealed.phonePlatform === "iphone" ? "iPhone" : "Android"}
             missing={L("জানা নেই", "Not available")} />}
-          {revealed.openedFrom && <HintRow icon={<Smartphone size={18} aria-hidden="true" />}
+          {revealed.openedFrom && <HintRow icon={<AppWindow size={18} aria-hidden="true" />}
             label={L("খুলেছেন", "Opened from")}
             value={({ whatsapp: "WhatsApp", facebook: "Facebook", instagram: "Instagram", messenger: "Messenger", threads: "Threads", telegram: "Telegram", x: "X", reddit: "Reddit", tiktok: "TikTok", snapchat: "Snapchat", linkedin: "LinkedIn", pinterest: "Pinterest", youtube: "YouTube", discord: "Discord" } as Record<string, string>)[revealed.openedFrom] ?? L("ব্রাউজার", "Browser")}
             missing={L("জানা নেই", "Not available")} />}
-          {revealed.sentAt && <HintRow icon={<History size={18} aria-hidden="true" />}
+          {revealed.sentAt && <HintRow icon={<CalendarClock size={18} aria-hidden="true" />}
             label={L("পাঠানো", "Sent at")}
             value={new Date(revealed.sentAt).toLocaleString(lang === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}
             missing={L("জানা নেই", "Not available")} />}
-          {revealed.batteryPercent != null && <HintRow icon={<Smartphone size={18} aria-hidden="true" />}
+          {revealed.batteryPercent != null && <HintRow icon={revealed.batteryCharging ? <BatteryCharging size={18} aria-hidden="true" /> : <BatteryMedium size={18} aria-hidden="true" />}
             label={L("ব্যাটারি", "Battery")}
             value={L(`পাঠানোর সময় ${toBengaliNumerals(revealed.batteryPercent)}%${revealed.batteryCharging ? " (চার্জ হচ্ছে)" : ""}`, `Sent with ${revealed.batteryPercent}% battery${revealed.batteryCharging ? " (charging)" : ""}`)}
             missing={L("জানা নেই", "Not available")} />}
-          {revealed.screenMode && <HintRow icon={<Smartphone size={18} aria-hidden="true" />}
+          {revealed.screenMode && <HintRow icon={<Contrast size={18} aria-hidden="true" />}
             label={L("স্ক্রিন", "Screen")}
             value={revealed.screenMode === "dark" ? L("ডার্ক মোড", "Dark mode") : L("লাইট মোড", "Light mode")}
             missing={L("জানা নেই", "Not available")} />}
-          {revealed.writingSeconds != null && <HintRow icon={<History size={18} aria-hidden="true" />}
+          {revealed.writingSeconds != null && <HintRow icon={<PenLine size={18} aria-hidden="true" />}
             label={L("লেখা", "Writing")}
             value={L(`${toBengaliNumerals(Math.max(1, Math.round(revealed.writingSeconds / 60)))} মিনিট, ${toBengaliNumerals(revealed.erasedCount ?? 0)} বার মুছেছেন`, `Took ${Math.max(1, Math.round(revealed.writingSeconds / 60))} min, erased ${revealed.erasedCount ?? 0} times`)}
             missing={L("জানা নেই", "Not available")} />}
@@ -303,14 +303,14 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
               revealed.hosting ? L("হোস্টিং/ডেটা সেন্টার", "Hosting/data centre") : null,
             ].filter(Boolean).join(" · ") || null}
             missing={L("জানা নেই", "Not available")} />
-          {revealed.isp && <HintRow icon={<Wifi size={18} aria-hidden="true" />}
-            label="ISP"
+          {revealed.isp && <HintRow icon={<Network size={18} aria-hidden="true" />}
+            label="ISP" align="left"
             value={revealed.isp} missing={L("জানা নেই", "Not available")} />}
-          {revealed.org && revealed.org !== revealed.isp && <HintRow icon={<Wifi size={18} aria-hidden="true" />}
-            label={L("সংস্থা", "Organisation")}
+          {revealed.org && revealed.org !== revealed.isp && <HintRow icon={<Building2 size={18} aria-hidden="true" />}
+            label={L("সংস্থা", "Organisation")} align="left"
             value={revealed.org} missing={L("জানা নেই", "Not available")} />}
           <HintRow icon={<MapPin size={18} aria-hidden="true" />}
-            label={L("এলাকা", "Area")}
+            label={L("এলাকা", "Area")} align="left"
             value={[revealed.city, revealed.district, revealed.postcode, revealed.region, revealed.country || areaLabel(revealed.coarseArea)].filter(Boolean).join(", ") || null}
             missing={L("জানা নেই", "Not available")} />        </div>
       ) : (
@@ -335,7 +335,7 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
             <button type="button" className="btn btn-primary" style={{ minHeight: 44, alignSelf: "flex-start" }}
               disabled={working !== null || (!freeUnlimited && balance < cost)}
               onClick={() => freeUnlimited ? void spendCredit() : setConfirming(true)}>
-              <Sparkles size={18} aria-hidden="true" />
+              <Eye size={18} aria-hidden="true" />
               {working === "use" ? L("অপেক্ষা করুন…", "Working…") : freeUnlimited ? L("ফ্রি ইঙ্গিত দেখুন", "Reveal hints free") : L(`${cost} ক্রেডিটে ইঙ্গিত দেখুন`, `Reveal hints for ${cost} credit`)}
             </button>
           )}        </div>
@@ -409,8 +409,8 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
   );
 }
 
-function HintRow({ icon, label, value, missing }: {
-  icon: React.ReactNode; label: string; value: string | null; missing: string;
+function HintRow({ icon, label, value, missing, align = "right" }: {
+  icon: React.ReactNode; label: string; value: string | null; missing: string; align?: "left" | "right";
 }) {
   return (
     <div className="row" style={{ justifyContent: "space-between", gap: 12, alignItems: "center" }}>
@@ -418,7 +418,7 @@ function HintRow({ icon, label, value, missing }: {
         {icon}
 <span>{label}</span>
       </span>
-      <span className={value ? undefined : "small muted"} style={{ textAlign: "right" }}>{value ?? missing}</span>
+      <span className={value ? undefined : "small muted"} style={{ flex: 1, minWidth: 0, textAlign: align, overflowWrap: "anywhere" }}>{value ?? missing}</span>
     </div>
   );
 }

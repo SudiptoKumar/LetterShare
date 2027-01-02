@@ -7,7 +7,7 @@ import { AvatarDisplay } from "@/components/PresetAvatar";
 import { StampPicker, StampImage } from "@/components/StampPicker";
 import { HintCard } from "@/components/HintCard";
 import ShareSheet, { createStoryCardBlob, downloadBlob } from "@/components/ShareSheet";
-import { Bookmark, Eye, Flag, Heart, ImagePlus, MessageCircle, Share2 } from "lucide-react";
+import { Bookmark, Eye, Flag, Heart, ImagePlus, MessageCircle, MessagesSquare, SendHorizonal, Share2 } from "lucide-react";
 import FollowButton from "@/components/FollowButton";
 import ReactionButton from "@/components/ReactionButton";
 import { REACTIONS } from "@/lib/reactions";
@@ -238,7 +238,7 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
             <div className="feed-summary" aria-label={L(lang, "চিঠির হিসাব", "Letter activity")}>
               <time dateTime={letter.createdAt} title={fmtDate(letter.createdAt, lang)}>{timeAgo(letter.createdAt, lang)}{isPublic ? ` · ${L(lang, "পাবলিক চিঠি", "Public letter")}` : ""}</time>
               {isPublishedPublic && reactionTotal > 0 && <span><Heart size={15} aria-hidden="true" />{reactionTotal}</span>}
-              {isPublishedPublic && comments.length > 0 && <span><MessageCircle size={15} aria-hidden="true" />{comments.length}</span>}
+              {isPublishedPublic && comments.length > 0 && <span><MessagesSquare size={15} aria-hidden="true" />{comments.length}</span>}
               {Number(letter.views || 0) > 0 && <span><Eye size={15} aria-hidden="true" />{Number(letter.views || 0)} {L(lang, "বার পড়া", "reads")}</span>}
             </div>
             {isPublishedPublic && (<>
@@ -268,7 +268,7 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
                 {storyBusy === "photo" ? L(lang, "তৈরি হচ্ছে…", "Making card…") : L(lang, "ছবির উপর বসান", "On a photo")}
               </button>
               <button type="button" style={btnGhost} disabled={storyBusy !== ""} onClick={() => shareStoryCard("dark", "dark")}>
-                <Share2 size={18} aria-hidden="true" />
+                <SendHorizonal size={18} aria-hidden="true" />
                 {storyBusy === "dark" ? L(lang, "তৈরি হচ্ছে…", "Making card…") : L(lang, "স্টোরিতে শেয়ার করুন", "Share to story")}
               </button>
               <input ref={photoInputRef} type="file" accept="image/*" onChange={onPhotoPicked}
