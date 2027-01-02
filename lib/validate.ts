@@ -1,6 +1,7 @@
 // Pure validation / safety logic. No I/O, no framework imports, so it can be
 // unit-tested directly with `node --test` (Node strips the types).
 import type { Identity, Letter, LetterFontId, LetterTheme, PublicProfile, ReplayEvent, Visibility } from "./types";
+import { ensureFinal, normalizeReplayEvents, replayDuration, REPLAY_EVENTS_MAX } from "./replay.ts";
 
 // Kept in sync with LETTER_THEMES in lib/types.ts (duplicated so this module
 // has no runtime imports and node --test can load it directly).
@@ -29,7 +30,7 @@ export const LIMITS = {
   commentMax: 1000,
   messageMax: 2000,
   reportReasonMax: 500,
-  replayEventsMax: 5000,
+  replayEventsMax: REPLAY_EVENTS_MAX,
   tagsMax: 5,
 } as const;
 
@@ -160,21 +161,10 @@ export function containsAbuse(text: string): boolean {
 }
 
 export function validateReplayEvents(raw: unknown): ReplayEvent[] {
-  if (!Array.isArray(raw)) return [];
-  const events: ReplayEvent[] = [];
-  for (const item of raw.slice(0, LIMITS.replayEventsMax)) {
-    if (!item || typeof item !== "object") continue;
-    const e = item as Record<string, unknown>;
-    const t = typeof e.t === "number" && Number.isFinite(e.t) ? Math.max(0, Math.min(e.t, 3_600_000)) : 0;
-    const pos = typeof e.pos === "number" && Number.isFinite(e.pos) ? Math.max(0, Math.min(Math.floor(e.pos), 6_000)) : null;
-    if (e.type === "insert" && typeof e.text === "string" && e.text.length > 0) {
-      events.push({ t, type: "insert", text: stripHtml(e.text).slice(0, 500), ...(pos === null ? {} : { pos }) });
-    } else if (e.type === "delete") {
-      const count = typeof e.count === "number" ? Math.max(1, Math.min(Math.floor(e.count), 500)) : 1;
-      events.push({ t, type: "delete", count, ...(pos === null ? {} : { pos }) });
-    }
-  }
-  return events.sort((a, b) => a.t - b.t);
+  // Exact text: never trim an insert, or typed spaces vanish and playback
+  // runs words together. Only NUL bytes and complete tags are removed,
+  // matching how the stored letter body itself is sanitised.
+  return normalizeReplayEvents(raw, (s) => s.replace(/\u0000/g, "").replace(/<[^>]*>/g, ""));
 }
 
 export interface LetterInput {
@@ -220,6 +210,7 @@ export function validateLetterInput(
   const theme = validateThemeId(raw.themeId ?? raw.theme);
   const identity: Identity = raw.identity === "visible" ? "visible" : "anonymous";
   const replayEnabled = raw.replayEnabled === true;
+  const capturedReplay = replayEnabled ? validateReplayEvents(raw.replayEvents) : [];
   const tags = Array.isArray(raw.tags)
     ? [...new Set(raw.tags.map((t) => stripHtml(t).toLowerCase().slice(0, 24)).filter(Boolean))].slice(0, LIMITS.tagsMax)
     : [];
@@ -239,7 +230,11 @@ export function validateLetterInput(
       replyAllowed: raw.replyAllowed !== false,
       allowHints: raw.allowHints === true,
       replayEnabled,
-      replayEvents: replayEnabled ? validateReplayEvents(raw.replayEvents) : [],
+      // Playback must end on the exact stored subject/body, even if capture
+      // missed an edit or the stored text was trimmed.
+      replayEvents: replayEnabled
+        ? ensureFinal(capturedReplay, body, subject, replayDuration(capturedReplay))
+        : [],
       tags,
       draft,
     },

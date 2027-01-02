@@ -7,30 +7,13 @@ import { AvatarDisplay } from "@/components/PresetAvatar";
 import { StampPicker, StampImage } from "@/components/StampPicker";
 import { HintCard } from "@/components/HintCard";
 import ShareSheet, { createStoryCardBlob, downloadBlob } from "@/components/ShareSheet";
-import { Bookmark, Eye, Flag, Heart, HeartHandshake, ImagePlus, MessageCircle, Pause, Play, Share2, Star, ThumbsUp } from "lucide-react";
+import { Bookmark, Eye, Flag, Heart, HeartHandshake, ImagePlus, MessageCircle, Share2, Star, ThumbsUp } from "lucide-react";
 import FollowButton from "@/components/FollowButton";
 import { useLang } from "@/lib/i18n";
 import { api, btn, btnGhost, card, chip, input, label, narrow, C, L, ErrorBox, Empty, SignInPrompt, pickArray, pickObj, senderLabel, useMe, fmtDate, AnyRec, themeFromApi } from "@/components/screens/ui";
 import { canonicalOrigin } from "@/lib/site";
-
-interface ReplayEvent { t: number; type: string; text?: string; count?: number; pos?: number; len?: number }
-
-function applyEvents(events: ReplayEvent[], uptoMs: number): string {
-  let text = "";
-  for (const ev of events) {
-    if (ev.t > uptoMs) break;
-    const fallbackPos = ev.type === "delete" ? Math.max(0, text.length - (ev.count || ev.len || 1)) : text.length;
-    const pos = Math.max(0, Math.min(text.length, Number.isFinite(ev.pos) ? Number(ev.pos) : fallbackPos));
-    if (ev.type === "delete") {
-      const count = Math.max(1, ev.count || ev.len || 1);
-      text = text.slice(0, pos) + text.slice(pos + count);
-    } else {
-      const inserted = ev.text || "";
-      text = text.slice(0, pos) + inserted + text.slice(pos);
-    }
-  }
-  return text;
-}
+import ReplayPlayer from "@/components/ReplayPlayer";
+import { ensureFinal, frameAt, replayDuration, type ReplayEvent, type ReplayFrame } from "@/lib/replay";
 
 function timeAgo(v: string | number | undefined, lang: string): string {
   if (!v) return "";
@@ -70,17 +53,19 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
 
   const events: ReplayEvent[] = useMemo(() => {
     const raw = letter?.replayEvents || letter?.replay || [];
-    return Array.isArray(raw) ? raw : [];
+    if (!Array.isArray(raw) || !raw.length) return [];
+    // Older letters timed from page load: shift so the first recorded
+    // change is t=0 and idle time before writing is not replayed.
+    const offset = Math.min(...raw.map((e: any) => Number(e?.t) || 0));
+    const shifted = raw.map((e: any) => ({ ...e, t: Math.max(0, (Number(e?.t) || 0) - offset) }));
+    // Playback ends on the exact letter, even for older captures.
+    const hasSubject = shifted.some((e: any) => e.field === "subject");
+    const endSubject = hasSubject ? (letter?.subject || "") : frameAt(shifted, Number.POSITIVE_INFINITY).subject;
+    return ensureFinal(shifted, letter?.body || "", endSubject, replayDuration(shifted));
   }, [letter]);
-  const duration = events.length ? Math.max(...events.map((e) => e.t || 0)) : 0;
-  const [playing, setPlaying] = useState(false);
-  const [replayMs, setReplayMs] = useState<number | null>(null);
-  const [speed, setSpeed] = useState(1);
+  const hasSubjectReplay = useMemo(() => events.some((e) => e.field === "subject"), [events]);
+  const [replayFrame, setReplayFrame] = useState<ReplayFrame | null>(null);
   const [storyBusy, setStoryBusy] = useState("");
-  const rafRef = useRef<number | null>(null);
-  const posRef = useRef(0);
-  const lastRef = useRef(0);
-  const speedRef = useRef(1);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
 
   const load = useCallback(() => {
@@ -99,41 +84,6 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
   }, [id]);
   useEffect(load, [load]);
   useEffect(() => { if (letter && !letter.isMine && letter.visibility === "private") { api(`/api/letters/${encodeURIComponent(id)}`, { method: "POST", body: JSON.stringify({ action: "read" }) }).catch(() => {}); } }, [letter?.id]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => () => { if (rafRef.current) cancelAnimationFrame(rafRef.current); }, []);
-  function stopReplay() {
-    setPlaying(false);
-    if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    rafRef.current = null;
-  }
-  function playReplay() {
-    if (!events.length) return;
-    if (playing) { stopReplay(); return; }
-    posRef.current = replayMs !== null && replayMs < duration ? replayMs : 0;
-    setReplayMs(posRef.current);
-    setPlaying(true);
-    lastRef.current = performance.now();
-    const tick = (now: number) => {
-      const delta = now - lastRef.current;
-      lastRef.current = now;
-      posRef.current += delta * speedRef.current;
-      if (posRef.current >= duration) {
-        posRef.current = duration;
-        setReplayMs(duration);
-        setPlaying(false);
-        rafRef.current = null;
-        return;
-      }
-      setReplayMs(posRef.current);
-      rafRef.current = requestAnimationFrame(tick);
-    };
-    rafRef.current = requestAnimationFrame(tick);
-  }
-  function changeSpeed(v: number) {
-    const next = Math.max(0.5, Math.min(4, v));
-    setSpeed(next);
-    speedRef.current = next;
-  }
 
   async function act(action: string, extra: AnyRec = {}) {
     setBusy(action); setNotice(""); setError("");
@@ -223,12 +173,9 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
   const isPublic = letter?.isPublic || letter?.public || letter?.visibility === "public";
   const isPublishedPublic = letter?.visibility === "public" && letter?.status === "published";
   const anonymous = letter?.anonymous || letter?.isAnonymous || letter?.identity === "anonymous";
-  const replayText = replayMs !== null && events.length ? applyEvents(events, replayMs) : null;
   const author = !anonymous ? (letter?.sender || letter?.author || null) : null;
   const authorName = author?.displayName || author?.username || senderLabel(letter || {}, lang);
   const reactionTotal = ["love", "like", "sad", "wow"].reduce((sum, k) => sum + Number(counts[k] || 0), 0);
-  const replayPositionSeconds = Math.floor((replayMs ?? duration) / 1000);
-  const replayDurationSeconds = Math.ceil(duration / 1000);
   const REACTIONS = [
     { kind: "love", Icon: Heart, bn: "ভালোবাসা", en: "Love" },
     { kind: "like", Icon: ThumbsUp, bn: "পছন্দ", en: "Like" },
@@ -280,32 +227,14 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
                   signedIn={!!me} lang={lang} onError={setNotice} iconOnly />
               )}
             </div>
-            <LetterPaper theme={themeFromApi(letter.theme) as any} subject={letter.subject || letter.title || ""}
-              body={replayText !== null ? replayText : (letter.body || "")}
+            <LetterPaper theme={themeFromApi(letter.theme) as any}
+              subject={replayFrame && hasSubjectReplay ? replayFrame.subject : (letter.subject || letter.title || "")}
+              body={replayFrame ? replayFrame.body : (letter.body || "")}
               senderName={anonymous ? L(lang, "বেনামী", "Anonymous") : senderLabel(letter, lang)} lang={lang}
-              replayCursor={replayMs !== null && events.length > 0} stampId={letter.stampId} />
+              replayCaret={replayFrame ? { field: replayFrame.field, pos: replayFrame.caret } : null} stampId={letter.stampId} />
 
             {events.length > 0 && (
-              <div className="replay-player" aria-label={L(lang, "লেখার রিপ্লে প্লেয়ার", "Writing replay player")}>
-                <div className="replay-player-head">
-                  <div><p className="replay-player-title">{L(lang, "লেখার রিপ্লে", "Writing replay")}</p><p className="replay-player-sub">{L(lang, "চিঠিটি যেভাবে লেখা হয়েছিল সেভাবেই দেখুন", "Watch the letter as it was written")}</p></div>
-                  <span className="replay-player-time">{replayPositionSeconds}s / {replayDurationSeconds}s</span>
-                </div>
-                <div className="replay-player-controls">
-                  <button type="button" className="replay-play" onClick={playReplay} aria-label={playing ? L(lang, "থামান", "Pause replay") : L(lang, "ওর টাইপ করা দেখুন", "Watch them type")}>
-                    {playing ? <Pause size={20} aria-hidden="true" /> : <Play size={20} aria-hidden="true" />}
-                  </button>
-                  <input aria-label={L(lang, "রিপ্লের অবস্থান", "Replay position")} type="range" min={0} max={Math.max(duration, 1)} value={replayMs ?? duration}
-                    onChange={(e) => { stopReplay(); const v = Number(e.target.value); posRef.current = v; setReplayMs(v); }} />
-                  {replayMs !== null && <button type="button" className="replay-reset" onClick={() => { stopReplay(); setReplayMs(null); posRef.current = 0; }}>{L(lang, "পুরোটা", "Full")}</button>}
-                </div>
-                <div className="replay-speed-row" role="group" aria-label={L(lang, "রিপ্লের গতি", "Replay speed")}>
-                  <span>{L(lang, "গতি", "Speed")}</span>
-                  <button type="button" className="replay-speed-step" onClick={() => changeSpeed(speed - 0.5)} aria-label={L(lang, "গতি কমান", "Slow down")}>−</button>
-                  {[0.5, 1, 2, 4].map((v) => <button key={v} type="button" className="replay-speed" aria-pressed={speed === v} onClick={() => changeSpeed(v)}>{v}×</button>)}
-                  <button type="button" className="replay-speed-step" onClick={() => changeSpeed(speed + 0.5)} aria-label={L(lang, "গতি বাড়ান", "Speed up")}>+</button>
-                </div>
-              </div>
+              <ReplayPlayer events={events} lang={lang} onFrame={setReplayFrame} />
             )}
 
             {notice && <p role="status" style={{ color: C.secondary, fontWeight: 600, marginTop: 16 }}>{notice}</p>}
