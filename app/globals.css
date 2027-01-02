@@ -1486,7 +1486,7 @@ html[lang="bn"] .mailbox-group-title { letter-spacing: 0; text-transform: none; 
 /* ---------- Bengali postcard and stamp upgrade (2026-12-30) ----------
    One motif per section, edges only, never behind body text. */
 
-/* Alpana diamond edge: Bengali motif row, edges only. */
+/* Border 1 edge (Karn-selected), edges only. */
 .postcard-card {
   position: relative;
   overflow: hidden;
@@ -1496,7 +1496,7 @@ html[lang="bn"] .mailbox-group-title { letter-spacing: 0; text-transform: none; 
   position: absolute;
   inset: 0 0 auto 0;
   height: 7px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='14' viewBox='0 0 36 14'%3E%3Cpath d='M9 2 L15 7 L9 12 L3 7 Z' fill='none' stroke='%23A5232C' stroke-width='1.6'/%3E%3Ccircle cx='9' cy='7' r='1.6' fill='%23A5232C'/%3E%3Ccircle cx='27' cy='7' r='1.8' fill='%23B4552D'/%3E%3C/svg%3E") repeat-x center / 36px 14px;
+  background: url("/border-1.svg") repeat-x center / auto 100%;
   opacity: 0.9;
   pointer-events: none;
 }
@@ -1518,7 +1518,7 @@ html[lang="bn"] .mailbox-group-title { letter-spacing: 0; text-transform: none; 
   inset: 0 0 auto 0;
   height: 7px;
   border-radius: 10px 10px 0 0;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='14' viewBox='0 0 36 14'%3E%3Cpath d='M9 2 L15 7 L9 12 L3 7 Z' fill='none' stroke='%23A5232C' stroke-width='1.6'/%3E%3Ccircle cx='9' cy='7' r='1.6' fill='%23A5232C'/%3E%3Ccircle cx='27' cy='7' r='1.8' fill='%23B4552D'/%3E%3C/svg%3E") repeat-x center / 36px 14px;
+  background: url("/border-1.svg") repeat-x center / auto 100%;
   opacity: 0.9;
   pointer-events: none;
 }
@@ -1688,7 +1688,7 @@ html[lang="bn"] .mailbox-group-title { letter-spacing: 0; text-transform: none; 
   position: absolute;
   inset: 0 0 auto 0;
   height: 6px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='14' viewBox='0 0 36 14'%3E%3Cpath d='M9 2 L15 7 L9 12 L3 7 Z' fill='none' stroke='%23A5232C' stroke-width='1.6'/%3E%3Ccircle cx='9' cy='7' r='1.6' fill='%23A5232C'/%3E%3Ccircle cx='27' cy='7' r='1.8' fill='%23B4552D'/%3E%3C/svg%3E") repeat-x center / 36px 14px;
+  background: url("/border-1.svg") repeat-x center / auto 100%;
   opacity: 0.9;
 }
 .feed-head { display: flex; align-items: center; gap: 12px; margin: 6px 0 12px; }
@@ -1745,7 +1745,7 @@ html[lang="bn"] .mailbox-group-title { letter-spacing: 0; text-transform: none; 
   position: absolute;
   inset: 0 0 auto 0;
   height: 7px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='14' viewBox='0 0 36 14'%3E%3Cpath d='M9 2 L15 7 L9 12 L3 7 Z' fill='none' stroke='%23A5232C' stroke-width='1.6'/%3E%3Ccircle cx='9' cy='7' r='1.6' fill='%23A5232C'/%3E%3Ccircle cx='27' cy='7' r='1.8' fill='%23B4552D'/%3E%3C/svg%3E") repeat-x center / 36px 14px;
+  background: url("/border-1.svg") repeat-x center / auto 100%;
 }
 .share-card-preview-stamp { position: absolute; top: 16px; right: 14px; }
 .share-card-preview-postmark { position: absolute; top: 30px; right: 52px; opacity: 0.8; }
@@ -2984,7 +2984,7 @@ html{scroll-padding-bottom:110px}
 .hero-title{font-size:clamp(31px,8.6vw,54px);line-height:1.35;letter-spacing:0;max-width:16ch}
 .hero-support{font-size:16.5px;margin:0}
 .hero-postcard{overflow:hidden;margin:6px auto 2px;padding:14px}
-.hero-postcard::before{inset:0 0 auto 0;height:7px;border-radius:0;transform:none;border:0;background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='14' viewBox='0 0 36 14'%3E%3Cpath d='M9 2 L15 7 L9 12 L3 7 Z' fill='none' stroke='%23A5232C' stroke-width='1.6'/%3E%3Ccircle cx='9' cy='7' r='1.6' fill='%23A5232C'/%3E%3Ccircle cx='27' cy='7' r='1.8' fill='%23B4552D'/%3E%3C/svg%3E") repeat-x center / 36px 14px;filter:none}
+.hero-postcard::before{inset:0 0 auto 0;height:7px;border-radius:0;transform:none;border:0;background: url("/border-1.svg") repeat-x center / auto 100%;filter:none}
 .hero-postcard .envelope{min-height:0}
 .envelope-address{left:0;right:0;bottom:16px;text-align:center}
 .envelope-hint{margin-top:10px}
@@ -3150,7 +3150,7 @@ textarea.input,.compose-textarea{background:var(--paper);line-height:1.8}
 .share-card-preview-avatar{flex:none;line-height:0}
 .share-card-preview-person-text{min-width:0;flex:1 1 auto}
 
-/* Alpana diamond edges (replaces red/cream diagonal stripe everywhere) */
+/* Border 1 edges everywhere */
 .postcard-card::before,.hero-postcard::before,.feed-card::before,.share-card-preview::before{height:14px;opacity:.95}
 .hero-postcard{padding-top:clamp(22px,4vw,30px)}
 .feed-card{padding-top:calc(var(--space-4) + 8px)}
@@ -3236,7 +3236,7 @@ textarea.input,.compose-textarea{background:var(--paper);line-height:1.8}
 
 /* Bengali doodle wallpaper (Karn 2026-12-31): WhatsApp-inbox style, subtle
    lotus/paisley/shapla/boat/paddy tile behind every page; cards stay solid */
-body{background-image:url("/doodle-wallpaper.svg");background-size:360px 360px;background-repeat:repeat}
+body{background-image:url("/doodle-wallpaper.svg");background-size:420px 420px;background-repeat:repeat}
 [data-theme="dark"] body{background-image:url("/doodle-wallpaper-dark.svg")}
 @media(max-width:560px){body{background-size:300px 300px}}
 .author-username{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
@@ -3278,7 +3278,7 @@ body{background-image:url("/doodle-wallpaper.svg");background-size:360px 360px;b
    Letter Share and Bangla subtitle same font size on one line; Bengali
    doodles in varied directions across the whole footer, not only a top
    row. A soft dark veil keeps links readable over the pattern. */
-.app-footer{background-color:var(--footer-bg);background-image:linear-gradient(rgba(60,24,16,.55),rgba(60,24,16,.55)),url("/footer-doodle-wallpaper.svg");background-size:auto,300px 300px;background-repeat:no-repeat,repeat;background-position:center,0 0}
+.app-footer{background-color:var(--footer-bg);background-image:linear-gradient(rgba(60,24,16,.38),rgba(60,24,16,.38)),url("/footer-doodle-wallpaper.svg");background-size:auto,420px 420px;background-repeat:no-repeat,repeat;background-position:center,0 0}
 .footer-brand-name,.footer-brand-subtitle{font-size:20px;line-height:1.25}
 .footer-brand-subtitle{opacity:.95}
 @media(max-width:420px){
@@ -3328,7 +3328,7 @@ body{background-image:url("/doodle-wallpaper.svg");background-size:360px 360px;b
    alpana Letter Share style. Not a full-screen drawer. Custom Bengali
    culture SVG icons sit in small parchment circles. */
 .mobile-menu-scrim{background:rgba(34,26,18,.16)}
-.mobile-menu{top:calc(var(--header-height) + 16px);right:12px;bottom:auto;left:auto;width:min(216px,calc(100vw - 24px));height:auto;max-height:calc(100dvh - var(--header-height) - 28px);padding:8px;gap:2px;background-color:var(--paper);background-image:url("/doodle-wallpaper.svg");background-size:240px 240px;border:1px solid var(--border-strong);border-top:3px solid var(--primary);border-radius:18px;box-shadow:0 18px 44px rgba(70,48,24,.24),0 3px 10px rgba(70,48,24,.12);overflow-y:auto;transform-origin:top right;animation:menuPanelIn .18s var(--ease) both}
+.mobile-menu{top:calc(var(--header-height) + 16px);right:12px;bottom:auto;left:auto;width:min(216px,calc(100vw - 24px));height:auto;max-height:calc(100dvh - var(--header-height) - 28px);padding:8px;gap:2px;background-color:var(--paper);background-image:url("/doodle-wallpaper.svg");background-size:300px 300px;border:1px solid var(--border-strong);border-top:3px solid var(--primary);border-radius:18px;box-shadow:0 18px 44px rgba(70,48,24,.24),0 3px 10px rgba(70,48,24,.12);overflow-y:auto;transform-origin:top right;animation:menuPanelIn .18s var(--ease) both}
 [data-theme="dark"] .mobile-menu{background-image:url("/doodle-wallpaper-dark.svg")}
 .mobile-menu a{min-height:48px;padding:7px 10px 7px 8px;gap:11px;border-bottom:0;border-radius:12px;font-size:16px;white-space:nowrap}
 .mobile-menu a:hover,.mobile-menu a:active{background:var(--parchment)}
@@ -3377,3 +3377,7 @@ body{background-image:url("/doodle-wallpaper.svg");background-size:360px 360px;b
 /* Border 1 top edge on each individual public letter post */
 .feed-card::before{height:30px;background:url("/border-1.svg") repeat-x center/auto 100%;opacity:.95}
 .feed-card{padding-top:44px}
+
+/* Old border sweep: Border 1 on every card edge, no old strip anywhere */
+.postcard-card::before,.share-card-preview::before{height:22px;background:url("/border-1.svg") repeat-x center/auto 100%;opacity:.95}
+.postcard-card,.share-card-preview{padding-top:34px}

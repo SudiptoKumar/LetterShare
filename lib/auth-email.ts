@@ -141,14 +141,9 @@ const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-// Alpana diamond edge: Bengali motif row (text diamonds survive Gmail,
-// which strips inline SVG and gradients).
-function alpanaRow(): string {
-  const diamond = (color: string) =>
-    `<span style="color:${color};font-size:11px;">&#9670;</span>`;
-  const dot = `<span style="color:#B4552D;font-size:8px;">&#9679;</span>`;
-  const unit = diamond("#A5232C") + dot;
-  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr><td align="center" style="padding:7px 0 5px;letter-spacing:14px;line-height:1;">${unit.repeat(9)}</td></tr></table>`;
+// Border 1 strip (Karn-selected): hosted PNG, Gmail strips SVG.
+function borderRow(asset: (name: string) => string): string {
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr><td style="padding:4px 0 2px;"><img src="${asset("border-1.png")}" width="100%" alt="" style="display:block;width:100%;height:auto;border:0;"></td></tr></table>`;
 }
 
 export interface RenderedAuthEmail { subject: string; html: string; text: string }
@@ -194,7 +189,7 @@ export function renderAuthEmail(opts: {
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" bgcolor="#F1E4C8" style="background:#F1E4C8;">
 <tr><td align="center" style="padding:26px 12px 38px 12px;">
 <table class="ls-card" role="presentation" cellpadding="0" cellspacing="0" border="0" width="620" style="width:100%;max-width:620px;table-layout:fixed;">
-<tr><td>${alpanaRow()}</td></tr>
+<tr><td>${borderRow(asset)}</td></tr>
 <tr><td class="ls-paper" background="${asset("paper-texture.png")}" bgcolor="#FFFCF2" style="background-color:#FFFCF2;background-image:url('${asset("paper-texture.png")}');border:1px solid #D8C49C;border-top:none;padding:10px;">
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border:2px dashed #C9A86A;">
 <tr><td style="padding:6px 0 0 0;"><img src="${asset("nakshi-stitch.png")}" width="100%" alt="" style="display:block;width:100%;height:10px;border:0;"></td></tr>
@@ -209,7 +204,7 @@ export function renderAuthEmail(opts: {
 <td class="ls-stamp-cell" align="right" valign="top" width="202"><img class="ls-stamp" src="${asset("stamp-postmark.png")}" width="198" alt="Letter Share stamp with Dhaka postmark" style="display:block;width:198px;height:auto;border:0;margin-left:auto;"></td>
 </tr></table>
 </td></tr>
-<tr><td class="ls-pad" style="padding:12px 34px 0 34px;"><img src="${asset("alpana-border.png")}" width="100%" alt="" style="display:block;width:100%;height:auto;border:0;"></td></tr>
+<tr><td class="ls-pad" style="padding:12px 34px 0 34px;"><img src="${asset("border-7.png")}" width="100%" alt="" style="display:block;width:100%;height:auto;border:0;"></td></tr>
 <tr><td class="ls-pad ls-ink" style="padding:20px 42px 0 42px;color:#292421;">
 <h1 class="ls-heading" style="margin:0 0 14px 0;font-family:${serif};font-size:32px;line-height:1.4;font-weight:bold;color:#292421;text-align:center;">${esc(c.heading)}</h1>
 <p style="margin:0 0 10px 0;font-family:${hand};font-size:24px;line-height:1.5;color:#A5232C;">${esc(c.greeting(firstName))}</p>
@@ -251,7 +246,7 @@ export function renderAuthEmail(opts: {
 </td>
 </tr></table>
 </td></tr>
-<tr><td class="ls-pad" style="padding:8px 34px 0 34px;"><img src="${asset("alpana-border.png")}" width="100%" alt="" style="display:block;width:100%;height:auto;border:0;"></td></tr>
+<tr><td class="ls-pad" style="padding:8px 34px 0 34px;"><img src="${asset("border-7.png")}" width="100%" alt="" style="display:block;width:100%;height:auto;border:0;"></td></tr>
 <tr><td style="padding:4px 10px 8px 10px;">
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
 <td align="left" valign="bottom"><img class="ls-corner" src="${asset("alpana-corner-bl.png")}" width="58" alt="" style="display:block;width:58px;height:auto;border:0;"></td>
