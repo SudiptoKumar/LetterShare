@@ -4,16 +4,16 @@ import { REACTIONS, reactionOf } from "@/lib/reactions";
 import { L } from "@/components/screens/ui";
 
 /**
- * Facebook-exact reaction behaviour (Karn 2027-01-02):
- * - quick tap: default Love on, tap again removes your reaction
- * - press and hold 1 second: all seven emoji pop up above the button
+ * Letter reactions (Karn 2027-01-02):
+ * - tap: all reactions open immediately, no hold
+ * - tray sits in the exact same place every time: CSS-anchored directly
+ *   above the letter action bar, same left edge and same width as that
+ *   bar, so it can never drift when the page scrolls or shifts
  * - tap an emoji: reacts (or changes), tray disappears at once
  * - tap your selected emoji in the tray: reaction removed
- * Keyboard: Arrow Up/Down or Context Menu opens the tray, arrows move,
+ * Keyboard: Enter/Space or Arrow Up/Down opens, arrows move,
  * Enter picks, Escape closes and returns focus.
  */
-export const REACTION_HOLD_MS = 1000;
-
 export default function ReactionButton({ lang, counts, mine, pending, compact, onReact }: {
   lang: string;
   counts: Record<string, number>;
@@ -23,31 +23,15 @@ export default function ReactionButton({ lang, counts, mine, pending, compact, o
   onReact: (kind: string, desired: boolean) => void | Promise<void>;
 }) {
   const [open, setOpen] = useState(false);
-  const [trayStyle, setTrayStyle] = useState<React.CSSProperties>({});
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const trayRef = useRef<HTMLDivElement | null>(null);
-  const holdTimer = useRef<number | null>(null);
-  const holdFired = useRef(false);
-  const pressStart = useRef<{ x: number; y: number } | null>(null);
 
   const selected = reactionOf(mine[0]);
   const total = REACTIONS.reduce((sum, r) => sum + Number(counts[r.kind] || 0), 0);
 
   const close = useCallback(() => setOpen(false), []);
 
-  const openTray = useCallback(() => {
-    const btn = buttonRef.current;
-    if (!btn) return;
-    const rect = btn.getBoundingClientRect();
-    const width = Math.min(344, window.innerWidth - 16);
-    const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
-    setTrayStyle({
-      left,
-      width,
-      bottom: Math.max(8, window.innerHeight - rect.top + 10),
-    });
-    setOpen(true);
-  }, []);
+  const openTray = useCallback(() => setOpen(true), []);
 
   useEffect(() => {
     if (!open) return;
@@ -55,55 +39,13 @@ export default function ReactionButton({ lang, counts, mine, pending, compact, o
       const t = e.target as Node;
       if (!trayRef.current?.contains(t) && !buttonRef.current?.contains(t)) close();
     };
-    const onScroll = () => close();
     document.addEventListener("pointerdown", onPointerDown, true);
-    window.addEventListener("scroll", onScroll, true);
-    window.addEventListener("resize", onScroll);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown, true);
-      window.removeEventListener("scroll", onScroll, true);
-      window.removeEventListener("resize", onScroll);
-    };
+    return () => document.removeEventListener("pointerdown", onPointerDown, true);
   }, [open, close]);
 
-  useEffect(() => () => {
-    if (holdTimer.current !== null) window.clearTimeout(holdTimer.current);
-  }, []);
-
-  function clearHold() {
-    if (holdTimer.current !== null) {
-      window.clearTimeout(holdTimer.current);
-      holdTimer.current = null;
-    }
-    pressStart.current = null;
-  }
-
-  function startHold(e: React.PointerEvent) {
-    if (e.pointerType === "mouse" && e.button !== 0) return;
-    clearHold();
-    holdFired.current = false;
-    pressStart.current = { x: e.clientX, y: e.clientY };
-    holdTimer.current = window.setTimeout(() => {
-      holdFired.current = true;
-      openTray();
-      if (navigator.vibrate) navigator.vibrate(12);
-    }, REACTION_HOLD_MS);
-  }
-
-  function moveHold(e: React.PointerEvent) {
-    if (!pressStart.current) return;
-    if (Math.hypot(e.clientX - pressStart.current.x, e.clientY - pressStart.current.y) > 12) clearHold();
-  }
-
-  function quickTap() {
-    if (holdFired.current) {
-      // The hold already opened the tray; this click is the release.
-      holdFired.current = false;
-      return;
-    }
-    if (open) { close(); return; }
-    if (selected) void onReact(selected.kind, false);
-    else void onReact("love", true);
+  function tap() {
+    if (open) close();
+    else openTray();
   }
 
   function choose(kind: string) {
@@ -131,7 +73,7 @@ export default function ReactionButton({ lang, counts, mine, pending, compact, o
     <span className="reaction-button-wrap">
       <button ref={buttonRef} type="button"
         className={`feed-action reaction-button${compact ? " reaction-button-compact" : ""}${selected ? " is-selected" : ""}`}
-        title={L(lang, "চাপুন ভালোবাসা, ১ সেকেন্ড ধরে রাখুন সব রিঅ্যাকশন", "Tap for Love, hold 1 second for all reactions")}
+        title={L(lang, "রিঅ্যাকশন বেছে নিন", "Choose a reaction")}
         aria-label={selected
           ? `${L(lang, selected.bn, selected.en)} ${total}`
           : `${L(lang, "রিঅ্যাকশন", "Reaction")}${total ? ` ${total}` : ""}`}
@@ -140,11 +82,6 @@ export default function ReactionButton({ lang, counts, mine, pending, compact, o
         aria-haspopup="menu"
         aria-busy={!!pending}
         disabled={!!pending}
-        onPointerDown={startHold}
-        onPointerMove={moveHold}
-        onPointerUp={clearHold}
-        onPointerLeave={clearHold}
-        onPointerCancel={clearHold}
         onContextMenu={(e) => e.preventDefault()}
         onKeyDown={(e) => {
           if (e.key === "ArrowUp" || e.key === "ArrowDown" || e.key === "ContextMenu") {
@@ -162,13 +99,13 @@ export default function ReactionButton({ lang, counts, mine, pending, compact, o
             e.preventDefault(); close();
           }
         }}
-        onClick={quickTap}>
+        onClick={tap}>
         <span className="reaction-button-emoji" aria-hidden="true">{selected ? selected.emoji : "❤️"}</span>
-        <span className="reaction-button-label">{selected ? L(lang, selected.bn, selected.en) : L(lang, "ভালোবাসা", "Love")}</span>
+        <span className="reaction-button-label">{selected ? L(lang, selected.bn, selected.en) : L(lang, "রিঅ্যাকশন", "React")}</span>
         {total > 0 && <strong>{total}</strong>}
       </button>
       {open && (
-        <div ref={trayRef} className="reaction-tray" role="menu" style={trayStyle}
+        <div ref={trayRef} className={`reaction-tray${compact ? " reaction-tray-compact" : ""}`} role="menu"
           aria-label={L(lang, "সব রিঅ্যাকশন", "All reactions")} onKeyDown={trayKeyDown}>
           {REACTIONS.map((r, i) => {
             const count = Number(counts[r.kind] || 0);

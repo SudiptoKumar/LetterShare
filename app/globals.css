@@ -3405,3 +3405,12 @@ body{background-image:url("/doodle-wallpaper.svg");background-size:420px 420px;b
 .reaction-button-emoji{font-size:17px}
 .reaction-button-label{white-space:nowrap}
 .feed-primary-actions{grid-template-columns:1.4fr .85fr .85fr .65fr!important}
+
+/* Reaction tray exact place (Karn 2027-01-02): anchored to the action
+   bar itself, full bar width, directly above it. Never fixed-position
+   geometry, so scroll or layout shift cannot move it away. */
+.feed-actions{position:relative}
+.reaction-tray{position:absolute;left:0;right:0;bottom:calc(100% + 10px);width:auto}
+.reaction-button-wrap{position:relative}
+.feed-primary-actions .reaction-button-wrap,.letter-actions .reaction-button-wrap{position:static}
+.reaction-tray-compact{left:0;right:auto;width:min(344px,calc(100vw - 32px));bottom:calc(100% + 8px)}

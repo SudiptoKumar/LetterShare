@@ -71,7 +71,7 @@ function withDatabaseUrl(fn) {
 test("embedded SQL matches db/schema.sql + migrations 001-010 exactly", () => {
   assert.deepEqual(
     MIGRATION_STEPS.map((s) => s.id),
-    ["000_schema", "001_firebase_auth", "002_stamps", "003_preset_avatars", "004_karn_avatars", "005_social_persistence", "006_share_count", "007_device_model", "008_hint_network", "009_hint_browser_signals", "010_facebook_reactions"],
+    ["000_schema", "001_firebase_auth", "002_stamps", "003_preset_avatars", "004_karn_avatars", "005_social_persistence", "006_share_count", "007_device_model", "008_hint_network", "009_hint_browser_signals", "010_facebook_reactions", "011_letter_reactions"],
   );
   for (const step of MIGRATION_STEPS) {
     const fileSql = readFileSync(join(root, step.source), "utf8");
