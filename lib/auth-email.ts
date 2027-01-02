@@ -174,7 +174,6 @@ export function renderAuthEmail(opts: {
     .ls-pad{padding-left:20px !important;padding-right:20px !important;}
     .ls-stamp{width:132px !important;}
     .ls-corner-cell{display:none !important;}
-    .ls-tagline{display:none !important;}
     .ls-stamp-cell{width:140px !important;}
     .ls-brand,.ls-eyebrow{white-space:nowrap !important;}
     .ls-corner{width:52px !important;}
@@ -199,7 +198,6 @@ export function renderAuthEmail(opts: {
 <td align="center" valign="middle">
 <div class="ls-eyebrow" style="font-family:${hand};font-size:19px;line-height:1.4;color:#A5232C;white-space:nowrap;">${esc(c.eyebrow)}</div>
 <div class="ls-brand" style="font-family:${serif};font-size:27px;line-height:1.2;font-weight:bold;color:#292421;letter-spacing:0.4px;white-space:nowrap;">Letter Share</div>
-<div class="ls-tagline" style="font-family:Arial,sans-serif;font-size:10px;letter-spacing:3px;color:#75604D;padding-top:5px;">SOME WORDS DESERVE A LETTER</div>
 </td>
 <td class="ls-stamp-cell" align="right" valign="top" width="202"><img class="ls-stamp" src="${asset("stamp-postmark.png")}" width="198" alt="Letter Share stamp with Dhaka postmark" style="display:block;width:198px;height:auto;border:0;margin-left:auto;"></td>
 </tr></table>

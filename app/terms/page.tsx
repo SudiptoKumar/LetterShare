@@ -28,9 +28,7 @@ export default function TermsPage() {
     <main style={narrow} className="legal-page legal-terms">
       <article className="legal-card" style={{ ...card, padding: "28px 24px" }}>
         <header className="legal-head">
-          <h1 style={h1} className="legal-title">{L(lang, "শর্তাবলি", "Terms of use")}</h1>
-          <p className="legal-intro" style={{ color: C.muted, lineHeight: 1.7, margin: "0 0 8px" }}>{L(lang, "দূরত্ব থাকুক, অনুভূতি নয়।", "Let distance remain, not feelings apart.")}</p>
-        </header>
+          <h1 style={h1} className="legal-title">{L(lang, "শর্তাবলি", "Terms of use")}</h1>        </header>
         <div className="legal-sections">
           {sections.map(([t, b], i) => (
             <section key={t} className="legal-section" data-index={i + 1} style={{ marginTop: 28 }}>

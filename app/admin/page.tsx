@@ -40,15 +40,13 @@ export default function AdminPage() {
   return (
     <>
       <main style={{ ...wrap, maxWidth: 920 }}>
-        <PageHead title={L(lang, "অ্যাডমিন: রিপোর্ট", "Admin: reports")} subText={L(lang, "রিপোর্ট করা চিঠি পর্যালোচনা করুন।", "Review reported letters.")} />
+        <PageHead title={L(lang, "অ্যাডমিন: রিপোর্ট", "Admin: reports")} />
         {state === "loading" && <Loading />}
         {state === "out" && <SignInPrompt next="/admin" />}
         {state === "error" && <ErrorBox message={meError} onRetry={reload} />}
         {state === "in" && (
           <>
-            {me && !isAdmin && !error && (
-              <p style={{ color: C.muted, lineHeight: 1.7 }}>{L(lang, "আপনার অ্যাকাউন্টে অ্যাডমিন ভূমিকা দেখা যাচ্ছে না। সার্ভার অনুমতি না দিলে রিপোর্ট দেখা যাবে না।", "Your account does not show an admin role. Reports will only load if the server allows it.")}</p>
-            )}
+            {me && !isAdmin && !error && <p role="alert">{L(lang, "অ্যাডমিন অনুমতি নেই।", "No admin access.")}</p>}
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
               {(["open", "resolved", "all"] as const).map((f) => (
                 <button key={f} type="button" style={chip(filter === f)} aria-pressed={filter === f} onClick={() => setFilter(f)}>
@@ -60,7 +58,7 @@ export default function AdminPage() {
             {notice && <p role="status" style={{ color: C.secondary, fontWeight: 600 }}>{notice}</p>}
             {error && <ErrorBox message={error} onRetry={load} />}
             {loading ? <Loading /> : shown.length === 0 && !error ? (
-              <Empty title={L(lang, "কোনো রিপোর্ট নেই", "No reports")} body={L(lang, "এই অবস্থায় কোনো রিপোর্ট নেই।", "There are no reports in this state.")} />
+              <Empty title={L(lang, "কোনো রিপোর্ট নেই", "No reports")} />
             ) : shown.map((r) => (
               <article key={String(r.id)} style={{ ...card, marginBottom: 14 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>

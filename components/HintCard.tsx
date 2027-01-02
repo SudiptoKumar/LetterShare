@@ -126,9 +126,6 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
   const balance = view?.balance ?? 0;
   const cost = view?.config.hintCost ?? 1;
   const freeUnlimited = view?.entitlement?.freeUnlimited === true;
-  const freeUntilLabel = view?.entitlement?.freeUntil
-    ? new Date(view.entitlement.freeUntil).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "long", year: "numeric" })
-    : null;
 
   async function spendCredit() {
     setWorking("use");
@@ -142,14 +139,11 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
       });
       const data = await res.json().catch(() => ({}));
       if (data.code === "sender_private") {
-        setNotice(L("প্রেরক ইঙ্গিত বন্ধ রেখেছেন। কোনো ক্রেডিট খরচ হয়নি।",
-          "The sender kept hints off for this letter. No credit was spent."));
+        setNotice(L("ইঙ্গিত বন্ধ।", "Hints off."));
       } else if (data.code === "unavailable") {
-        setNotice(L("প্রেরক অনুমতি দিলেও এই চিঠির কোনো ইঙ্গিত রাখা নেই। কোনো ক্রেডিট খরচ হয়নি।",
-          "The sender allowed hints, but none were captured for this letter. No credit was spent."));
+        setNotice(L("ইঙ্গিত নেই।", "No hints."));
       } else if (res.status === 402 || data.code === "insufficient_credits") {
-        setNotice(L("এই চিঠির জন্য ১টি ক্রেডিট লাগবে। বিজ্ঞাপন দেখে ফ্রিতে আয় করুন।",
-          "This letter needs 1 credit. Earn one free by watching a rewarded ad."));
+        setNotice(L("১ ক্রেডিট লাগবে।", "1 credit needed."));
       } else if (!res.ok) {
         setNotice(L("কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।", "Something went wrong. Please try again."));
       } else if (data.hints) {
@@ -178,8 +172,7 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error ?? String(res.status));
-        setNotice(L("টেস্ট ক্রেডিট যোগ হয়েছে। এটি শুধু লোকাল ডেমোর জন্য, আসল বিজ্ঞাপন দেখা হয়নি।",
-          "Test credit added. This is local demo only; no real ad was watched."));
+        setNotice(L("টেস্ট ক্রেডিট যোগ হয়েছে।", "Test credit added."));
         await load();
       } else if (onWatchAd) {
         await onWatchAd();
@@ -187,8 +180,7 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
         // callback a moment, then show the fresh balance either way.
         await new Promise((r) => setTimeout(r, 1500));
         await load();
-        setNotice(L("বিজ্ঞাপন যাচাই হলে ক্রেডিট যোগ হবে। ব্যালেন্স আবার দেখুন।",
-          "Your credit appears once the ad is verified on the server. Check your balance."));
+        setNotice(L("যাচাই চলছে।", "Verifying."));
       }
     } catch {
       setNotice(L("ক্রেডিট যোগ করা যায়নি। আবার চেষ্টা করুন।", "The credit could not be added. Please try again."));
@@ -220,14 +212,6 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
     : kind;
 
   const earnReady = !!view && view.config.adsEnabled && (view.testMode || !!onWatchAd);
-  const earnUnavailableNote = !view ? null
-    : !view.config.adsEnabled
-      ? L("বিজ্ঞাপন দেখে আয় এখন বন্ধ আছে।", "Earning credits with ads is turned off right now.")
-      : !view.testMode && !onWatchAd
-        ? L("বিজ্ঞাপন এখনো যুক্ত হয়নি, তাই এখন ক্রেডিট আয় করা যাবে না। ক্রেডিট কেনার কোনো উপায় নেই।",
-            "Rewarded ads are not connected yet, so credits cannot be earned right now. Credits cannot be bought.")
-        : null;
-
   return (
     <section className="card stack stack-3 postcard-card hint-card" style={{ paddingTop: 28 }} aria-label={L("ইঙ্গিত ক্রেডিট", "Hint credits")}>
       <span className="hint-card-stamp" aria-hidden="true"><Stamp size={40} /></span>
@@ -257,22 +241,11 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
         </span>
       </div>
 
-      {collapsed ? (
-        <p className="small muted" style={{ margin: 0 }}>
-          {revealed
-            ? L("ইঙ্গিত দেখা হয়েছে। আবার দেখতে কার্ডটি খুলুন, আর ক্রেডিট লাগবে না।",
-                "Hints revealed. Expand to view again; it costs nothing.")
-            : senderPrivate
-              ? L("প্রেরক এই চিঠির ইঙ্গিত বন্ধ রেখেছেন।", "The sender turned hints off for this letter.")
-              : L("কার্ডটি খুললে ইঙ্গিত দেখা যাবে।", "Expand to see hints.")}
-        </p>
-      ) : (
+      {collapsed ? null : (
         <>
 
       {loadError === "signin" ? (
         <p className="small muted" style={{ margin: 0 }}>
-          {L("ইঙ্গিত দেখতে সাইন ইন করুন। অ্যাকাউন্ট খোলার প্রথম ৩০ দিন সব ইঙ্গিত ফ্রি ও আনলিমিটেড।",
-            "Sign in to see hints. Hints are free and unlimited for the first 30 days after account creation.")}{" "}
           <Link href="/signin">{L("সাইন ইন করুন", "Sign in")}</Link>
         </p>
       ) : loadError === "error" ? (
@@ -290,19 +263,15 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
         <div className="stack stack-2">
           <p className="small" style={{ margin: 0 }}>
             <Lock size={16} aria-hidden="true" style={{ verticalAlign: "-3px", marginRight: 6 }} />
-            {L("প্রেরক এই চিঠির ইঙ্গিত বন্ধ রেখেছেন, তাই কোনো ইঙ্গিত দেখা যাবে না। আপনার কোনো ক্রেডিটও খরচ হবে না।",
-              "The sender turned hints off for this letter, so no hint can be shown. None of your credits will be spent.")}
+            {L("ইঙ্গিত বন্ধ।", "Hints off.")}
           </p>
         </div>
       ) : revealed ? (
         <div className="stack stack-2 hint-result">
-          {freeUnlimited && freeUntilLabel ? <p className="small" style={{ margin: 0 }}><strong>{L(`ফ্রি আনলিমিটেড ইঙ্গিত ${freeUntilLabel} পর্যন্ত।`, `Free unlimited hints until ${freeUntilLabel}.`)}</strong></p> : null}
           <HintRow icon={<Smartphone size={18} aria-hidden="true" />}
             label={L("ডিভাইস", "Device")}
             value={revealed.deviceModel || (revealed.phonePlatform === "iphone" ? "iPhone" : revealed.phonePlatform === "android" ? "Android" : deviceLabel(revealed.deviceClass))}
-            missing={L("জানা নেই", "Not available")} />
-          {!revealed.deviceModel && <p className="small muted" style={{ margin: 0 }}>{L("এই চিঠিতে ফোনের মডেল সংরক্ষিত নেই, তাই শুধু ফোনের ধরন দেখা যাচ্ছে। নতুন চিঠিতে মডেল ধরা হবে।", "No phone model was stored for this letter, so only the phone type is shown. New letters capture the model.")}</p>}
-          {revealed.phonePlatform && <HintRow icon={<Smartphone size={18} aria-hidden="true" />}
+            missing={L("জানা নেই", "Not available")} />          {revealed.phonePlatform && <HintRow icon={<Smartphone size={18} aria-hidden="true" />}
             label={L("ফোন", "Phone")}
             value={revealed.phonePlatform === "iphone" ? "iPhone" : "Android"}
             missing={L("জানা নেই", "Not available")} />}
@@ -343,25 +312,13 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
           <HintRow icon={<MapPin size={18} aria-hidden="true" />}
             label={L("এলাকা", "Area")}
             value={[revealed.city, revealed.district, revealed.postcode, revealed.region, revealed.country || areaLabel(revealed.coarseArea)].filter(Boolean).join(", ") || null}
-            missing={L("জানা নেই", "Not available")} />
-          <p className="small muted" style={{ margin: 0 }}>
-            {freeUnlimited ? L("ফ্রি আনলিমিটেড সময়ে সব নতুন চিঠির ইঙ্গিত দেখা যাবে।", "During your free unlimited period, hints for all new letters are included.") : L("এই চিঠি আবার দেখতে আর ক্রেডিট লাগবে না।", "Viewing this letter again costs nothing.")}
-          </p>
-        </div>
+            missing={L("জানা নেই", "Not available")} />        </div>
       ) : (
         <div className="stack stack-3">
-          <p className="small muted" style={{ margin: 0 }}>
-            {freeUnlimited
-              ? L(`অ্যাকাউন্ট খোলার প্রথম ৩০ দিন ফ্রি আনলিমিটেড ইঙ্গিত${freeUntilLabel ? `, ${freeUntilLabel} পর্যন্ত` : ""}। ফোন, নেটওয়ার্ক, কোথা থেকে খুলেছেন, পাঠানোর সময়, ব্যাটারি, স্ক্রিন মোড, লেখার সময় ও মোছা, জেলা, শহর, পোস্টকোড, ISP জানা যাবে।`,
-                  `Free unlimited hints for your first 30 days${freeUntilLabel ? `, until ${freeUntilLabel}` : ""}. See phone, network, opened-from, sent time, battery, screen mode, writing time and erases, district, city, postcode, ISP.`)
-              : L(`প্রেরক ইঙ্গিতের অনুমতি দিয়েছেন। ${cost} ক্রেডিটে ফোন, নেটওয়ার্ক, কোথা থেকে খুলেছেন, পাঠানোর সময়, ব্যাটারি, স্ক্রিন মোড, লেখার সময় ও মোছা, জেলা, শহর, পোস্টকোড, ISP জানা যাবে।`,
-                  `The sender allowed hints. For ${cost} credit you can see phone, network, opened-from, sent time, battery, screen mode, writing time and erases, district, city, postcode, ISP.`)}
-          </p>
           {confirming ? (
             <div className="stack stack-2" role="group" aria-label={L("নিশ্চিত করুন", "Confirm")}>
               <p className="small" style={{ margin: 0 }}>
-                {L(`এই চিঠির ইঙ্গিতের জন্য ${cost} ক্রেডিট খরচ হবে। পরে আবার দেখা ফ্রি।`,
-                  `This will spend ${cost} credit for this letter's hints. Viewing again later is free.`)}
+                {L(`${cost} ক্রেডিট খরচ হবে।`, `${cost} credit will be spent.`)}
               </p>
               <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
                 <button type="button" className="btn btn-primary" style={{ minHeight: 44 }}
@@ -381,14 +338,7 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
               <Sparkles size={18} aria-hidden="true" />
               {working === "use" ? L("অপেক্ষা করুন…", "Working…") : freeUnlimited ? L("ফ্রি ইঙ্গিত দেখুন", "Reveal hints free") : L(`${cost} ক্রেডিটে ইঙ্গিত দেখুন`, `Reveal hints for ${cost} credit`)}
             </button>
-          )}
-          {!freeUnlimited && balance < cost ? (
-            <p className="small muted" style={{ margin: 0 }}>
-              {L("আপনার ক্রেডিট শেষ। বিজ্ঞাপন দেখে ফ্রিতে আরও আয় করুন। ক্রেডিট কেনা যায় না।",
-                "You are out of credits. Earn more free by watching a rewarded ad. Credits cannot be bought.")}
-            </p>
-          ) : null}
-        </div>
+          )}        </div>
       )}
 
       {freeUnlimited && notice ? <p className="alert" role="status" style={{ margin: 0 }}>{notice}</p> : null}
@@ -409,11 +359,7 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
             {view.testMode ? (
               <span className="badge">{L("লোকাল টেস্ট মোড", "Local test mode")}</span>
             ) : null}
-          </div>
-          {earnUnavailableNote ? (
-            <p className="small muted" style={{ margin: 0 }}>{earnUnavailableNote}</p>
-          ) : null}
-          {notice ? (
+          </div>          {notice ? (
             <p className="alert" role="status" style={{ margin: 0 }}>{notice}</p>
           ) : null}
 
@@ -426,12 +372,7 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
                 ({lang === "bn" ? toBengaliNumerals(view.history.length) : view.history.length})
               </span>
             </summary>
-            {view.history.length === 0 ? (
-              <p className="small muted" style={{ margin: "8px 0 0" }}>
-                {L("এখনো কোনো হিসাব নেই। ফ্রি ক্রেডিট এলে এখানে দেখা যাবে।",
-                    "Nothing here yet. Free credits will appear in this list.")}
-              </p>
-            ) : (
+            {view.history.length === 0 ? null : (
               <ul className="stack stack-2" style={{ listStyle: "none", margin: "8px 0 0", padding: 0 }}>
                 {view.history.slice(0, 8).map((entry) => (
                   <li key={entry.id} className="row small" style={{ justifyContent: "space-between", gap: 12 }}>

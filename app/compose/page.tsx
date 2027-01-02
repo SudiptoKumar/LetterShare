@@ -314,7 +314,7 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
   const editor = (
     <form onSubmit={send} style={card}>
       {error && <ErrorBox message={error} />}
-      <div className="compose-toggle-row"><Toggle checked={isPublic} onChange={setIsPublic} labelText={L(lang, "পাবলিক চিঠি", "Public letter")} hint={L(lang, "পাবলিক হলে সবাই ফিডে পড়তে পারবেন। বন্ধ থাকলে নির্দিষ্ট মানুষের ডাকবাক্সে যাবে।", "Public letters appear in the feed for everyone. Otherwise it goes to one person's mailbox.")} /></div>
+      <div className="compose-toggle-row"><Toggle checked={isPublic} onChange={setIsPublic} labelText={L(lang, "পাবলিক চিঠি", "Public letter")} /></div>
       {!isPublic && (
         <>
           <label style={label} htmlFor="to">{L(lang, "কার কাছে (ব্যবহারকারীর নাম)", "To (username)")} *</label>
@@ -334,9 +334,7 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
 
       <details className="compose-advanced">
         <summary className="compose-advanced-summary" style={{ display: "flex", alignItems: "center", flexWrap: "nowrap", gap: 10, minWidth: 0 }}>
-          <span className="compose-advanced-title" style={{ flex: "none", whiteSpace: "nowrap" }}>{L(lang, "আরও সেটিংস", "More settings")}</span>
-          <span className="compose-advanced-hint" style={{ flex: "1 1 auto", minWidth: 0, marginInlineStart: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", textAlign: "right" }}>{L(lang, "পরিচয়, উত্তর ও সাজসজ্জা", "Identity, replies and styling")}</span>
-          <span className="compose-advanced-plus" aria-hidden="true" style={{ flex: "none", marginInlineStart: "auto", alignSelf: "center", display: "grid", placeItems: "center", width: 28, height: 28, lineHeight: 1, fontSize: 22, fontWeight: 500, color: C.primary }}>+</span>
+          <span className="compose-advanced-title" style={{ flex: "none", whiteSpace: "nowrap" }}>{L(lang, "আরও সেটিংস", "More settings")}</span>          <span className="compose-advanced-plus" aria-hidden="true" style={{ flex: "none", marginInlineStart: "auto", alignSelf: "center", display: "grid", placeItems: "center", width: 28, height: 28, lineHeight: 1, fontSize: 22, fontWeight: 500, color: C.primary }}>+</span>
         </summary>
         <div className="compose-advanced-body">
           <fieldset style={{ border: "none", padding: 0, margin: 0 }}>
@@ -346,10 +344,10 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
               <button type="button" style={chip(identity === "visible")} aria-pressed={identity === "visible"} onClick={() => setIdentity("visible")}>{L(lang, "নাম দেখিয়ে", "Show my name")}</button>
             </div>
             {identity === "visible" && state !== "in" && (
-              <p style={{ color: C.primary, fontSize: 14, lineHeight: 1.6 }}>{L(lang, "নাম দেখাতে সাইন ইন লাগবে।", "Showing your name needs sign-in.")} <Link href="/signin?next=/compose" style={{ color: C.primary, fontWeight: 700 }}>{L(lang, "সাইন ইন করুন", "Sign in")}</Link></p>
+              <p style={{ color: C.primary, fontSize: 14, lineHeight: 1.6 }}>{L(lang, "সাইন ইন লাগবে।", "Sign-in needed.")} <Link href="/signin?next=/compose" style={{ color: C.primary, fontWeight: 700 }}>{L(lang, "সাইন ইন করুন", "Sign in")}</Link></p>
             )}
           </fieldset>
-          <div className="compose-toggle-row"><Toggle checked={replyAllowed} onChange={setReplyAllowed} labelText={L(lang, "উত্তর দেওয়ার অনুমতি", "Allow a reply")} hint={L(lang, "প্রাপক চাইলে উত্তর দিতে পারবেন।", "The recipient can reply if they choose.")} /></div>
+          <div className="compose-toggle-row"><Toggle checked={replyAllowed} onChange={setReplyAllowed} labelText={L(lang, "উত্তর দেওয়ার অনুমতি", "Allow a reply")} /></div>
           <div className="compose-toggle-row"><Toggle checked={allowHints} onChange={(v) => { setAllowHints(v); persistPrefs({ allowHints: v }); }} labelText={L(lang, "ডিভাইস ইঙ্গিত", "Device hints")} /></div>
           <div className="compose-toggle-row"><Toggle checked={replayOn} onChange={(v) => {
               setReplayOn(v); persistPrefs({ replayOn: v });
@@ -389,9 +387,7 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
   );
 
   const preview = (
-    <div style={{ position: "sticky", top: 16 }}>
-      <p style={{ fontWeight: 600, margin: "0 0 10px" }}>{L(lang, "প্রাপক যেমন দেখবেন", "As the recipient will see it")}</p>
-      <div className="ls-font-preview compose-preview-card" style={{ fontFamily }}>
+    <div style={{ position: "sticky", top: 16 }}>      <div className="ls-font-preview compose-preview-card" style={{ fontFamily }}>
         <style>{`.ls-font-preview .letter-subject,.ls-font-preview .letter-body,.ls-font-preview .letter-signoff{font-family:${fontFamily} !important}`}</style>
         <LetterPaper theme={theme} subject={previewFrame ? previewFrame.subject : subject}
           body={previewFrame ? previewFrame.body : (body || L(lang, "এখানে আপনার চিঠি দেখা যাবে…", "Your letter will appear here…"))}
@@ -406,8 +402,7 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
           </button>
           {previewEvents.length > 0 && (
             <ReplayPlayer events={previewEvents} lang={lang} onFrame={setPreviewFrame}
-              title={L(lang, "রিপ্লে প্রিভিউ", "Replay preview")}
-              subText={L(lang, "প্রাপক ঠিক এভাবেই দেখবেন", "Exactly as the recipient will see it")} />
+              title={L(lang, "রিপ্লে প্রিভিউ", "Replay preview")} />
           )}
         </div>
       )}
@@ -416,7 +411,7 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
 
   return (
     <main style={wrap}>
-      <PageHead title={L(lang, "চিঠি লিখুন", "Write a letter")} subText={L(lang, "কিছু কথা চিঠিতেই সুন্দর।", "Some words deserve a letter.")} />
+      <PageHead title={L(lang, "চিঠি লিখুন", "Write a letter")} />
       <div className="ls-compose-tabs" style={{ display: "flex", gap: 8, marginBottom: 16, width: "100%", boxSizing: "border-box" }}>
         <button type="button" style={{ ...chip(mobileTab === "write"), flex: "1 1 0", minWidth: 0 }} aria-pressed={mobileTab === "write"} onClick={() => setMobileTab("write")}>{L(lang, "লিখুন", "Write")}</button>
         <button type="button" style={{ ...chip(mobileTab === "preview"), flex: "1 1 0", minWidth: 0 }} aria-pressed={mobileTab === "preview"} onClick={() => setMobileTab("preview")}>{L(lang, "প্রিভিউ", "Preview")}</button>

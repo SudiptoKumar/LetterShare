@@ -84,12 +84,11 @@ export default function RegisterPage() {
 
   return (
     <AuthShell title={L(lang, "আপনার ডাকবাক্স খুলুন", "Claim your mailbox")}
-      subtitle={L(lang, "একটি নাম বেছে নিন, আপনার নিজের চিঠির লিংক পেয়ে যান।", "Pick a username and get your own letter link.")}>
+      >
       <FirebaseSetupNotice />
       <div className="stable-message-slot">{error && <ErrorBox message={error} />}</div>
       <form onSubmit={submit} className="stable-auth-form">
         <UsernameField id="username" value={form.username} lang={lang} disabled={busy} required
-          idleHint={form.username.trim() ? `${L(lang, "আপনার লিংক হবে", "Your link will be")}: /${form.username.trim().toLowerCase().replace(/^@+/, "")}` : L(lang, "আপনার নিজের চিঠির লিংক হবে এই নামে।", "This becomes your own letter link.")}
           onChange={(v) => setForm((f) => ({ ...f, username: v }))} onState={setUsernameState} />
         <label style={label} htmlFor="displayName">{L(lang, "দেখানো নাম", "Display name")}</label>
         <input id="displayName" style={input} value={form.displayName} onChange={set("displayName")} autoComplete="name" />
@@ -101,15 +100,7 @@ export default function RegisterPage() {
           {busy ? L(lang, "খুলছি…", "Creating…")
             : firebaseConfigured ? L(lang, "অ্যাকাউন্ট খুলুন", "Create account")
             : L(lang, "অস্থায়ী অ্যাকাউন্ট খুলুন", "Create temporary account")}
-        </button>
-        {firebaseConfigured && (
-          <p style={{ color: C.muted, fontSize: 14, lineHeight: 1.65, margin: "14px 0 0" }}>
-            {L(lang,
-              "আমরা আপনার ইমেইলে একটি যাচাই চিঠি পাঠাব। সেটি খুললেই আপনার নামটি ডাকবাক্সের জন্য নিশ্চিত হবে।",
-              "We will email you a verification letter. Open it and your username is confirmed for your mailbox.")}
-          </p>
-        )}
-      </form>
+        </button>      </form>
       {firebaseConfigured && (
         <>
           <OrDivider />

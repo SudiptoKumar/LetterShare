@@ -72,7 +72,6 @@ export default function PublicProfilePage({ username }: { username: string }) {
         {error && <ErrorBox message={error} />}
         {!loading && notFound && (
           <Empty title={reserved ? L(lang, "এই নামটি সংরক্ষিত", "This name is reserved") : L(lang, "এই ডাকবাক্স পাওয়া যায়নি", "Mailbox not found")}
-            body={reserved ? L(lang, "এটি Letter Share-এর নিজের পাতার নাম, কারো ডাকবাক্স নয়।", "This is one of Letter Share's own page names, not a person's mailbox.") : `@${username} ${L(lang, "নামে কেউ নেই, অথবা নামটি বদলে গেছে।", "does not exist, or the name has changed.")}`}
             action={<Link style={btn} href="/people">{L(lang, "মানুষ খুঁজুন", "Find people")}</Link>} />
         )}
         {profile && (
@@ -106,7 +105,7 @@ export default function PublicProfilePage({ username }: { username: string }) {
                     </div>
                   </div>
                 </div>
-                {paused && <p role="status" className="public-profile-paused">{L(lang, "এই ডাকবাক্স এখন বন্ধ আছে, নতুন চিঠি নেওয়া হচ্ছে না।", "This mailbox is paused and not accepting new letters right now.")}</p>}
+                {paused && <p role="status" className="public-profile-paused">{L(lang, "ডাকবাক্স বন্ধ।", "Mailbox paused.")}</p>}
                 <div className="public-profile-share">
                   <ShareSheet title={profileName} text={L(lang, "আমাকে বেনামী চিঠি লিখুন", "Write me an anonymous letter")} url={`${origin}/${profileUsername}`} lang={lang} cardText={L(lang, "আমাকে বেনামী চিঠি লিখুন", "Write me an anonymous letter")} theme="classic" username={profileUsername} bio={profile.bio} avatarUrl={profile.avatarUrl} avatarId={profile.avatarId} />
                 </div>
@@ -115,13 +114,11 @@ export default function PublicProfilePage({ username }: { username: string }) {
             <section className="public-profile-posts" aria-labelledby="public-posts-title">
               <div className="public-profile-posts-heading">
                 <div>
-                  <h2 id="public-posts-title">{L(lang, "পাবলিক চিঠি", "Public letters")}</h2>
-                  <p>{L(lang, "এই প্রোফাইল থেকে প্রকাশিত চিঠি", "Letters published from this profile")}</p>
-                </div>
+                  <h2 id="public-posts-title">{L(lang, "পাবলিক চিঠি", "Public letters")}</h2>                </div>
               </div>
               {publicLetters.length > 0
                 ? publicLetters.map((letter) => <PublicLetterCard key={String(letter.id)} letter={letter} lang={lang} />)
-                : <div className="public-profile-empty"><p>{L(lang, "এখনো কোনো পাবলিক চিঠি নেই।", "No public letters yet.")}</p>{!isOwn && <span>{L(lang, "এই মানুষকে একটি চিঠি লিখে শুরু করুন।", "Start by writing this person a letter.")}</span>}</div>}
+                : <div className="public-profile-empty"><p>{L(lang, "এখনো কোনো পাবলিক চিঠি নেই।", "No public letters yet.")}</p></div>}
             </section>
             {!isOwn && <p className="public-profile-register"><Link style={btnGhost} href="/register">{L(lang, "নিজের ডাকবাক্স খুলুন", "Get your own mailbox")}</Link></p>}
           </>

@@ -156,12 +156,11 @@ export default function MailboxPage() {
 
   return (
     <main style={wrap}>
-      <PageHead title={L(lang, "আমার ডাকবাক্স", "My mailbox")} subText={me ? (me.displayName || me.name || me.username || "") : undefined} />
+      <PageHead title={L(lang, "আমার ডাকবাক্স", "My mailbox")} />
       {state === "loading" && <Loading />}
       {state === "out" && (
         <div className="signed-out-prompt signed-out-mailbox">
           <Empty title={L(lang, "আপনার ডাকবাক্স দেখতে সাইন ইন করুন", "Sign in to see your mailbox")}
-            body={L(lang, "আপনার চিঠি, খসড়া আর শেয়ার করার লিংক আপনার অ্যাকাউন্টেই থাকে। সাইন ইন করলেই সব এখানে পাবেন।", "Your letters, drafts, and share link live in your account. Sign in and they will all be here.")}
             action={<span className="signed-out-actions" style={{ display: "inline-flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}><Link style={btn} href="/signin?next=%2Fmailbox">{L(lang, "সাইন ইন", "Sign in")}</Link><Link style={btnGhost} href="/register">{L(lang, "অ্যাকাউন্ট খুলুন", "Create account")}</Link></span>} />
         </div>
       )}
@@ -190,13 +189,7 @@ export default function MailboxPage() {
                 {unread > 0
                   ? L(lang, `${toBengaliNumerals(unread)}টি নতুন চিঠি আপনার জন্য অপেক্ষা করছে`, `${unread} new ${unread === 1 ? "letter is" : "letters are"} waiting for you`)
                   : L(lang, "এখন কোনো নতুন চিঠি নেই", "No new letters right now")}
-              </h2>
-              <p className="unread-hero-sub mailbox-hero-sub">
-                {unread > 0
-                  ? L(lang, "কেউ একজন আপনাকে কিছু বলতে চেয়েছে। পড়ে দেখুন।", "Someone wanted to tell you something. Go read it.")
-                  : L(lang, "আপনার লিংক শেয়ার করুন, পরের চিঠি এখানেই আসবে।", "Share your link and the next letter will land here.")}
-              </p>
-            </div>
+              </h2>            </div>
             {unread > 0 && (
               <button type="button" className="unread-hero-btn mailbox-hero-action" onClick={readThem}>
                 <MailOpen size={19} aria-hidden="true" />
@@ -238,7 +231,6 @@ export default function MailboxPage() {
               </section>
             ) : shown.length === 0 ? (
               <Empty title={tab === "inbox" ? L(lang, "এখনো কোনো চিঠি আসেনি", "No letters yet") : tab === "sent" ? L(lang, "এখনো কিছু পাঠাননি", "Nothing sent yet") : L(lang, "কোনো খসড়া নেই", "No drafts")}
-                body={query ? L(lang, "খোঁজের সঙ্গে মিলল না।", "Nothing matched your search.") : tab === "inbox" ? L(lang, "আপনার লিংক শেয়ার করুন, চিঠি এখানে আসবে।", "Share your link and letters will land here.") : undefined}
                 action={<Link style={btn} href="/compose">{L(lang, "চিঠি লিখুন", "Write a letter")}</Link>} />
             ) : (
               <>
@@ -257,9 +249,7 @@ export default function MailboxPage() {
           </div>
           <section className="postcard-card mailbox-postcard mailbox-share-block" style={{ ...card, marginTop: 24, marginBottom: 20, paddingTop: 28 }} aria-label={L(lang, "আপনার লিংক", "Your link")}>
             <span className="mailbox-postcard-stamp"><img src="/logo-header-128h.png" alt="Letter Share logo" width={54} height={54} style={{objectFit:"contain"}} /></span>
-            <h2 style={{ margin: "0 0 6px", fontSize: 18 }}>{L(lang, "আপনার চিঠির লিংক", "Your letter link")}</h2>
-            <p style={{ color: C.muted, margin: "0 0 12px", lineHeight: 1.6 }}>{L(lang, "এই লিংক শেয়ার করুন, যে কেউ বেনামী চিঠি পাঠাতে পারবে।", "Share this link and anyone can send you an anonymous letter.")}</p>
-            <code className="mailbox-link-url" style={{ display: "block", background: C.canvas, border: `1px solid ${C.border}`, borderRadius: 8, padding: "12px 14px", wordBreak: "normal", overflowWrap: "normal" }}>{myLinkParts.map((part, i) => <React.Fragment key={i}>{part}<wbr /></React.Fragment>)}</code>
+            <h2 style={{ margin: "0 0 6px", fontSize: 18 }}>{L(lang, "আপনার চিঠির লিংক", "Your letter link")}</h2>            <code className="mailbox-link-url" style={{ display: "block", background: C.canvas, border: `1px solid ${C.border}`, borderRadius: 8, padding: "12px 14px", wordBreak: "normal", overflowWrap: "normal" }}>{myLinkParts.map((part, i) => <React.Fragment key={i}>{part}<wbr /></React.Fragment>)}</code>
             <div className="link-actions">
               <button type="button" style={btn} onClick={copyLink}>
                 {copied ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
@@ -275,14 +265,6 @@ export default function MailboxPage() {
               </button>
               <Link style={btnGhost} href="/compose">{L(lang, "চিঠি লিখুন", "Write a letter")}</Link>
             </div>
-            <p className="link-hint">
-              {L(lang, "লিংকটি স্টোরিতে, বায়োতে বা গ্রুপ চ্যাটে দিন, চিঠি আসতে থাকবে।", "Put this link in your story, your bio, or a group chat and letters will keep coming.")}
-              <br />
-              {lang === "bn"
-                ? "Put this link in your story, your bio, or a group chat."
-                : "লিংকটি স্টোরিতে, বায়োতে বা গ্রুপ চ্যাটে দিন।"}
-            </p>
-
             <div className="story-steps">
               <button type="button" className="story-steps-toggle" aria-expanded={stepsOpen} onClick={() => setStepsOpen(!stepsOpen)}>
                 <span>{L(lang, "স্টোরিতে যোগ করুন", "Add it to your story")}</span>
@@ -295,7 +277,6 @@ export default function MailboxPage() {
                       <span className="step-number" aria-hidden="true">{i + 1}</span>
                       <p>
                         {L(lang, s.bn, s.en)}
-                        <span className="muted">{lang === "bn" ? s.en : s.bn}</span>
                       </p>
                     </li>
                   ))}
@@ -306,7 +287,7 @@ export default function MailboxPage() {
             <div style={{ marginTop: 16 }}>
               <div id="mailbox-share-sheet"><ShareSheet title={me.displayName || `@${me.username}`} text={L(lang, "আমাকে বেনামী চিঠি লিখুন", "Write me an anonymous letter")} url={myLink} lang={lang} cardText={L(lang, "আমাকে বেনামী চিঠি লিখুন", "Write me an anonymous letter")} theme="classic" actionsRef={shareActions} username={me.username} bio={me.bio} avatarUrl={me.avatarUrl} avatarId={me.avatarId} /></div>
             </div>
-            <Toggle checked={paused} onChange={togglePause} labelText={L(lang, "লিংক বন্ধ রাখুন (pause)", "Pause my link")} hint={L(lang, "বন্ধ থাকলে নতুন চিঠি আসবে না।", "While paused, no new letters can arrive.")} />
+            <Toggle checked={paused} onChange={togglePause} labelText={L(lang, "লিংক বন্ধ রাখুন (pause)", "Pause my link")} />
             {notice && <p aria-hidden="true" className="mailbox-notice mailbox-notice-share" style={{ color: C.secondary, fontWeight: 600 }}>{notice}</p>}
           </section>
 

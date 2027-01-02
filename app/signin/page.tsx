@@ -109,11 +109,7 @@ function SignInForm() {
 
   return (
     <AuthShell title={L(lang, titles[mode][0], titles[mode][1])}
-      subtitle={mode === "password"
-        ? L(lang, "আপনার ডাকবাক্স আপনার জন্য অপেক্ষা করছে।", "Your mailbox is waiting for you.")
-        : mode === "link"
-          ? L(lang, "পাসওয়ার্ড ছাড়াই। আমরা ইমেইলে একটি সাইন ইন লিংক পাঠাব, সেটিতে একবার চাপ দিলেই ঢুকতে পারবেন।", "No password needed. We email you a sign-in link; one tap and you are in.")
-          : L(lang, "আপনার ইমেইল দিন। আমরা পাসওয়ার্ড বদলানোর একটি চিঠি পাঠাব।", "Enter your email and we will send a letter to reset your password.")}>
+      >
       <FirebaseSetupNotice />
       <div className="stable-message-slot">{error && <ErrorBox message={error} />}</div>
       {notice && <p role="status" style={{ color: C.secondary, fontWeight: 600, lineHeight: 1.6 }}>{notice}</p>}

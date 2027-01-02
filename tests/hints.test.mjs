@@ -302,6 +302,7 @@ test("browser signals: platform, opened-from, battery, screen, writing sanitized
   assert.equal(openedFrom("Mozilla Instagram 300", null), "instagram");
   assert.equal(openedFrom("Mozilla Chrome", "https://www.facebook.com/"), "facebook");
   assert.equal(openedFrom("Mozilla Chrome", null), "browser");
+  // Karn WhatsApp in-app browser + every Meta/social app, UA and referrer.
   const samples = [
     ["Mozilla/5.0 (Linux; Android 13) Chrome/120 Mobile Safari/537.36 WhatsApp/2.24.1.78", null, "whatsapp"],
     ["Mozilla/5.0 (iPhone) AppleWebKit WhatsApp/24.1", null, "whatsapp"],

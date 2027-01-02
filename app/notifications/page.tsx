@@ -112,13 +112,11 @@ export default function NotificationsPage() {
 
   return (
     <main style={{ ...wrap, maxWidth: 820 }}>
-      <PageHead title={L(lang, "খবর", "Notifications")}
-        subText={unreadCount ? `${unreadCount.toLocaleString(lang === "bn" ? "bn-BD" : "en-GB")} ${L(lang, "টি না পড়া খবর আছে।", "unread notification(s).")}` : undefined} />
+      <PageHead title={L(lang, "খবর", "Notifications")} />
       {state === "loading" && <Loading />}
       {state === "out" && (
         <div className="signed-out-prompt signed-out-notifications">
           <Empty title={L(lang, "খবর দেখতে সাইন ইন করুন", "Sign in to see your notifications")}
-            body={L(lang, "নতুন চিঠি, উত্তর আর মন্তব্যের খবর আপনার অ্যাকাউন্টেই আসে। সাইন ইন করলেই সব এখানে পাবেন।", "News about new letters, replies, and comments goes to your account. Sign in and it will all be here.")}
             action={<span className="signed-out-actions" style={{ display: "inline-flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}><Link style={btn} href="/signin?next=%2Fnotifications">{L(lang, "সাইন ইন", "Sign in")}</Link><Link style={btnGhost} href="/register">{L(lang, "অ্যাকাউন্ট খুলুন", "Create account")}</Link></span>} />
         </div>
       )}
@@ -147,7 +145,6 @@ export default function NotificationsPage() {
               title={filter === "unread" ? L(lang, "না পড়া খবর নেই", "No unread notifications")
                 : filter === "read" ? L(lang, "পড়া খবর নেই", "No read notifications yet")
                 : L(lang, "কোনো খবর নেই", "Nothing here yet")}
-              body={L(lang, "নতুন চিঠি বা উত্তর এলে এখানে দেখা যাবে।", "New letters and replies will show up here.")}
               action={<Link style={btn} href="/mailbox">{L(lang, "ডাকবাক্স", "Mailbox")}</Link>} />
           ) : items.map((n, i) => {
             const unread = isUnread(n);
