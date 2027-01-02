@@ -28,7 +28,7 @@ function PublicLetterCard({ letter, lang }: { letter: AnyRec; lang: string }) {
           lang={lang as "bn" | "en"}
           compact
           subject={letter.subject || L(lang, "একটি চিঠি", "A letter")}
-          body={letter.body || ""}
+          body={letter.body || ""} signOff={letter.signOff}
           stampId={letter.stampId}
         />
       </Link>

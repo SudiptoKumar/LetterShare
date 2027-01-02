@@ -10,6 +10,7 @@ type LetterPaperProps = {
   body?: string;
   /** Shown as sign-off only when provided. Never invent a sender. */
   senderName?: string;
+  signOff?: string | null;
   lang?: Lang;
   dateLabel?: string;
   /** Compact preview size (template collection, cards). */
@@ -204,6 +205,7 @@ export function LetterPaper({
   subject,
   body,
   senderName,
+  signOff,
   lang = "bn",
   dateLabel,
   compact = false,
@@ -280,7 +282,9 @@ export function LetterPaper({
 
       {children}
 
-      {senderName ? (
+      {signOff ? (
+        <p className={`letter-signoff ${fontClass}`} style={{ whiteSpace: "pre-line" }}>{signOff}</p>
+      ) : senderName ? (
         <p className={`letter-signoff ${fontClass}`}>
           {lang === "bn" ? "ভালোবাসায়," : "With love,"}
           <br />

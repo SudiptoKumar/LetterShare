@@ -141,7 +141,7 @@ function FeedCard({ letter, lang, signedIn, meUsername }: { letter: AnyRec; lang
 
       <Link href={`/letters/${letter.id}`} className="feed-letter-link" aria-label={letter.subject || "Letter"}>
         <LetterPaper theme={letter.theme || "classic"} lang={lang as "bn" | "en"} compact
-          subject={letter.subject} body={letter.body} stampId={letter.stampId} />
+          subject={letter.subject} body={letter.body} signOff={letter.signOff} stampId={letter.stampId} />
       </Link>
 
       <div className="feed-summary" aria-label={L(lang, "চিঠির হিসাব", "Letter activity")}>

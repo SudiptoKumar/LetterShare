@@ -223,7 +223,7 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
             </div>
             <LetterPaper theme={themeFromApi(letter.theme) as any}
               subject={replayFrame && hasSubjectReplay ? replayFrame.subject : (letter.subject || letter.title || "")}
-              body={replayFrame ? replayFrame.body : (letter.body || "")}
+              body={replayFrame ? replayFrame.body : (letter.body || "")} signOff={letter.signOff}
               senderName={anonymous ? L(lang, "বেনামী", "Anonymous") : senderLabel(letter, lang)} lang={lang}
               replayCaret={replayFrame ? { field: replayFrame.field, pos: replayFrame.caret } : null} stampId={letter.stampId} />
 

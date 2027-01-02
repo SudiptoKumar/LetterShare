@@ -91,6 +91,7 @@ export interface Letter {
   subject: string;
   /** Plain text only. HTML is stripped on write. */
   body: string;
+  signOff?: string | null;
   theme: LetterTheme;
   /** Handwriting font chosen in the composer; persisted end to end. */
   fontId?: LetterFontId;
@@ -252,6 +253,7 @@ export interface Draft {
   visibility: Visibility;
   subject: string;
   body: string;
+  signOff?: string | null;
   theme: LetterTheme;
   fontId?: LetterFontId;
   identity: Identity;
