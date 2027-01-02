@@ -91,7 +91,7 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
   const params = useSearchParams();
   const { me, state } = useMe();
   const [to, setTo] = useState(params.get("to") || initialTo);
-  const [isPublic, setIsPublic] = useState(params.get("public") === "1");
+  const [publicChoice, setPublicChoice] = useState(params.get("public") === "1");
   const [subject, setSubject] = useState("");
   const [salutation, setSalutation] = useState<string>(lang === "en" ? SALUTATIONS[0][1] : SALUTATIONS[0][0]);
   const [customSalutation, setCustomSalutation] = useState(false);
@@ -122,6 +122,9 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
   const sendRequestIdRef = useRef<string | null>(null);
   const [draftReady, setDraftReady] = useState(false);
   const owner = state === "in" && me ? `user:${me.id || me.username}` : state === "out" ? "guest" : null;
+  // Guests write private letters only: no Private/Public/Draft clutter.
+  const signedIn = state === "in" && !!me;
+  const isPublic = signedIn && publicChoice;
   const draftKey = owner ? draftKeyFor(owner) : null;
   const theme = getTheme(themeId);
   const selectedIds = useMemo(
@@ -154,7 +157,7 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
           if (typeof d.signOff === "string" && d.signOff) setSignOff(d.signOff);
           prevBodyRef.current = d.body || ""; prevSubjectRef.current = d.subject || "";
           if (!params.get("to") && d.to) setTo(d.to);
-          if (typeof d.isPublic === "boolean" && params.get("public") === null) setIsPublic(d.isPublic);
+          if (typeof d.isPublic === "boolean" && params.get("public") === null) setPublicChoice(d.isPublic);
           if (d.theme) setThemeId(getTheme(d.theme).id);
           if (typeof d.stampId === "string" && d.stampId !== "random") setStampId(d.stampId);
           eventsRef.current = Array.isArray(d.replayEvents) ? d.replayEvents : [];
@@ -277,7 +280,7 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
 
   async function send(e: React.FormEvent) {
     e.preventDefault(); setError("");
-    if (!isPublic && !to.trim()) { setError(L(lang, "কার কাছে পাঠাবেন, তার ব্যবহারকারীর নাম লিখুন অথবা পাবলিক করুন।", "Enter the recipient username, or make it a public letter.")); return; }
+    if (!isPublic && !to.trim()) { setError(signedIn ? L(lang, "কার কাছে পাঠাবেন, তার ব্যবহারকারীর নাম লিখুন অথবা পাবলিক করুন।", "Enter the recipient username, or make it a public letter.") : L(lang, "কার কাছে পাঠাবেন, তার ব্যবহারকারীর নাম লিখুন।", "Enter the recipient username.")); return; }
     if (!body.trim()) { setError(L(lang, "চিঠির লেখা খালি রাখা যাবে না।", "The letter body cannot be empty.")); return; }
     setBusy(true);
     let deviceModel: string | null = null;
@@ -377,8 +380,6 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
     );
   }
 
-  const recipientInitial = (to.replace(/^@/, "").trim()[0] || "ক").toUpperCase();
-
   return (
     <main className="compose-b">
       <form id="compose-b-form" onSubmit={send} className="compose-b-form">
@@ -389,33 +390,38 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
               {L(lang, "ফিরুন", "Back")}
             </Link>
             <div className="compose-b-recipient">
-              <i aria-hidden="true">{isPublic ? <PostBoxMenuIcon size={22} /> : recipientInitial}</i>
               {isPublic ? (
-                <span>{L(lang, "পাবলিক চিঠি", "Public letter")}</span>
+                <>
+                  <i aria-hidden="true"><PostBoxMenuIcon size={22} /></i>
+                  <span>{L(lang, "পাবলিক চিঠি", "Public letter")}</span>
+                </>
               ) : (
-                <input id="to" value={to} onChange={(e) => setTo(e.target.value)}
-                  placeholder="@username" autoComplete="off"
-                  aria-label={L(lang, "কার কাছে (ব্যবহারকারীর নাম)", "To (username)")} />
+                <>
+                  <span className="compose-b-at" aria-hidden="true">@</span>
+                  <input id="to" value={to.replace(/^@+/, "")} onChange={(e) => setTo(e.target.value.replace(/^@+/, ""))}
+                    placeholder="username" autoComplete="off"
+                    aria-label={L(lang, "কার কাছে (ব্যবহারকারীর নাম)", "To (username)")} />
+                </>
               )}
             </div>
             <span className="compose-b-themename">{lang === "bn" ? theme.nameBn : theme.nameEn}</span>
           </div>
-          <div className="compose-b-moderow" role="group" aria-label={L(lang, "চিঠির ধরন", "Letter type")}>
+          {signedIn ? (<div className="compose-b-moderow" role="group" aria-label={L(lang, "চিঠির ধরন", "Letter type")}>
             <button type="button" className={`compose-b-iconbtn compose-b-iconbtn-light${!isPublic ? " is-on" : ""}`}
-              aria-pressed={!isPublic} onClick={() => setIsPublic(false)}>
+              aria-pressed={!isPublic} onClick={() => setPublicChoice(false)}>
               <Icon><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></Icon>
               {L(lang, "ব্যক্তিগত", "Private")}
             </button>
             <button type="button" className={`compose-b-iconbtn compose-b-iconbtn-light${isPublic ? " is-on" : ""}`}
-              aria-pressed={isPublic} onClick={() => setIsPublic(true)}>
+              aria-pressed={isPublic} onClick={() => setPublicChoice(true)}>
               <Icon><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z" /></Icon>
               {L(lang, "পাবলিক", "Public")}
             </button>
-            {state === "in" && me ? (<button type="button" className="compose-b-iconbtn compose-b-iconbtn-light" disabled={busy} onClick={saveDraft}>
+            <button type="button" className="compose-b-iconbtn compose-b-iconbtn-light" disabled={busy} onClick={saveDraft}>
               <Icon><path d="M6 3h12v18l-6-4-6 4Z" /></Icon>
               {L(lang, "খসড়া", "Draft")}
-            </button>) : null}
-          </div>
+            </button>
+          </div>) : null}
         </header>
 
 

@@ -3422,8 +3422,9 @@ body{background-image:url("/doodle-wallpaper.svg");background-size:420px 420px;b
 .compose-b-iconbtn-light.is-on{background:#fff8e9;color:#8f1b24;border-color:#fff8e9}
 .compose-b-recipient{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;flex:1;min-width:0}
 .compose-b-recipient i{width:36px;height:36px;border-radius:50%;background:#fff8e9;color:#a5232c;display:grid;place-items:center;font-style:normal;font-weight:800;flex:0 0 auto}
-.compose-b-recipient input{flex:1;min-width:0;border:0;background:transparent;color:#fff8e9;font:inherit;font-weight:800;outline:0}
+.compose-b-recipient input{flex:1;min-width:0;border:0;padding:0;background:transparent;color:#fff8e9;font:inherit;font-weight:800;outline:0}
 .compose-b-recipient input::placeholder{color:rgba(255,248,233,.65)}
+.compose-b-at{color:#fff8e9;font-weight:800;margin-right:-8px;flex:0 0 auto}
 .compose-b-themename{font-family:"Noto Serif Bengali",serif;font-weight:800;font-size:17px;color:#f6cf8f;white-space:nowrap}
 .compose-b-moderow{position:relative;display:flex;gap:7px;margin-top:10px;flex-wrap:nowrap}
 .compose-b-stamp{position:absolute;top:14px;right:16px;z-index:3;display:flex;gap:4px;border:2px dashed #d9a05b;background:#fff;padding:4px;border-radius:7px;transform:rotate(3deg);box-shadow:0 10px 22px rgba(0,0,0,.3);cursor:pointer;transition:transform .15s}
