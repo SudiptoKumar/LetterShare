@@ -141,7 +141,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 className={href === "/compose" ? "nav-write-link" : undefined}
                 aria-current={isCurrent(pathname, href) ? "page" : undefined}
               >
-                {href === "/compose" && <Icon size={30} aria-hidden="true" />}
+                {href === "/compose" && <Icon size={32} aria-hidden="true" />}
                 {t(key)}
               </Link>
             ))}
@@ -199,7 +199,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 aria-current={isCurrent(pathname, href) ? "page" : undefined}
               >
                 <span className="mobile-menu-icon" aria-hidden="true">
-                  <Icon size={href === "/compose" ? 30 : 22} />
+                  <Icon size={href === "/compose" ? 28 : 22} />
                 </span>
                 <span>{t(key)}</span>
               </Link>

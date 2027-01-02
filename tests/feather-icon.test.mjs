@@ -7,18 +7,17 @@ const shell = readFileSync(new URL("../components/AppShell.tsx", import.meta.url
 const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
 const home = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
 
-test("feather designs 2 primary and 4 secondary, cropped and brightened", () => {
-  assert.match(icon, /quill-ornate-scroll/);
+test("feather Option 3 original thin: design 4 Write, design 2 menu, fill only", () => {
   assert.match(icon, /quill-outline/);
-  assert.match(icon, /viewBox=\{secondary \? "112 4 276 492" : "88 0 324 500"\}/);
-  assert.match(icon, /fill="var\(--feather-fill, currentColor\)"/);
+  assert.match(icon, /quill-ornate-scroll/);
+  assert.match(icon, /const d = secondary \? PRIMARY_PATH : SECONDARY_PATH/);
+  assert.match(icon, /viewBox=\{secondary \? "88 0 324 500" : "112 4 276 492"\}/);
+  assert.match(icon, /fill="currentColor"/);
   assert.match(icon, /fillRule="evenodd"/);
-  assert.match(icon, /--feather-halo/);
-  assert.match(icon, /--feather-edge/);
-  assert.match(icon, /strokeWidth=\{secondary \? 20 : 22\}/);
+  assert.doesNotMatch(icon, /stroke=|--feather-halo|--feather-edge|drop-shadow/);
   assert.doesNotMatch(icon, /M20\.4 3\.6/);
   assert.match(shell, /SecondaryFeatherIcon/);
-  assert.match(home, /<FeatherIcon size=\{38\} \/>/);
-  assert.match(css, /--feather-halo:#f0b84a/);
-  assert.match(css, /\.bottom-nav a\.nav-write svg\.feather-icon\{padding:2px/);
+  assert.match(home, /<FeatherIcon size=\{32\} \/>/);
+  assert.doesNotMatch(css, /--feather-halo|--feather-edge|#f0b84a/);
+  assert.match(css, /\.bottom-nav a\.nav-write svg\.feather-icon\{padding:11px\}/);
 });

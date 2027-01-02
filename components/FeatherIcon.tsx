@@ -7,29 +7,25 @@ const SECONDARY_PATH =
 
 /**
  * Karn supplied feather designs from his SVG pack.
- * Primary (design 2, quill-ornate-scroll): Write buttons and nav write.
- * Secondary (design 4, quill-outline): menu write and quieter places.
- * Exact supplied paths, cropped to their real bounds so the tall artwork
- * uses the full icon height on phone. Layered strokes of the same path
- * make the fine detail brighter: gold halo and dark edge on red buttons,
- * dark red edge on light, cream-white fill from currentColor.
+ * Option 3 original thin: design 4 (quill-outline) for Write,
+ * design 2 (quill-ornate-scroll) for menu. Exact supplied paths,
+ * fill only, no stroke, halo, edge or shadow. Cream on red and
+ * red on light come from currentColor.
  */
-export function FeatherIcon({ size = 30, className, variant = "primary" }: FeatherIconProps) {
+export function FeatherIcon({ size = 32, className, variant = "primary" }: FeatherIconProps) {
   const secondary = variant === "secondary";
-  const d = secondary ? SECONDARY_PATH : PRIMARY_PATH;
+  const d = secondary ? PRIMARY_PATH : SECONDARY_PATH;
   return (
     <svg
       className={`feather-icon ${secondary ? "feather-secondary" : "feather-primary"}${className ? ` ${className}` : ""}`}
-      width={Math.round(size * (secondary ? 0.56 : 0.65))}
+      width={Math.round(size * (secondary ? 0.65 : 0.56))}
       height={size}
-      viewBox={secondary ? "112 4 276 492" : "88 0 324 500"}
-      fill="var(--feather-fill, currentColor)"
+      viewBox={secondary ? "88 0 324 500" : "112 4 276 492"}
+      fill="currentColor"
       aria-hidden="true"
       focusable="false"
     >
-      <path d={d} fillRule="evenodd" stroke="var(--feather-halo, #7a2d1d)" strokeWidth={secondary ? 20 : 22} strokeLinejoin="round" />
-      <path d={d} fillRule="evenodd" stroke="var(--feather-edge, #3d140f)" strokeWidth={secondary ? 12 : 13} strokeLinejoin="round" />
-      <path d={d} fillRule="evenodd" stroke="currentColor" strokeWidth={secondary ? 6 : 7} strokeLinejoin="round" />
+      <path d={d} fillRule="evenodd" />
     </svg>
   );
 }

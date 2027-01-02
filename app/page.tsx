@@ -25,7 +25,7 @@ export default function HomePage() {
         </div>
         <div className="hero-ctas">
           <Link href="/compose" className="btn btn-primary">
-            <FeatherIcon size={38} />{t("home.ctaWrite")}
+            <FeatherIcon size={32} />{t("home.ctaWrite")}
           </Link>
           <Link href="/mailbox" className="btn btn-parchment">
             <Mailbox size={19} aria-hidden="true" />{t("home.ctaMailbox")}
