@@ -62,9 +62,9 @@ test("homepage stamp sheet: long vertical stamps only, no stamp count", () => {
 
   assert.match(css, /\.stamp-marquee-item\{[^}]*width:64px;height:88px/);
   assert.match(css, /\.stamp-marquee-item img\{width:54px;height:76px;object-fit:contain\}/);
-  assert.doesNotMatch(i18n, /১,৬৯৫টি আসল একক ডাকটিকিট|1,695 real single stamps/);
-  assert.match(i18n, /আসল একক ডাকটিকিট।/);
-  assert.match(i18n, /Real single stamps\./);
+  assert.doesNotMatch(i18n, /১,৬৯৫টি|1,695|না বাছলে এলোমেলো একটি বসবে/);
+  assert.match(i18n, /প্রতিটি চিঠির সঙ্গে থাকুক একটি সুন্দর ডাকটিকিট।/);
+  assert.match(i18n, /May every letter carry a beautiful stamp\./);
 });
 
 test("footer ends at bottom nav with no empty doodle tail", () => {

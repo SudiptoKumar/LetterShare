@@ -111,8 +111,8 @@ export const DICTIONARY: Record<string, Entry> = {
   },
   "home.stampsTitle": { bn: "ডাকটিকিটের পাতা", en: "The stamp sheet" },
   "home.stampsBody": {
-    bn: "আসল একক ডাকটিকিট। চিঠি পাঠানোর সময় পছন্দেরটি বেছে নিন, না বাছলে এলোমেলো একটি বসবে।",
-    en: "Real single stamps. Choose one when you send a letter, or a random one is added for you.",
+    bn: "প্রতিটি চিঠির সঙ্গে থাকুক একটি সুন্দর ডাকটিকিট।",
+    en: "May every letter carry a beautiful stamp.",
   },
   "home.stampsAll": { bn: "সব ডাকটিকিট দেখুন", en: "See all stamps" },
   "home.templateSample": {
