@@ -279,9 +279,7 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
               {!letter.isMine && letter.visibility === "private" ? <HintCard letterId={letter.id} allowHints={letter.allowHints} /> : null}
               {shareOpen && <ShareSheet title={letter.subject || L(lang, "একটি চিঠি", "A letter")} text={L(lang, "Letter Share-এ একটি চিঠি", "A letter on Letter Share")}
                 url={letter.shareToken ? `${origin}/share/${letter.shareToken}` : `${origin}/letters/${id}`} lang={lang}
-                cardText={String(letter.body || "").slice(0, 240)} theme={themeFromApi(letter.theme) as any} stampId={letter.stampId} onShared={recordShare} />}
-              {anonymous && <p style={{ color: C.muted, fontSize: 13 }}>{L(lang, "স্টোরি কার্ডে প্রেরকের পরিচয় থাকবে না।", "The story card never includes the sender's identity.")}</p>}
-            </div>
+                cardText={String(letter.body || "").slice(0, 240)} theme={themeFromApi(letter.theme) as any} stampId={letter.stampId} onShared={recordShare} />}            </div>
 
             {replies.length > 0 && (
               <section style={{ marginTop: 22 }}>
@@ -302,9 +300,7 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
             )}
             {(letter.replyAllowed !== false) && !isPublic && (
               <form onSubmit={onReply} style={{ ...card, marginTop: 22 }}>
-                <h2 style={{ margin: "0 0 4px", fontSize: 19 }}>{L(lang, "উত্তর দিন", "Reply")}</h2>
-                <p style={{ color: C.muted, margin: "0 0 8px", lineHeight: 1.6 }}>{L(lang, "উত্তরেও আপনি বেনামী থাকতে পারেন।", "You can stay anonymous in your reply too.")}</p>
-                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                <h2 style={{ margin: "0 0 4px", fontSize: 19 }}>{L(lang, "উত্তর দিন", "Reply")}</h2>                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                   <button type="button" style={chip(replyIdentity === "anonymous")} aria-pressed={replyIdentity === "anonymous"} onClick={() => setReplyIdentity("anonymous")}>{L(lang, "বেনামী", "Anonymous")}</button>
                   <button type="button" style={chip(replyIdentity === "visible")} aria-pressed={replyIdentity === "visible"} onClick={() => setReplyIdentity("visible")}>{L(lang, "নাম দেখিয়ে", "Show my name")}</button>
                 </div>

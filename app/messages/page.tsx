@@ -59,12 +59,11 @@ function MessagesInner() {
 
   return (
     <main style={{ ...wrap, maxWidth: 920 }}>
-      <PageHead title={L(lang, "বার্তা", "Messages")} subText={L(lang, "সাইন ইন করা মানুষদের মধ্যে সরাসরি কথা।", "Direct messages between signed-in people.")} />
+      <PageHead title={L(lang, "বার্তা", "Messages")} />
       {state === "loading" && <Loading />}
       {state === "out" && (
         <div className="signed-out-prompt signed-out-messages">
           <Empty title={L(lang, "বার্তা দেখতে সাইন ইন করুন", "Sign in to see your messages")}
-            body={L(lang, "সরাসরি বার্তা শুধু সাইন ইন করা মানুষদের মধ্যে হয়। সাইন ইন করলেই আপনার কথোপকথন এখানে পাবেন।", "Direct messages are only between signed-in people. Sign in and your conversations will be here.")}
             action={<span className="signed-out-actions" style={{ display: "inline-flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}><Link style={btn} href="/signin?next=%2Fmessages">{L(lang, "সাইন ইন", "Sign in")}</Link><Link style={btnGhost} href="/register">{L(lang, "অ্যাকাউন্ট খুলুন", "Create account")}</Link></span>} />
         </div>
       )}
@@ -81,7 +80,7 @@ function MessagesInner() {
             <div style={{ marginTop: 14 }}>
               {loading && partners.length === 0 ? <Loading /> : partners.length === 0 ? (
                 <div className="messages-empty-state">
-                  <p style={{ color: C.muted, lineHeight: 1.7 }}>{L(lang, "এখনো কোনো কথোপকথন নেই। উপরে নাম লিখে শুরু করুন, অথবা", "No conversations yet. Enter a username above, or")} <Link href="/people" style={{ color: C.primary, fontWeight: 700 }}>{L(lang, "মানুষ খুঁজুন", "find people")}</Link>.</p>
+                  <p style={{ color: C.muted, lineHeight: 1.7 }}>{L(lang, "কথোপকথন নেই।", "No conversations.")} <Link href="/people" style={{ color: C.primary, fontWeight: 700 }}>{L(lang, "মানুষ খুঁজুন", "Find people")}</Link></p>
                 </div>
               ) : partners.map((p) => (
                 <button key={String(p.username || p.id)} type="button" onClick={() => setWithUser(p.username || "")}
@@ -99,14 +98,14 @@ function MessagesInner() {
           {showThreadPanel && (
           <section className="messages-thread-panel" style={card} aria-label={L(lang, "কথোপকথন", "Conversation")}>
             {!withUser.trim() ? (
-              <Empty title={L(lang, "একটি কথোপকথন বেছে নিন", "Choose a conversation")} body={L(lang, "কাউকে বেছে নিন বা উপরে নাম লিখুন।", "Pick a conversation or type a username above.")} />
+              <Empty title={L(lang, "একটি কথোপকথন বেছে নিন", "Choose a conversation")} />
             ) : (
               <>
                 <h2 style={{ margin: "0 0 14px", fontSize: 19 }}>@{withUser.replace(/^@/, "")}</h2>
                 {error && <ErrorBox message={error} onRetry={load} />}
                 <div style={{ display: "flex", flexDirection: "column", gap: 10, maxHeight: 460, overflowY: "auto", paddingRight: 4 }}>
                   {loading ? <Loading /> : thread.length === 0 ? (
-                    <p style={{ color: C.muted, lineHeight: 1.7 }}>{L(lang, "এখনো কোনো বার্তা নেই। প্রথম বার্তাটি পাঠান।", "No messages yet. Send the first one.")}</p>
+                    <p style={{ color: C.muted, lineHeight: 1.7 }}>{L(lang, "বার্তা নেই।", "No messages.")}</p>
                   ) : thread.map((m, i) => {
                     const mine = m.isMine ?? m.mine ?? (m.fromUsername === me?.username);
                     return (

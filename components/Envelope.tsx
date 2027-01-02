@@ -16,8 +16,6 @@ type EnvelopeProps = {
   recipientName?: string;
   defaultOpen?: boolean;
   onToggle?: (open: boolean) => void;
-  /** Hide the hint line under the envelope. */
-  hideHint?: boolean;
 };
 
 /**
@@ -32,7 +30,6 @@ export function Envelope({
   recipientName,
   defaultOpen = false,
   onToggle,
-  hideHint = false,
 }: EnvelopeProps) {
   const { lang: contextLang, t } = useLang();
   const lang = langProp ?? contextLang;
@@ -134,14 +131,7 @@ export function Envelope({
             {recipientName}
           </span>
         ) : null}
-      </button>
-
-      {!hideHint ? (
-        <p className="envelope-hint" aria-live="polite">
-          {open ? t("home.envelopeCloseHint") : t("home.envelopeHint")}
-        </p>
-      ) : null}
-    </div>
+      </button>    </div>
   );
 }
 

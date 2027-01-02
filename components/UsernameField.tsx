@@ -8,7 +8,7 @@ import { CheckCircle2, LoaderCircle, XCircle } from "lucide-react";
 
 export type UsernameState = "idle" | "checking" | "available" | "taken" | "invalid" | "error" | "current" | "cooldown";
 
-export function UsernameField({ id, value, onChange, currentUsername, usernameChangedAt, lang, disabled, onState, required, idleHint }: {
+export function UsernameField({ id, value, onChange, currentUsername, usernameChangedAt, lang, disabled, onState, required }: {
   id: string;
   value: string;
   onChange: (v: string) => void;
@@ -18,7 +18,6 @@ export function UsernameField({ id, value, onChange, currentUsername, usernameCh
   disabled?: boolean;
   onState?: (state: UsernameState) => void;
   required?: boolean;
-  idleHint?: string;
 }) {
   const [state, setState] = useState<UsernameState>("idle");
   const [msg, setMsg] = useState("");
@@ -90,7 +89,7 @@ export function UsernameField({ id, value, onChange, currentUsername, usernameCh
           {state === "checking" && <LoaderCircle size={17} aria-hidden="true" className="username-spin" />}
           {(state === "available" || state === "current") && <CheckCircle2 size={17} aria-hidden="true" />}
           {(state === "taken" || state === "invalid" || state === "error" || state === "cooldown") && <XCircle size={17} aria-hidden="true" />}
-          <span>{state === "idle" ? (idleHint || L(lang, "নাম বদলালে পুরোনো লিংক নতুন লিংকে পাঠাবে।", "Old link will redirect to the new one.")) : msg}</span>
+          <span>{state === "idle" ? "" : msg}</span>
         </span>
         {suggestions.length > 0 && (
           <span style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 6 }}>

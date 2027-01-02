@@ -209,14 +209,14 @@ export default function ProfilePage() {
           {editing && (
             <form onSubmit={save} style={card} className="profile-edit-panel">
               <div className="profile-edit-heading">
-                <div><h2>{L(lang, "প্রোফাইল সম্পাদনা", "Edit profile")}</h2><p>{L(lang, "আপনার পরিচয় ও অ্যাভাটার এক জায়গা থেকে সাজান।", "Update your identity and avatar in one place.")}</p></div>
+                <div><h2>{L(lang, "প্রোফাইল সম্পাদনা", "Edit profile")}</h2></div>
                 <button type="button" className="icon-btn" onClick={cancelEdit} aria-label={L(lang, "বন্ধ করুন", "Close")}><X size={20} aria-hidden="true" /></button>
               </div>
               {error && <ErrorBox message={error} />}
               {notice && <p role="status" className="profile-notice">{notice}</p>}
               <div className="profile-edit-avatar">
                 <AvatarDisplay avatarUrl={avatarPreview || avatarUrl} avatarId={avatarId} name={shownName} size={72} />
-                <div><strong>{L(lang, "প্রোফাইল ছবি", "Avatar")}</strong><p>{L(lang, "আইকন বাছুন, অথবা নিজের ছবি দিন।", "Choose an icon, or upload your own picture.")}</p></div>
+                <div><strong>{L(lang, "প্রোফাইল ছবি", "Avatar")}</strong></div>
               </div>
               <AvatarPicker value={avatarUrl || avatarPreview ? null : avatarId} onPick={pickPreset} lang={lang} busy={avatarBusy} />
               <label style={label} htmlFor="avatar">{L(lang, "নিজের ছবি দিন (PNG/JPG/WebP)", "Upload your own picture (PNG/JPG/WebP)")}</label>

@@ -55,7 +55,6 @@ export default function DirectLetterPage({ params }: { params: Promise<{ usernam
     return (
       <main style={narrow}>
         <Empty title={L(lang, "এই নামটি সংরক্ষিত", "This name is reserved")}
-          body={L(lang, "এটি Letter Share-এর নিজের পাতার নাম, কারো ডাকবাক্স নয়।", "This is one of Letter Share's own page names, not a person's mailbox.")}
           action={<Link style={btn} href="/people">{L(lang, "মানুষ খুঁজুন", "Find people")}</Link>} />
       </main>
     );
@@ -85,9 +84,6 @@ export default function DirectLetterPage({ params }: { params: Promise<{ usernam
         <div role="alert">
           <Empty
             title={L(lang, `@${username} নামে কোনো ডাকবাক্স নেই`, `No mailbox called @${username}`)}
-            body={L(lang,
-              "এই ব্যবহারকারীর নামে Letter Share-এ কেউ নেই, তাই এখানে চিঠি পাঠানো যাবে না। লিংকটির বানান দেখে নিন, অথবা মানুষ খুঁজে সঠিক নামটি বেছে নিন।",
-              "Nobody on Letter Share has this username, so a letter cannot be sent here. Check the spelling of the link, or find the right person first.")}
             action={(
               <span className="direct-letter-missing-actions" style={{ display: "inline-flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
                 <Link style={btn} href="/people">{L(lang, "মানুষ খুঁজুন", "Find people")}</Link>

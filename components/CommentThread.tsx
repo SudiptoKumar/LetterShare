@@ -112,7 +112,7 @@ export default function CommentThread({ comments, setComments, signedIn, lang, p
   return (
     <div>
       {ordered.length === 0
-        ? <p style={{ color: "var(--muted)" }}>{L(lang, "এখনো কোনো মন্তব্য নেই। প্রথমটি লিখুন।", "No comments yet. Write the first.")}</p>
+        ? <p style={{ color: "var(--muted)" }}>{L(lang, "মন্তব্য নেই।", "No comments.")}</p>
         : ordered.map(({ c, depth }) => (
           <div key={String(c.id)} className="feed-comment" style={{ marginLeft: Math.min(depth, 2) * 24 }}>
             <AvatarDisplay avatarUrl={c.author?.avatarUrl} avatarId={c.author?.avatarId}

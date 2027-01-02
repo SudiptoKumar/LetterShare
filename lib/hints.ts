@@ -199,22 +199,22 @@ export function phonePlatform(userAgent: string | null | undefined): PhonePlatfo
 export function openedFrom(userAgent: string | null | undefined, referrer: string | null | undefined): OpenedFrom {
   const ua = (userAgent ?? "").toLowerCase();
   const ref = (referrer ?? "").toLowerCase();
-  // In-app tokens first; Messenger/Threads before Facebook/Instagram
-  // because their UAs also carry FBAN/Instagram markers. WhatsApp appends
-  // WhatsApp/<ver> (older WA4A / com.whatsapp); referrer hosts cover
-  // Custom Tab opens with a plain UA.
-  if (/whatsapp|wa4a|com\.whatsapp/.test(ua) || /(^|\/|\.)(whatsapp\.com|wa\.me)\b/.test(ref) || ref.includes("android-app://com.whatsapp")) return "whatsapp";
-  if (/messenger|orca|fb_iab\/messenger|fban\/messenger/.test(ua) || /(^|\/|\.)(messenger\.com|m\.me)\b/.test(ref)) return "messenger";
-  if (/barcelona|threads/.test(ua) || /(^|\/|\.)threads\.(net|com)\b/.test(ref)) return "threads";
-  if (/telegram|tgandroid|org\.telegram/.test(ua) || /(^|\/|\.)(t\.me|telegram\.(me|org))\b/.test(ref) || ref.includes("android-app://org.telegram")) return "telegram";
-  if (/twitter|x for|com\.twitter/.test(ua) || /(^|\/|\.)(x\.com|twitter\.com|t\.co)\b/.test(ref)) return "x";
-  if (/reddit|com\.reddit/.test(ua) || /(^|\/|\.)reddit\.com\b/.test(ref) || ref.includes("android-app://com.reddit")) return "reddit";
-  if (/tiktok|musical_ly|bytedance|zhiliaoapp/.test(ua) || /(^|\/|\.)tiktok\.com\b/.test(ref)) return "tiktok";
-  if (/snapchat/.test(ua) || /(^|\/|\.)snapchat\.com\b/.test(ref)) return "snapchat";
-  if (/linkedin/.test(ua) || /(^|\/|\.)linkedin\.com\b/.test(ref)) return "linkedin";
-  if (/pinterest/.test(ua) || /(^|\/|\.)pinterest\./.test(ref)) return "pinterest";
-  if (/youtube|com\.google\.android\.youtube/.test(ua) || /(^|\/|\.)(youtube\.com|youtu\.be)\b/.test(ref)) return "youtube";
-  if (/discord/.test(ua) || /(^|\/|\.)(discord\.com|discord\.gg)\b/.test(ref)) return "discord";
+  // In-app browser tokens first; Messenger before Facebook because its UA
+  // also carries FBAN/FB_IAB. WhatsApp Android/iOS appends WhatsApp/<ver>
+  // (older builds WA4A / com.whatsapp), Telegram appends Telegram-Android
+  // or org.telegram. Referrer hosts cover Custom Tab opens with a plain UA.
+  if (/whatsapp|wa4a|com\.whatsapp/.test(ua) || /(^|\/\/|\.)(whatsapp\.com|wa\.me)\b/.test(ref) || ref.includes("android-app://com.whatsapp")) return "whatsapp";
+  if (/messenger|orca|fb_iab\/messenger|fban\/messenger/.test(ua) || /(^|\/\/|\.)(messenger\.com|m\.me)\b/.test(ref)) return "messenger";
+  if (/barcelona|threads/.test(ua) || /(^|\/\/|\.)threads\.(net|com)\b/.test(ref)) return "threads";
+  if (/telegram|tgandroid|org\.telegram/.test(ua) || /(^|\/\/|\.)(t\.me|telegram\.(me|org))\b/.test(ref) || ref.includes("android-app://org.telegram")) return "telegram";
+  if (/twitter|x for|com\.twitter/.test(ua) || /(^|\/\/|\.)(x\.com|twitter\.com|t\.co)\b/.test(ref)) return "x";
+  if (/reddit|com\.reddit/.test(ua) || /(^|\/\/|\.)reddit\.com\b/.test(ref) || ref.includes("android-app://com.reddit")) return "reddit";
+  if (/tiktok|musical_ly|bytedance|zhiliaoapp/.test(ua) || /(^|\/\/|\.)tiktok\.com\b/.test(ref)) return "tiktok";
+  if (/snapchat/.test(ua) || /(^|\/\/|\.)snapchat\.com\b/.test(ref)) return "snapchat";
+  if (/linkedin/.test(ua) || /(^|\/\/|\.)linkedin\.com\b/.test(ref)) return "linkedin";
+  if (/pinterest/.test(ua) || /(^|\/\/|\.)pinterest\./.test(ref)) return "pinterest";
+  if (/youtube|com\.google\.android\.youtube/.test(ua) || /(^|\/\/|\.)(youtube\.com|youtu\.be)\b/.test(ref)) return "youtube";
+  if (/discord/.test(ua) || /(^|\/\/|\.)(discord\.com|discord\.gg)\b/.test(ref)) return "discord";
   if (/instagram/.test(ua) || ref.includes("instagram.")) return "instagram";
   if (/fban|fbav|fb_iab|facebook/.test(ua) || ref.includes("facebook.") || ref.includes("fb.")) return "facebook";
   return "browser";
@@ -293,8 +293,8 @@ export async function hintMetaAtSend(
 ): Promise<HintMeta> {
   const client = sanitizeClientHintSignals(clientSignals);
   const meta = { ...hintMetaFromHeaders(headers), ...client };
-  // Server in-app UA wins over a referrer guess; client app detection
-  // stands when the header UA is plain (WhatsApp Custom Tab).
+  // Server in-app browser UA wins over a plain referrer guess; a client
+  // WhatsApp/Messenger/Telegram detection stands when the header is plain.
   const uaOpened = openedFrom(headers.get("user-agent"), headers.get("referer"));
   if (uaOpened !== "browser") meta.openedFrom = uaOpened;
   const ip = senderIp(headers);

@@ -157,11 +157,10 @@ export default function SettingsPage() {
             <section style={{ ...card, marginBottom: 18 }}>
               <h2 style={{ margin: "0 0 6px", fontSize: 19 }}>{L(lang, "ডাকবাক্সের গোপনীয়তা", "Mailbox privacy")}</h2>
               <Toggle checked={paused} onChange={async (v) => { setPaused(v); const ok = await patch({ mailboxPaused: v }, v ? L(lang, "লিংক বন্ধ করা হয়েছে।", "Link paused.") : L(lang, "লিংক চালু হয়েছে।", "Link is live.")); if (!ok) setPaused(!v); }}
-                labelText={L(lang, "আমার লিংক বন্ধ রাখুন", "Pause my link")} hint={L(lang, "বন্ধ থাকলে নতুন চিঠি আসবে না।", "While paused, no new letters can arrive.")} />
+                labelText={L(lang, "আমার লিংক বন্ধ রাখুন", "Pause my link")} />
               <Toggle checked={filterOn} onChange={async (v) => { setFilterOn(v); const ok = await patch({ filterEnabled: v }, L(lang, "ফিল্টার সেটিং সংরক্ষিত হয়েছে।", "Filter setting saved.")); if (!ok) setFilterOn(!v); }}
-                labelText={L(lang, "খারাপ ভাষার ফিল্টার", "Profanity filter")} hint={L(lang, "বাংলা ও ইংরেজি আপত্তিকর ভাষা আটকানোর চেষ্টা করে।", "Tries to block abusive language in Bangla and English.")} />
+                labelText={L(lang, "খারাপ ভাষার ফিল্টার", "Profanity filter")} />
               <p style={{ color: C.muted, fontSize: 14, lineHeight: 1.7 }}>
-                {L(lang, "বেনামী মানে প্রাপক প্রেরককে দেখেন না, কিন্তু সার্ভিস অপব্যবহার রোধে রেকর্ড রাখতে পারে। বিস্তারিত", "Anonymous means the recipient cannot see the sender, but the service may keep records to prevent abuse. See the")}{" "}
                 <Link href="/privacy" style={{ color: C.primary, fontWeight: 700 }}>{L(lang, "গোপনীয়তা নীতিতে", "privacy policy")}</Link>.
               </p>
             </section>
@@ -177,11 +176,7 @@ export default function SettingsPage() {
                   </p>
                   <button type="button" className="settings-action settings-action--full" style={{ ...btnGhost, display: "flex", width: "100%", boxSizing: "border-box", minHeight: 48 }} onClick={loadBlocked}>{L(lang, "আবার চেষ্টা করুন", "Try again")}</button>
                 </>
-              ) : blocked.length === 0 ? (
-                <p style={{ color: C.muted, lineHeight: 1.7, margin: 0 }}>
-                  {L(lang, "কাউকে ব্লক করা হয়নি। কোনো চিঠি থেকে প্রেরককে ব্লক করা যায়।", "No one is blocked. You can block a sender from any letter.")}
-                </p>
-              ) : blocked.map((b, i) => {
+              ) : blocked.length === 0 ? null : blocked.map((b, i) => {
                 const person = blockedPerson(b);
                 const key = String(person.username || person.id || b.id || i);
                 const pending = unblocking === key;

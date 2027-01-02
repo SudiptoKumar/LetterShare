@@ -22,8 +22,8 @@ export function Postmark({ text = "ঢাকা · DHAKA" }: { text?: string }) 
   );
 }
 
-export function AuthShell({ title, subtitle, children }: {
-  title: string; subtitle?: string; children: React.ReactNode;
+export function AuthShell({ title, children }: {
+  title: string; children: React.ReactNode;
 }) {
   return (
     <main style={narrow} className="stable-auth">
@@ -34,9 +34,7 @@ export function AuthShell({ title, subtitle, children }: {
         <img src="/logo-header-256h.png" alt="Letter Share logo" width={84} height={84}
           style={{ objectFit: "contain", display: "block", margin: "0 0 4px" }} />
         <p style={{ color: C.primary, fontWeight: 700, margin: 0 }}>হৃদয়ের ডাকঘর</p>
-        <h1 style={{ ...h1, maxWidth: "78%" }}>{title}</h1>
-        <p style={{ ...sub, maxWidth: "88%", minHeight: 52 }}>{subtitle || "\u00a0"}</p>
-        {children}
+        <h1 style={{ ...h1, maxWidth: "78%" }}>{title}</h1>        {children}
         <div aria-hidden="true" style={{ display: "flex", justifyContent: "flex-end", marginTop: 18 }}>
           <WaxSeal size={54} />
         </div>
@@ -133,7 +131,6 @@ export function UsernameClaim({ email, name, busy, error, onClaim }: {
       {(localError || error) && <ErrorBox message={localError || error} />}
       <form onSubmit={submit}>
         <UsernameField id="claim-username" value={username} lang={lang} disabled={busy} required
-          idleHint={username.trim() ? `${L(lang, "আপনার লিংক হবে", "Your link will be")}: /${username.trim().toLowerCase().replace(/^@+/, "")}` : L(lang, "আপনার নিজের চিঠির লিংক হবে এই নামে।", "This becomes your own letter link.")}
           onChange={setUsername} onState={setUsernameState} />
         <label style={label} htmlFor="claim-display">{L(lang, "দেখানো নাম", "Display name")}</label>
         <input id="claim-display" style={input} value={displayName} onChange={(e) => setDisplayName(e.target.value)} autoComplete="name" />
@@ -149,7 +146,7 @@ export function UsernameClaim({ email, name, busy, error, onClaim }: {
 export function AuthSkeleton({ title }: { title?: string }) {
   const { lang } = useLang();
   return (
-    <AuthShell title={title || L(lang, "সাইন ইন", "Sign in")} subtitle=" ">
+    <AuthShell title={title || L(lang, "সাইন ইন", "Sign in")}>
       <div role="status" aria-label={L(lang, "লোড হচ্ছে…", "Loading…")} className="stable-auth-form" aria-hidden="true">
         <div className="stable-skeleton" style={{ width: "32%", height: 14 }} />
         <div className="stable-skeleton" style={{ height: 48 }} />

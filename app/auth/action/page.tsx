@@ -138,7 +138,7 @@ function ActionHandler() {
 
   return (
     <AuthShell title={L(lang, title[0], title[1])}
-      subtitle={L(lang, "হৃদয়ের ডাকঘর থেকে একটি চিঠি এসেছে।", "A letter has arrived from the post office of the heart.")}>
+      >
       <FirebaseSetupNotice />
       {phase === "working" && <Loading text={L(lang, "চিঠিটি খুলছি…", "Opening your letter…")} />}
       {phase === "error" && (

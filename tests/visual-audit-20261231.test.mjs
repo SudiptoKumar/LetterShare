@@ -21,7 +21,7 @@ test("karn phone fix: balanced lang pill, perfect nav circle, footer brand",()=>
   assert.match(css,/\.footer-brand-logo\{flex:none;width:58px;height:58px/);
   const shell=read("components/AppShell.tsx");
   assert.match(shell,/footer-brand-name/);
-  assert.match(shell,/brand\.tagline/);
+  assert.doesNotMatch(shell,/brand\.tagline|footer\.line/);
 });
 test("share icon grid + og avatar clear of stamp",()=>{
   const css=read("app/globals.css");

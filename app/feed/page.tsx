@@ -232,7 +232,7 @@ export default function FeedPage() {
 
   return (
     <main className="social-feed" style={{ ...wrap, maxWidth: 880, paddingBottom: 24 }}>
-      <PageHead title={L(lang, "চিঠির আসর", "The letter feed")} subText={L(lang, "সবার জন্য লেখা চিঠি, সবার পড়ার জন্য।", "Letters written for everyone to read.")} />
+      <PageHead title={L(lang, "চিঠির আসর", "The letter feed")} />
       <div className="feed-toolbar">
         <label className="feed-search">
           <Search size={18} aria-hidden="true" />
@@ -273,11 +273,6 @@ export default function FeedPage() {
           title={query ? L(lang, "কিছু মিলল না", "No matches")
             : tab === "following" ? L(lang, "অনুসরণের চিঠি নেই", "No letters from people you follow")
             : L(lang, "এখনো কোনো পাবলিক চিঠি নেই", "No public letters yet")}
-          body={tab === "following" && !me
-            ? L(lang, "সাইন ইন করে মানুষ অনুসরণ করুন, তাদের চিঠি এখানে আসবে।", "Sign in and follow people. Their letters will appear here.")
-            : tab === "following"
-              ? L(lang, "মানুষ অনুসরণ করুন, তাদের নতুন চিঠি এখানে আসবে।", "Follow people and their new letters will appear here.")
-              : L(lang, "প্রথম চিঠিটি আপনিই লিখুন।", "Be the first to write one.")}
           action={tab === "following"
             ? <Link style={btn} href="/people">{L(lang, "মানুষ খুঁজুন", "Find people")}</Link>
             : <Link style={btn} href="/compose?public=1">{L(lang, "চিঠি লিখুন", "Write a letter")}</Link>} />

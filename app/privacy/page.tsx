@@ -26,9 +26,7 @@ export default function PrivacyPage() {
     <main style={narrow} className="legal-page legal-privacy">
       <article className="legal-card" style={{ ...card, padding: "28px 24px" }}>
         <header className="legal-head">
-          <h1 style={h1} className="legal-title">{L(lang, "গোপনীয়তা নীতি", "Privacy policy")}</h1>
-          <p className="legal-intro" style={{ color: C.muted, lineHeight: 1.7, margin: "0 0 8px" }}>{L(lang, "সরল ভাষায়: প্রাপকের কাছে বেনামী, কিন্তু সার্ভিসের কাছে সম্পূর্ণ অজ্ঞাত নয়।", "In plain words: anonymous to the recipient, not untraceable to the service.")}</p>
-        </header>
+          <h1 style={h1} className="legal-title">{L(lang, "গোপনীয়তা নীতি", "Privacy policy")}</h1>        </header>
         <div className="legal-sections">
           {sections.map(([t, b], i) => (
             <section key={t} className="legal-section" data-index={i + 1} style={{ marginTop: 28 }}>

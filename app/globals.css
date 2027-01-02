@@ -776,12 +776,6 @@ html[lang="bn"] .eyebrow {
   max-width: 18ch;
 }
 
-.hero-support {
-  color: var(--muted);
-  font-size: 18px;
-  max-width: 52ch;
-  line-height: 1.65;
-}
 
 .hero-ctas {
   display: flex;
@@ -1297,7 +1291,6 @@ html[lang="bn"] .eyebrow {
 }
 .unread-hero-text { flex: 1 1 200px; min-width: 0; }
 .unread-hero-title { font-size: 21px; color: #fff8e9; margin-bottom: 4px; }
-.unread-hero-sub { color: #f3d9c8; line-height: 1.6; }
 .unread-hero-btn {
   display: inline-flex;
   align-items: center;
@@ -1321,7 +1314,6 @@ html[lang="bn"] .eyebrow {
 
 .link-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
 .link-actions .btn, .link-actions button { flex: 1 1 100px; }
-.link-hint { color: var(--muted); line-height: 1.65; margin-top: 12px; font-size: 14px; }
 
 .story-steps { margin-top: var(--space-4); border-top: 1px solid var(--border); padding-top: var(--space-4); }
 .story-steps-toggle {
@@ -2829,7 +2821,6 @@ select:-moz-autofill {
 .replay-speed-row { display: flex; align-items: center; gap: 10px; }
 .replay-player-head { justify-content: space-between; gap: 14px; }
 .replay-player-title { margin: 0; font-weight: 800; font-size: 17px; }
-.replay-player-sub { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
 .replay-player-time { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 13px; }
 .replay-player-controls { margin-top: 14px; }
 .replay-player-controls input { flex: 1; min-width: 0; accent-color: var(--primary); }
@@ -2916,7 +2907,6 @@ select:-moz-autofill {
   .footer-links-minimal { gap: 2px; }
   .footer-links-minimal a { padding-inline: 9px; font-size: 14px; }
   .replay-player-head { align-items: flex-start; }
-  .replay-player-sub { max-width: 210px; }
   .replay-player-controls { gap: 7px; }
 }
 
@@ -2982,7 +2972,6 @@ html{scroll-padding-bottom:110px}
 /* Home */
 .hero{padding-block:28px 20px;gap:14px}
 .hero-title{font-size:clamp(31px,8.6vw,54px);line-height:1.35;letter-spacing:0;max-width:16ch}
-.hero-support{font-size:16.5px;margin:0}
 .hero-postcard{overflow:hidden;margin:6px auto 2px;padding:14px}
 .hero-postcard::before{inset:0 0 auto 0;height:7px;border-radius:0;transform:none;border:0;background: url("/border-1.svg") repeat-x center / auto 100%;filter:none}
 .hero-postcard .envelope{min-height:0}
@@ -3130,7 +3119,6 @@ textarea.input,.compose-textarea{background:var(--paper);line-height:1.8}
 .footer-brand-text{display:flex;flex-direction:column;gap:1px;line-height:1.3}
 .footer-brand-name{font-family:var(--font-serif-en);font-size:26px;font-weight:700;color:var(--footer-ink);white-space:nowrap}
 .footer-brand-subtitle{font-family:var(--font-sans-bn);font-size:13.5px;font-weight:600;color:var(--footer-ink);opacity:.85}
-.footer-brand-tagline{font-family:var(--font-serif-bn);font-size:15px;color:var(--footer-ink);opacity:.92}
 @media(max-width:899px){
   /* Body already clears the fixed nav; footer needs no extra dark empty band */
   .app-footer{padding-bottom:6px}
@@ -3265,7 +3253,6 @@ body{background-image:url("/doodle-wallpaper.svg");background-size:420px 420px;b
 .footer-brand-line1{display:flex;align-items:baseline;gap:10px;white-space:nowrap}
 .footer-brand-name{font-size:24px;line-height:1.15}
 .footer-brand-subtitle{font-size:15px;white-space:nowrap}
-.footer-brand-tagline{font-size:15px;line-height:1.35;white-space:nowrap}
 .footer-copyright{margin:0}
 @media(max-width:420px){
   .footer-doodles svg{width:28px;height:28px}
@@ -3343,7 +3330,6 @@ body{background-image:url("/doodle-wallpaper.svg");background-size:420px 420px;b
    stamps below the homepage letter-paper collection, alternating
    directions. Main design otherwise unchanged. */
 .stamp-sheet-section{padding-bottom:28px}
-.stamp-sheet-support{max-width:560px;margin:8px auto 0;color:var(--muted);line-height:1.6}
 .stamp-marquee{display:flex;flex-direction:column;gap:6px;margin-top:16px;padding:10px 0;border-block:1px solid var(--border);overflow:hidden}
 .stamp-marquee-row{overflow:hidden}
 .stamp-marquee-track{display:flex;width:max-content;animation:stampMarqueeForward 34s linear infinite;will-change:transform}

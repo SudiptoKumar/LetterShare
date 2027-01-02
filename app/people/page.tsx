@@ -47,13 +47,13 @@ export default function PeoplePage() {
   return (
     <>
       <main style={{ ...wrap, maxWidth: 820 }}>
-        <PageHead title={L(lang, "মানুষ খুঁজুন", "Find people")} subText={L(lang, "ব্যবহারকারীর নাম দিয়ে খুঁজে চিঠি পাঠান।", "Search by username and send a letter.")} />
+        <PageHead title={L(lang, "মানুষ খুঁজুন", "Find people")} />
         <input style={{ ...input, marginBottom: 18 }} type="search" value={q} onChange={(e) => setQ(e.target.value)}
           placeholder={L(lang, "নাম বা ব্যবহারকারীর নাম…", "Name or username…")} aria-label={L(lang, "মানুষ খুঁজুন", "Find people")} />
         {error && <ErrorBox message={error} onRetry={() => search(q.trim())} />}
         {notice && <p role="status" style={{ fontWeight: 600 }}>{notice}</p>}
         {loading ? <Loading /> : people.length === 0 ? (
-          <Empty title={L(lang, "কাউকে পাওয়া যায়নি", "No one found")} body={q ? `@${q} ${L(lang, "নামে কেউ নেই। বানান দেখে আবার চেষ্টা করুন।", "does not match anyone. Check the spelling and try again.")}` : L(lang, "খোঁজ শুরু করতে নাম লিখুন।", "Type a name to start searching.")} />
+          <Empty title={L(lang, "কাউকে পাওয়া যায়নি", "No one found")} />
         ) : people.map((p) => (
           <div key={String(p.username || p.id)} className={isSelf(p) ? "people-card people-own-card" : "people-card"} data-own={isSelf(p) ? "true" : "false"} style={{ ...card, marginBottom: 12 }}>
             <div className="people-card-head">

@@ -19,13 +19,11 @@ export default function ReplayPlayer({
   lang,
   onFrame,
   title,
-  subText,
 }: {
   events: ReplayEvent[];
   lang: string;
   onFrame: (frame: ReplayFrame | null) => void;
   title?: string;
-  subText?: string;
 }) {
   const duration = useMemo(() => replayDuration(events), [events]);
   const [playing, setPlaying] = useState(false);
@@ -118,9 +116,7 @@ export default function ReplayPlayer({
     <div className="replay-player" aria-label={L(lang, "লেখার রিপ্লে প্লেয়ার", "Writing replay player")}>
       <div className="replay-player-head">
         <div>
-          <p className="replay-player-title">{title || L(lang, "লেখার রিপ্লে", "Writing replay")}</p>
-          <p className="replay-player-sub">{subText || L(lang, "চিঠিটি যেভাবে লেখা হয়েছিল সেভাবেই দেখুন", "Watch the letter as it was written")}</p>
-        </div>
+          <p className="replay-player-title">{title || L(lang, "লেখার রিপ্লে", "Writing replay")}</p>        </div>
         <span className="replay-player-time">{positionSeconds}s / {durationSeconds}s</span>
       </div>
       <div className="replay-player-controls">

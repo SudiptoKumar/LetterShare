@@ -182,23 +182,19 @@ export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () =
     </div>
   );
 }
-export function Empty({ title, body, action }: { title: string; body?: string; action?: React.ReactNode }) {
+export function Empty({ title, action }: { title: string; action?: React.ReactNode }) {
   return (
     <div style={{ ...card, textAlign: "center", padding: "32px 20px" }}>
       <img src="/logo-header-128h.png" alt="" width={72} height={72} style={{objectFit:"contain",margin:"0 auto 10px",display:"block"}} />
-      <p style={{ fontFamily: serif, fontSize: 20, margin: "0 0 6px" }}>{title}</p>
-      {body && <p style={{ color: C.muted, margin: "0 0 16px", lineHeight: 1.6 }}>{body}</p>}
-      {action}
+      <p style={{ fontFamily: serif, fontSize: 20, margin: "0 0 6px" }}>{title}</p>      {action}
     </div>
   );
 }
-export function SignInPrompt({ next, title, body }: { next?: string; title?: string; body?: string }) {
+export function SignInPrompt({ next, title }: { next?: string; title?: string }) {
   const { lang } = useLang();
   return (
     <div style={{ ...card, textAlign: "center", padding: "40px 20px" }}>
-      <img src="/logo-header-128h.png" alt="Letter Share logo" width={76} height={76} style={{objectFit:"contain",margin:"0 auto 8px",display:"block"}} /><p style={{ fontFamily: serif, fontSize: 22, margin: "0 0 8px" }}>{title || L(lang, "প্রথমে সাইন ইন করুন", "Please sign in first")}</p>
-      <p style={{ color: C.muted, lineHeight: 1.6, margin: "0 0 18px" }}>{body || L(lang, "এই পাতা দেখতে সাইন ইন করতে হবে।", "You need to be signed in to see this page.")}</p>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginTop: 8, maxWidth: 420, marginInline: "auto" }}>
+      <img src="/logo-header-128h.png" alt="Letter Share logo" width={76} height={76} style={{objectFit:"contain",margin:"0 auto 8px",display:"block"}} /><p style={{ fontFamily: serif, fontSize: 22, margin: "0 0 8px" }}>{title || L(lang, "প্রথমে সাইন ইন করুন", "Please sign in first")}</p>            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginTop: 8, maxWidth: 420, marginInline: "auto" }}>
         <Link style={btn} href={`/signin${next ? `?next=${encodeURIComponent(next)}` : ""}`}>{L(lang, "সাইন ইন", "Sign in")}</Link>
         <Link style={btnGhost} href="/register">{L(lang, "অ্যাকাউন্ট খুলুন", "Create account")}</Link>
       </div>
@@ -229,8 +225,8 @@ export function ProfileSkeleton() {
     </div>
   );
 }
-export function PageHead({ title, subText }: { title: string; subText?: string }) {
-  return (<><h1 style={h1}>{title}</h1>{subText && <p style={sub}>{subText}</p>}</>);
+export function PageHead({ title }: { title: string }) {
+  return <h1 style={h1}>{title}</h1>;
 }
 export function Toggle({ checked, onChange, labelText, hint }: { checked: boolean; onChange: (v: boolean) => void; labelText: string; hint?: string }) {
   return (

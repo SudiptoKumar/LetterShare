@@ -45,9 +45,7 @@ export default function SharePage({ params }: { params: Promise<{ token: string 
 
             {!opened && !plain && (
               <div style={{ textAlign: "center" }}>
-                <Envelope lang={lang} subject={letter.subject || undefined} body={letter.body || undefined} onToggle={(open: boolean) => { if (open) setOpened(true); }} />
-                <p style={{ color: C.muted, margin: "16px 0" }}>{L(lang, "চিঠি খুলতে স্পর্শ করুন", "Tap to open the letter")}</p>
-                <button type="button" style={{ ...btn, minWidth: 200 }} onClick={() => setOpened(true)} aria-expanded={opened}>
+                <Envelope lang={lang} subject={letter.subject || undefined} body={letter.body || undefined} onToggle={(open: boolean) => { if (open) setOpened(true); }} />                <button type="button" style={{ ...btn, minWidth: 200 }} onClick={() => setOpened(true)} aria-expanded={opened}>
                   {L(lang, "চিঠি খুলুন", "Open the letter")}
                 </button>
                 <p style={{ marginTop: 14 }}>
