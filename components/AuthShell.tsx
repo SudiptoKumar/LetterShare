@@ -37,7 +37,7 @@ export function AuthShell({ title, feeling, children }: {
         <p style={{ color: C.primary, fontWeight: 700, margin: 0 }}>হৃদয়ের ডাকঘর</p>
         <p className="auth-brand-tagline" style={{ color: C.muted, fontFamily: "var(--font-galada)", fontSize: 17, lineHeight: 1.55, margin: "3px 0 0" }}>{t("brand.tagline")}</p>
         <h1 style={{ ...h1, maxWidth: "78%" }}>{title}</h1>
-        {feeling ? <p className="auth-feeling" style={{ color: C.muted, fontSize: 15, lineHeight: 1.65, margin: "-4px 0 18px" }}>{feeling}</p> : null}
+        {feeling ? <p className="auth-feeling brand-feeling-line" style={{ color: C.muted }}>{feeling}</p> : null}
         {children}
         <div aria-hidden="true" style={{ display: "flex", justifyContent: "flex-end", marginTop: 18 }}>
           <WaxSeal size={54} />
