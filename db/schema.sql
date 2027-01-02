@@ -166,9 +166,9 @@ CREATE TABLE IF NOT EXISTS reactions (
   id         TEXT PRIMARY KEY,
   letter_id  TEXT NOT NULL REFERENCES letters (id) ON DELETE CASCADE,
   user_id    TEXT NOT NULL REFERENCES "user" (id) ON DELETE CASCADE,
-  kind       TEXT NOT NULL CHECK (kind IN ('love', 'like', 'sad', 'wow')),
+  kind       TEXT NOT NULL CHECK (kind IN ('like', 'love', 'care', 'haha', 'wow', 'sad', 'angry')),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  UNIQUE (letter_id, user_id, kind)
+  UNIQUE (letter_id, user_id)
 );
 CREATE INDEX IF NOT EXISTS reactions_letter_idx ON reactions (letter_id);
 
@@ -399,9 +399,9 @@ CREATE TABLE IF NOT EXISTS comment_reactions (
   id         TEXT PRIMARY KEY,
   comment_id TEXT NOT NULL REFERENCES comments (id) ON DELETE CASCADE,
   user_id    TEXT NOT NULL REFERENCES "user" (id) ON DELETE CASCADE,
-  kind       TEXT NOT NULL CHECK (kind IN ('love', 'like', 'sad', 'wow')),
+  kind       TEXT NOT NULL CHECK (kind IN ('like', 'love', 'care', 'haha', 'wow', 'sad', 'angry')),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  UNIQUE (comment_id, user_id, kind)
+  UNIQUE (comment_id, user_id)
 );
 CREATE INDEX IF NOT EXISTS comment_reactions_comment_idx ON comment_reactions (comment_id);
 

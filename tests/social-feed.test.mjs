@@ -8,11 +8,10 @@ test("feed keeps old LetterShare social actions in Bengali paper skin", () => {
   const feed = read("app/feed/page.tsx");
   for (const text of [
     "feed-tabs", "following", "trending", "FollowButton", "feed-summary",
-    "feed-reactions", "feed-skeleton", "timeAgo", "authorFollowing",
+    "ReactionButton", "feed-skeleton", "timeAgo", "authorFollowing",
     "MessageCircle", "Share2", "Bookmark", "Eye",
   ]) assert.match(feed, new RegExp(text), text);
-  for (const kind of ["love", "like", "sad", "wow"]) assert.match(feed, new RegExp(`kind: "${kind}"`));
-  assert.match(feed, /desired = !mine\.includes\(kind\)/);
+  assert.match(feed, /onReact=\{react\}/);
   assert.match(feed, /desired = !saved/);
 });
 
@@ -29,17 +28,17 @@ test("feed API tabs are real: following filters, trending ranks real counts", ()
 
 test("letter page has social author bar and desired-state actions", () => {
   const page = read("app/letters/[id]/page.tsx");
-  for (const text of ["social-letter-head", "FollowButton", "feed-summary", "feed-reactions", "letter-comments"]) {
+  for (const text of ["social-letter-head", "FollowButton", "feed-summary", "ReactionButton", "letter-comments"]) {
     assert.match(page, new RegExp(text), text);
   }
-  assert.match(page, /desired = !myReactions\.includes\(kind\)/);
+  assert.match(page, /onReact=\{onReact\}/);
   assert.match(page, /desired: !saved/);
   assert.match(page, /authorFollowing/);
 });
 
-test("comments show username and all four reactions with reply", () => {
+test("comments show username and Facebook reactions with reply", () => {
   const thread = read("components/CommentThread.tsx");
-  for (const kind of ["love", "like", "sad", "wow"]) assert.match(thread, new RegExp(`kind: "${kind}"`));
+  assert.match(thread, /<ReactionButton compact/);
   assert.match(thread, /@\{c\.author\.username\}/);
   assert.match(thread, /Reply size=\{15\}/);
   assert.match(thread, /clientRequestId|requestIds/);

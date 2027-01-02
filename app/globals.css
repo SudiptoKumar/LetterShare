@@ -3381,3 +3381,27 @@ body{background-image:url("/doodle-wallpaper.svg");background-size:420px 420px;b
 /* Old border sweep: Border 1 on every card edge, no old strip anywhere */
 .postcard-card::before,.share-card-preview::before{height:22px;background:url("/border-1.svg") repeat-x center/auto 100%;opacity:.95}
 .postcard-card,.share-card-preview{padding-top:34px}
+
+/* Facebook reactions (Karn 2027-01-02): quick tap Love, hold 1 second and
+   all seven emoji pop up above the button; tap one, tray gone at once. */
+.reaction-button-wrap{display:inline-flex;min-width:0}
+.feed-primary-actions .reaction-button-wrap,.letter-actions .reaction-button-wrap{display:flex}
+.reaction-button{width:100%;justify-content:center;gap:6px;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.reaction-button-emoji{font-size:19px;line-height:1}
+.reaction-button:not(.is-selected) .reaction-button-emoji{filter:grayscale(.35);opacity:.75}
+.reaction-button.is-selected{color:var(--primary);border-color:rgba(166,58,46,.45);background:var(--parchment)}
+.reaction-button-compact{width:auto;min-height:40px;padding:6px 12px;font-size:13px}
+.reaction-button-compact .reaction-button-emoji{font-size:16px}
+.reaction-tray{position:fixed;z-index:90;display:flex;align-items:center;justify-content:space-between;gap:2px;padding:8px 10px;border:1px solid var(--border-strong);border-radius:999px;background:var(--paper);box-shadow:0 18px 44px rgba(70,48,24,.28),0 3px 10px rgba(70,48,24,.14);animation:reactionTrayIn .18s var(--ease) both}
+.reaction-tray-emoji{position:relative;flex:0 0 44px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;font-size:30px;line-height:1;cursor:pointer;animation:reactionEmojiPop .24s var(--ease) both;transition:transform .14s var(--ease),background .14s var(--ease)}
+.reaction-tray-emoji:hover,.reaction-tray-emoji:focus-visible{transform:translateY(-6px) scale(1.22);background:var(--parchment);outline:none}
+.reaction-tray-emoji.is-selected{background:var(--parchment);box-shadow:inset 0 0 0 2px var(--primary)}
+.reaction-tray-emoji small{position:absolute;right:-1px;bottom:-1px;min-width:17px;height:17px;padding:0 4px;display:grid;place-items:center;border-radius:999px;background:var(--primary);color:var(--primary-ink,#fff8e9);font-size:10px;font-weight:800;line-height:1}
+@keyframes reactionTrayIn{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes reactionEmojiPop{from{opacity:0;transform:translateY(14px) scale(.4)}to{opacity:1;transform:none}}
+@media(max-width:420px){.reaction-tray-emoji{flex-basis:42px;width:42px;height:42px;font-size:28px}}
+@media(prefers-reduced-motion:reduce){.reaction-tray,.reaction-tray-emoji{animation:none;transition:none}}
+.reaction-button{padding-inline:3px;gap:4px;font-size:13px}
+.reaction-button-emoji{font-size:17px}
+.reaction-button-label{white-space:nowrap}
+.feed-primary-actions{grid-template-columns:1.4fr .85fr .85fr .65fr!important}

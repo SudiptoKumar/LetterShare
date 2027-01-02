@@ -35,7 +35,7 @@ test("profile letters use by-sender query, not latest 100", () => {
 });
 
 test("reaction menu has a keyboard path", () => {
-  const feed = read("app/feed/page.tsx");
+  const feed = read("components/ReactionButton.tsx");
   assert.match(feed, /e\.key === "ArrowDown"/);
   assert.match(feed, /e\.key === "Escape"/);
   assert.match(feed, /aria-haspopup="menu"/);
