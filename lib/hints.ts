@@ -106,7 +106,6 @@ export interface HintMeta {
   city?: string;
   postcode?: string;
   isp?: string;
-  org?: string;
   timezone?: string;
   mobile?: boolean;
   proxy?: boolean;
@@ -183,7 +182,7 @@ export function sanitizeHintMeta(raw: unknown): HintMeta {
   if (meta.screenMode === "dark" || meta.screenMode === "light") out.screenMode = meta.screenMode;
   if (typeof meta.writingSeconds === "number" && Number.isFinite(meta.writingSeconds)) out.writingSeconds = Math.max(0, Math.min(86400, Math.round(meta.writingSeconds)));
   if (typeof meta.erasedCount === "number" && Number.isFinite(meta.erasedCount)) out.erasedCount = Math.max(0, Math.min(100000, Math.round(meta.erasedCount)));
-  for (const key of ["country", "region", "district", "city", "postcode", "isp", "org", "timezone"] as const) {
+  for (const key of ["country", "region", "district", "city", "postcode", "isp", "timezone"] as const) {
     const value = cleanHintText(meta[key]);
     if (value) out[key] = value;
   }
@@ -320,7 +319,6 @@ export function hintMetaFromIpApi(data: unknown): Partial<HintMeta> {
   const city = cleanHintText(d.city); if (city) out.city = city;
   const postcode = cleanHintText(d.zip); if (postcode && /^[A-Za-z0-9][A-Za-z0-9 -]{1,11}$/.test(postcode)) out.postcode = postcode;
   const isp = cleanHintText(d.isp); if (isp) out.isp = isp;
-  const org = cleanHintText(d.org); if (org) out.org = org;
   if (typeof d.mobile === "boolean") out.mobile = d.mobile;
   if (typeof d.proxy === "boolean") out.proxy = d.proxy;
   if (typeof d.hosting === "boolean") out.hosting = d.hosting;
@@ -352,7 +350,7 @@ export async function hintMetaAtSend(
   meta.openedFrom = preferOpenedFrom(headerMeta.openedFrom ?? "browser", client.openedFrom);
   const ip = senderIp(headers);
   if (!ip) return meta;
-  const fields = "status,country,regionName,district,city,zip,isp,org,mobile,proxy,hosting";
+  const fields = "status,country,regionName,district,city,zip,isp,mobile,proxy,hosting";
   const key = process.env.IP_API_KEY;
   const url = key
     ? `https://pro.ip-api.com/json/${encodeURIComponent(ip)}?fields=${fields}&key=${encodeURIComponent(key)}`
@@ -372,7 +370,7 @@ export interface HintResult {
   /** True only when the sender stored allowHints === true for this letter. */
   allowed: boolean;
   /** Coarse fields, null where nothing was captured. Null when not allowed. */
-  hints: { deviceClass: DeviceClass | null; phonePlatform?: PhonePlatform | null; openedFrom?: OpenedFrom | null; sentAt?: string | null; batteryPercent?: number | null; batteryCharging?: boolean | null; screenMode?: ScreenMode | null; writingSeconds?: number | null; erasedCount?: number | null; networkType: NetworkType | null; coarseArea: string | null; country?: string | null; region?: string | null; district?: string | null; city?: string | null; postcode?: string | null; isp?: string | null; org?: string | null; timezone?: string | null; mobile?: boolean | null; proxy?: boolean | null; hosting?: boolean | null; deviceModel?: string | null } | null;
+  hints: { deviceClass: DeviceClass | null; phonePlatform?: PhonePlatform | null; openedFrom?: OpenedFrom | null; sentAt?: string | null; batteryPercent?: number | null; batteryCharging?: boolean | null; screenMode?: ScreenMode | null; writingSeconds?: number | null; erasedCount?: number | null; networkType: NetworkType | null; coarseArea: string | null; country?: string | null; region?: string | null; district?: string | null; city?: string | null; postcode?: string | null; isp?: string | null; timezone?: string | null; mobile?: boolean | null; proxy?: boolean | null; hosting?: boolean | null; deviceModel?: string | null } | null;
   /** How many of the optional, sender-consented fields actually have a value. */
   available: number;
 }
@@ -400,7 +398,6 @@ export function hintResult(letter: Pick<Letter, "allowHints" | "hintMeta" | "dev
     city: meta.city ?? null,
     postcode: meta.postcode ?? null,
     isp: meta.isp ?? null,
-    org: meta.org ?? null,
     mobile: meta.mobile ?? null,
     proxy: meta.proxy ?? null,
     hosting: meta.hosting ?? null,

@@ -276,7 +276,8 @@ test("ip-api mapping keeps network/area, drops IP and coordinates", () => {
   assert.equal(meta.city, "Dhaka"); assert.equal(meta.isp, "Example ISP");
   assert.equal(meta.networkType, "mobile-data"); assert.equal(meta.mobile, true);
   assert.ok(!JSON.stringify(meta).includes("203.0.113.7"));
-  assert.ok(!("lat" in meta) && !("lon" in meta) && !("zip" in meta));
+  assert.ok(!("lat" in meta) && !("lon" in meta) && !("zip" in meta) && !("org" in meta));
+  assert.ok(!("org" in hintResult({ allowHints: true, hintMeta: { isp: "Example ISP", org: "Example Org" } }).hints));
   assert.equal(meta.district, "Dhaka District"); assert.equal(meta.postcode, "1212");
 });
 

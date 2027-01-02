@@ -14,7 +14,6 @@ test("hint card uses a suitable unique icon for every row", () => {
     "লেখা": "PenLine",
     "নেটওয়ার্ক": "Wifi",
     "ISP": "Network",
-    "সংস্থা": "Building2",
     "এলাকা": "MapPin",
   };
   for (const [label, icon] of Object.entries(expected)) {
@@ -31,8 +30,8 @@ test("hint card uses a suitable unique icon for every row", () => {
   assert.match(src, /: <Globe /);
   for (const name of ['chrome: "Chrome"', 'safari: "Safari"', 'opera: "Opera"', 'whatsapp: "WhatsApp"', 'facebook: "Facebook"', 'telegram: "Telegram"'])
     assert.ok(src.includes(name), `missing ${name}`);
-  const rowIcons = [...src.matchAll(/<HintRow icon=\{([^}]*)\}/g)].map((m) => m[1]);
-  assert.equal(rowIcons.length, 11);
+  const rowIcons = [...src.matchAll(/<Hint(?:Stack)?Row icon=\{([^}]*)\}/g)].map((m) => m[1]);
+  assert.equal(rowIcons.length, 10);
   for (const repeated of ["Smartphone", "Wifi", "History"]) {
     assert.ok(rowIcons.filter((x) => x.includes(`<${repeated} `)).length <= 1, `${repeated} repeated in hint rows`);
   }
@@ -44,11 +43,18 @@ test("hint card heading, badge, reveal and history icons are not repeated", () =
   }
 });
 
-test("ISP, organisation and area values start from the left", () => {
-  assert.match(src, /label="ISP" align="left"/);
-  assert.match(src, /Organisation"\)\} align="left"/);
-  assert.match(src, /Area"\)\} align="left"/);
-  assert.match(src, /textAlign: align/);
+test("no organisation row; ISP and area stack from the beginning left edge", () => {
+  assert.ok(!src.includes("সংস্থা") && !src.includes("Organisation") && !src.includes("Building2"));
+  assert.match(src, /<HintStackRow icon=\{<Network size=\{21\}[^>]*>\}\s+label="ISP"/);
+  assert.match(src, /<HintStackRow icon=\{<MapPin size=\{21\}[^>]*>\}\s+label=\{L\("এলাকা", "Area"\)\}/);
+  const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+  // Value below the label, from the beginning left edge, full width.
+  assert.match(css, /\.hint-stack-value \{[^}]*display: block;[^}]*padding-left: 0;[^}]*text-align: left;/);
+  // ISP/area English values share the device row value font (POCO F3):
+  // one .hint-value class on normal rows and stack rows alike.
+  assert.match(css, /\.hint-value \{[^}]*font-size: 16px;[^}]*font-weight: 400;/);
+  assert.match(src, /className=\{value \? "hint-value" : "hint-value muted"\}/);
+  assert.match(src, /className=\{value \? "hint-value hint-stack-value" : "hint-value hint-stack-value muted"\}/);
 });
 
 test("no lucide icon is repeated within any screen or component file", async () => {
