@@ -7,50 +7,49 @@ import { useLang } from "@/lib/i18n";
  * Animated stamp sheet for the homepage: four moving rows of real single
  * stamps, alternating directions (rows 1 and 3 left, rows 2 and 4 right).
  * Extracted from the redesign-hybrid preview at Karn's order (2027-01-02);
- * the rest of that redesign was rejected and deleted. Curated legacy stamps
- * only, so the homepage never imports the 1.1 MB stamp catalogue.
+ * the rest of that redesign was rejected and deleted. Curated long vertical-format legacy stamps only, so the homepage never imports the 1.1 MB stamp catalogue.
  */
 const SHEET_STAMPS: { image: string; nameBn: string; yearBn: string }[] = [
-  { image: "/stamps/01.webp", nameBn: "স্বাধীনতার পতাকা", yearBn: "১৯৭১" },
-  { image: "/stamps/51.webp", nameBn: "ভাষা আন্দোলনের শহীদ", yearBn: "১৯৭২" },
-  { image: "/stamps/53.webp", nameBn: "নকশিকাঁথা", yearBn: "১৯৭৩" },
-  { image: "/stamps/57.webp", nameBn: "বাংলার বাঘ", yearBn: "১৯৭৩" },
-  { image: "/stamps/58.webp", nameBn: "ইলিশ মাছ", yearBn: "১৯৭৩" },
-  { image: "/stamps/59.webp", nameBn: "বাঁশবন ও শাপলা", yearBn: "১৯৭৩" },
-  { image: "/stamps/62.webp", nameBn: "ষাট গম্বুজ মসজিদ", yearBn: "১৯৭৩" },
-  { image: "/stamps/66.webp", nameBn: "এশীয় হাতি", yearBn: "১৯৭৭" },
-  { image: "/stamps/67.webp", nameBn: "শাপলা", yearBn: "১৯৭৮" },
-  { image: "/stamps/69.webp", nameBn: "কৃষ্ণচূড়া", yearBn: "১৯৭৮" },
-  { image: "/stamps/71.webp", nameBn: "দোতারা", yearBn: "১৯৮১" },
-  { image: "/stamps/72.webp", nameBn: "দোয়েল পাখি", yearBn: "১৯৮৩" },
-  { image: "/stamps/73.webp", nameBn: "সাদা গলা মাছরাঙা", yearBn: "১৯৮৩" },
-  { image: "/stamps/78.webp", nameBn: "জাল ফেলা, সফিউদ্দিন আহমেদ", yearBn: "১৯৮৬" },
-  { image: "/stamps/79.webp", nameBn: "সুখের প্রত্যাবর্তন, কামরুল হাসান", yearBn: "১৯৮৬" },
-  { image: "/stamps/80.webp", nameBn: "মই দেওয়া, জয়নুল আবেদিন", yearBn: "১৯৮৬" },
-  { image: "/stamps/81.webp", nameBn: "রিকশা", yearBn: "১৯৮৭" },
-  { image: "/stamps/82.webp", nameBn: "প্যাডেল স্টিমার", yearBn: "১৯৮৭" },
-  { image: "/stamps/84.webp", nameBn: "ষাট গম্বুজ মসজিদ, বাগেরহাট", yearBn: "১৯৮৮" },
-  { image: "/stamps/85.webp", nameBn: "পাহাড়পুর বিহার", yearBn: "১৯৮৮" },
-  { image: "/stamps/86.webp", nameBn: "কান্তনগর মন্দির", yearBn: "১৯৮৮" },
-  { image: "/stamps/87.webp", nameBn: "লালবাগ কেল্লা", yearBn: "১৯৮৮" },
-  { image: "/stamps/88.webp", nameBn: "আম", yearBn: "১৯৯০" },
-  { image: "/stamps/90.webp", nameBn: "কাঁঠাল", yearBn: "১৯৯০" },
-  { image: "/stamps/91.webp", nameBn: "ময়ূর প্রজাপতি", yearBn: "১৯৯০" },
-  { image: "/stamps/93.webp", nameBn: "ঘড়িয়াল", yearBn: "১৯৯০" },
-  { image: "/stamps/94.webp", nameBn: "তারা মসজিদ", yearBn: "১৯৯২" },
-  { image: "/stamps/95.webp", nameBn: "শঙ্খ ও ঝিনুক", yearBn: "১৯৯৪" },
-  { image: "/stamps/97.webp", nameBn: "শিমুল ফুল", yearBn: "১৯৯৫" },
-  { image: "/stamps/99.webp", nameBn: "মৌমাছি", yearBn: "২০০০" },
-  { image: "/stamps/100.webp", nameBn: "কোঁচ বক", yearBn: "২০০০" },
-  { image: "/stamps/02.webp", nameBn: "বাংলাদেশকে সমর্থন করুন", yearBn: "১৯৭১" },
   { image: "/stamps/05.webp", nameBn: "স্বাধীন সরকারের ঘোষণা", yearBn: "১৯৭১" },
-  { image: "/stamps/06.webp", nameBn: "বাংলাদেশের মানচিত্র", yearBn: "১৯৭১" },
+  { image: "/stamps/51.webp", nameBn: "ভাষা আন্দোলনের শহীদ", yearBn: "১৯৭২" },
   { image: "/stamps/52.webp", nameBn: "বিজয় দিবসের ঘুঘু", yearBn: "১৯৭২" },
+  { image: "/stamps/53.webp", nameBn: "নকশিকাঁথা", yearBn: "১৯৭৩" },
+  { image: "/stamps/90.webp", nameBn: "কাঁঠাল", yearBn: "১৯৯০" },
+  { image: "/stamps/95.webp", nameBn: "শঙ্খ ও ঝিনুক", yearBn: "১৯৯৪" },
+  { image: "/stamps/01.webp", nameBn: "স্বাধীনতার পতাকা", yearBn: "১৯৭১" },
   { image: "/stamps/56.webp", nameBn: "জবা ফুল", yearBn: "১৯৭৩" },
+  { image: "/stamps/57.webp", nameBn: "বাংলার বাঘ", yearBn: "১৯৭৩" },
+  { image: "/stamps/73.webp", nameBn: "সাদা গলা মাছরাঙা", yearBn: "১৯৮৩" },
+  { image: "/stamps/02.webp", nameBn: "বাংলাদেশকে সমর্থন করুন", yearBn: "১৯৭১" },
   { image: "/stamps/60.webp", nameBn: "চা বাগানে চা তোলা", yearBn: "১৯৭৩" },
+  { image: "/stamps/61.webp", nameBn: "বাঁশের হস্তশিল্প", yearBn: "১৯৭৩" },
+  { image: "/stamps/88.webp", nameBn: "আম", yearBn: "১৯৯০" },
+  { image: "/stamps/98.webp", nameBn: "ঝুমকো লতা", yearBn: "১৯৯৫" },
+  { image: "/stamps/06.webp", nameBn: "বাংলাদেশের মানচিত্র", yearBn: "১৯৭১" },
+  { image: "/stamps/54.webp", nameBn: "পাটের খেত", yearBn: "১৯৭৩" },
+  { image: "/stamps/55.webp", nameBn: "কাঁঠাল গাছ", yearBn: "১৯৭৩" },
+  { image: "/stamps/63.webp", nameBn: "গর্জনরত বাঘ", yearBn: "১৯৭৪" },
+  { image: "/stamps/74.webp", nameBn: "কাঠঠোকরা", yearBn: "১৯৮৩" },
+  { image: "/stamps/07.webp", nameBn: "১৯৭০-এর নির্বাচন, ৯৮ শতাংশ", yearBn: "১৯৭১" },
+  { image: "/stamps/59.webp", nameBn: "বাঁশবন ও শাপলা", yearBn: "১৯৭৩" },
+  { image: "/stamps/64.webp", nameBn: "বাঘের ছানা", yearBn: "১৯৭৪" },
+  { image: "/stamps/100.webp", nameBn: "কোঁচ বক", yearBn: "২০০০" },
+  { image: "/stamps/26.webp", nameBn: "সাঁচি স্তূপ", yearBn: "১৯৪৯" },
+  { image: "/stamps/03.webp", nameBn: "ঢাকা বিশ্ববিদ্যালয়ে হত্যাকাণ্ড", yearBn: "১৯৭১" },
+  { image: "/stamps/65.webp", nameBn: "ঝরনায় বাঘ", yearBn: "১৯৭৪" },
   { image: "/stamps/41.webp", nameBn: "রবীন্দ্রনাথ ঠাকুর", yearBn: "১৯৫২" },
-  { image: "/stamps/32.webp", nameBn: "আগ্রার তাজমহল", yearBn: "১৯৪৯" },
-  { image: "/stamps/23.webp", nameBn: "অমৃতসরের স্বর্ণমন্দির", yearBn: "১৯৩৫" },
+  { image: "/stamps/27.webp", nameBn: "চিতোরগড়ের বিজয়স্তম্ভ", yearBn: "১৯৪৯" },
+  { image: "/stamps/30.webp", nameBn: "ভুবনেশ্বর", yearBn: "১৯৪৯" },
+  { image: "/stamps/31.webp", nameBn: "বোধগয়ার মন্দির", yearBn: "১৯৪৯" },
+  { image: "/stamps/33.webp", nameBn: "দিল্লির কুতুব মিনার", yearBn: "১৯৪৯" },
+  { image: "/stamps/36.webp", nameBn: "কবির", yearBn: "১৯৫২" },
+  { image: "/stamps/37.webp", nameBn: "তুলসীদাস", yearBn: "১৯৫২" },
+  { image: "/stamps/38.webp", nameBn: "মীরা", yearBn: "১৯৫২" },
+  { image: "/stamps/39.webp", nameBn: "সূরদাস", yearBn: "১৯৫২" },
+  { image: "/stamps/40.webp", nameBn: "গালিব", yearBn: "১৯৫২" },
+  { image: "/stamps/43.webp", nameBn: "সাদিকগড়ের মসজিদ", yearBn: "১৯৪৮" },
+  { image: "/stamps/47.webp", nameBn: "১৮৪৮ ও ১৯৪৮-এর সৈনিক", yearBn: "১৯৪৮" },
+  { image: "/stamps/04.webp", nameBn: "সাড়ে সাত কোটি মানুষের দেশ", yearBn: "১৯৭১" },
 ];
 
 const ROWS = Array.from({ length: 4 }, (_, row) =>
@@ -82,7 +81,7 @@ export function StampSheet() {
                     aria-hidden={duplicate || undefined}
                     tabIndex={duplicate ? -1 : undefined}
                   >
-                    <Image src={stamp.image} alt="" width={54} height={68} loading="lazy" />
+                    <Image src={stamp.image} alt="" width={54} height={76} loading="lazy" />
                   </Link>
                 );
               })}
