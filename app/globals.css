@@ -3337,3 +3337,22 @@ body{background-image:url("/doodle-wallpaper.svg");background-size:360px 360px;b
 .mobile-menu a[aria-current="page"] .mobile-menu-icon{background:var(--primary);border-color:var(--primary);color:var(--paper)}
 @keyframes menuPanelIn{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.mobile-menu{animation:none}}
+
+/* Animated stamp sheet (Karn 2027-01-02): only feature kept from the
+   rejected redesign-hybrid preview. Four moving rows of real single
+   stamps below the homepage letter-paper collection, alternating
+   directions. Main design otherwise unchanged. */
+.stamp-sheet-section{padding-bottom:28px}
+.stamp-sheet-support{max-width:560px;margin:8px auto 0;color:var(--muted);line-height:1.6}
+.stamp-marquee{display:flex;flex-direction:column;gap:6px;margin-top:16px;padding:10px 0;border-block:1px solid var(--border);overflow:hidden}
+.stamp-marquee-row{overflow:hidden}
+.stamp-marquee-track{display:flex;width:max-content;animation:stampMarqueeForward 34s linear infinite;will-change:transform}
+.stamp-marquee-row-reverse .stamp-marquee-track{animation-name:stampMarqueeReverse}
+.stamp-marquee:hover .stamp-marquee-track,.stamp-marquee:focus-within .stamp-marquee-track{animation-play-state:paused}
+.stamp-marquee-item{display:grid;place-items:center;margin-right:8px;width:62px;height:78px;padding:5px;border:1px dashed var(--border-strong);border-radius:5px;background:#fffcf2;flex:none}
+.stamp-marquee-item img{width:50px;height:66px;object-fit:contain}
+.stamp-marquee-item:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.stamp-sheet-more{margin:18px 0 0}
+@keyframes stampMarqueeForward{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes stampMarqueeReverse{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.stamp-marquee-track{animation:none}}

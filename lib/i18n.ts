@@ -109,6 +109,12 @@ export const DICTIONARY: Record<string, Entry> = {
     bn: "প্রতিটি কাগজ আসল চিঠির মতো। পছন্দের কাগজে চাপ দিলেই লেখা শুরু।",
     en: "Every sheet feels like a real letter. Tap a paper to start writing on it.",
   },
+  "home.stampsTitle": { bn: "ডাকটিকিটের পাতা", en: "The stamp sheet" },
+  "home.stampsBody": {
+    bn: "১,৬৯৫টি আসল একক ডাকটিকিট। চিঠি পাঠানোর সময় পছন্দেরটি বেছে নিন, না বাছলে এলোমেলো একটি বসবে।",
+    en: "1,695 real single stamps. Choose one when you send a letter, or a random one is added for you.",
+  },
+  "home.stampsAll": { bn: "সব ডাকটিকিট দেখুন", en: "See all stamps" },
   "home.templateSample": {
     bn: "প্রিয় তুমি,\nকিছু অনুভূতি কখনো মুখে বলা হয় না।",
     en: "Dear you,\nsome feelings are never said out loud.",

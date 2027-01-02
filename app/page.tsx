@@ -9,6 +9,7 @@ import { useLang } from "@/lib/i18n";
 import { THEMES } from "@/lib/themes";
 import { FeatherIcon } from "@/components/FeatherIcon";
 import { BoatDoodle, LotusDoodle, PaddyDoodle, PaisleyDoodle } from "@/components/BengaliDoodles";
+import { StampSheet } from "@/components/StampSheet";
 
 export default function HomePage() {
   const { lang, t } = useLang();
@@ -53,6 +54,9 @@ export default function HomePage() {
         </div>
       </section>
 
+      <div className="container" aria-hidden="true"><AlpanaDivider /></div>
+
+      <StampSheet />
     </>
   );
 }
