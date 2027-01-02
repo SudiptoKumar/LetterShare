@@ -3,6 +3,7 @@ import { checkRateLimit } from "@/lib/store";
 import {
   getHintAccountView, getHintLetterStatus, revealHintForLetter,
 } from "@/lib/hints";
+import { resolveDeviceModelName } from "@/lib/device-model-lookup";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +23,7 @@ export async function GET(req: Request) {
   const view = await getHintAccountView(session.user.id);
   const letterId = new URL(req.url).searchParams.get("letterId");
   const letter = letterId ? await getHintLetterStatus(session.user.id, letterId) : null;
+  if (letter?.hints?.deviceModel) letter.hints.deviceModel = await resolveDeviceModelName(letter.hints.deviceModel);
   return json({ ...view, ...(letterId ? { letter } : {}) });
 }
 
@@ -44,6 +46,7 @@ export async function POST(req: Request) {
   if (!limit.allowed) return tooManyRequests("Too many hint requests. Please wait a little.", limit);
 
   const outcome = await revealHintForLetter(session.user.id, letterId);
+  if (outcome.hints?.deviceModel) outcome.hints.deviceModel = await resolveDeviceModelName(outcome.hints.deviceModel);
   switch (outcome.code) {
     case "not_found":
       return apiError("That letter could not be found.", 404, { code: outcome.code, balance: outcome.balance });

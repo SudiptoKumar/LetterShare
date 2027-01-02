@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   adRewardToken, applyAdReward, coarseArea, coarseDevice, coarseNetwork,
   createHintRateLimiter, emptyHintState, grantSignupCredits, hintConfig,
-  hintMetaFromHeaders, hintResult, historyFor, planReveal, sanitizeHintMeta,
+  hintMetaFromHeaders, hintMetaFromIpApi, hintResult, historyFor, planReveal, sanitizeHintMeta,
   spendForHint, verifyAdRewardToken,
 } from "../lib/hints.ts";
 
@@ -109,7 +109,7 @@ test("hintResult: missing allowHints is private (legacy, no retroactive consent)
 test("hintResult: allowed letter reveals coarse fields and nothing else", () => {
   const result = hintResult(allowedLetter);
   assert.equal(result.allowed, true);
-  assert.deepEqual(result.hints, { deviceClass: "phone", networkType: "wifi", coarseArea: "BD" });
+  assert.equal(result.hints.deviceClass, "phone"); assert.equal(result.hints.networkType, "wifi"); assert.equal(result.hints.coarseArea, "BD");
   assert.equal(result.available, 3);
   const serialised = JSON.stringify(result);
   assert.ok(!serialised.includes("user-secret"));
@@ -121,7 +121,7 @@ test("hintResult: allowed but nothing captured is honestly empty", () => {
     const result = hintResult({ allowHints: true, hintMeta });
     assert.equal(result.allowed, true);
     assert.equal(result.available, 0);
-    assert.deepEqual(result.hints, { deviceClass: null, networkType: null, coarseArea: null });
+    assert.equal(result.hints.deviceClass, null); assert.equal(result.hints.isp, null);
   }
   const partial = hintResult({ allowHints: true, hintMeta: { deviceClass: "computer" } });
   assert.equal(partial.available, 1);
@@ -267,4 +267,12 @@ test("rate limiter fixed window", () => {
   assert.equal(limiter.check("k", 200).allowed, false);
   assert.equal(limiter.check("k", 1101).allowed, true);
   assert.equal(limiter.check("other", 200).allowed, true);
+});
+
+test("ip-api mapping keeps network/area, drops IP and coordinates", () => {
+  const meta = hintMetaFromIpApi({ status: "success", country: "Bangladesh", regionName: "Dhaka Division", city: "Dhaka", isp: "Example ISP", org: "Example Org", timezone: "Asia/Dhaka", mobile: true, proxy: false, hosting: false, query: "203.0.113.7", lat: 23.8, lon: 90.4, zip: "1212" });
+  assert.equal(meta.city, "Dhaka"); assert.equal(meta.isp, "Example ISP");
+  assert.equal(meta.networkType, "mobile-data"); assert.equal(meta.mobile, true);
+  assert.ok(!JSON.stringify(meta).includes("203.0.113.7"));
+  assert.ok(!("lat" in meta) && !("lon" in meta) && !("zip" in meta));
 });

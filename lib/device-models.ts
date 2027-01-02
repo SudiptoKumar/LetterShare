@@ -17,6 +17,7 @@ const MODEL_NAMES: Record<string, string> = {
   "SM-A536B": "Samsung Galaxy A53",
   "SM-A546B": "Samsung Galaxy A54",
   "SM-M526B": "Samsung Galaxy M52 5G",
+  "M2012K11AG": "POCO F3",
   "2201117TG": "Xiaomi 11 Lite 5G NE",
   "2201116SG": "Xiaomi 11T",
   "2201123G": "Xiaomi 12 Pro",

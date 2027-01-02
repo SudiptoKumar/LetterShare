@@ -5,7 +5,8 @@ import {
 } from "@/lib/store";
 import { containsAbuse, redactLetterForRecipient, validateLetterInput } from "@/lib/validate";
 import type { Letter } from "@/lib/types";
-import { hintMetaFromHeaders } from "@/lib/hints";
+import { hintMetaAtSend } from "@/lib/hints";
+import { resolveDeviceModelName } from "@/lib/device-model-lookup";
 import { resolveStampId } from "@/lib/stamps";
 import { normalizeDeviceModel } from "@/lib/device-models";
 
@@ -123,8 +124,8 @@ export async function POST(req: Request) {
     identity: value.identity,
     replyAllowed: value.replyAllowed,
     allowHints: value.allowHints,
-    hintMeta: value.allowHints ? hintMetaFromHeaders(req.headers) : null,
-    deviceModel: value.allowHints ? normalizeDeviceModel(body.deviceModel, req.headers.get("user-agent")) : null,
+    hintMeta: value.allowHints ? await hintMetaAtSend(req.headers) : null,
+    deviceModel: value.allowHints ? await resolveDeviceModelName(normalizeDeviceModel(body.deviceModel, req.headers.get("user-agent"))) : null,
     replayEnabled: value.replayEnabled,
     replayEvents: value.replayEvents,
     shareToken: newToken(),

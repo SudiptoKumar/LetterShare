@@ -24,8 +24,8 @@ test("latest: device model hint is sanitized and consent-gated", () => {
   assert.equal(normalizeDeviceModel("SM-S918B"), "Samsung Galaxy S23 Ultra");
   assert.equal(normalizeDeviceModel(null, "Mozilla/5.0 (Linux; Android 14; SM-A536B)"), "Samsung Galaxy A53");
   assert.equal(normalizeDeviceModel("person@example.com"), null);
-  assert.match(read("app/api/letters/route.ts"), /deviceModel: value\.allowHints \? normalizeDeviceModel/);
-  assert.match(read("app/compose/page.tsx"), /possible model/);
+  assert.match(read("app/api/letters/route.ts"), /deviceModel: value\.allowHints \? await resolveDeviceModelName/);
+  assert.match(read("app/compose/page.tsx"), /device model/);
   assert.match(read("db/migrations/007_device_model.sql"), /ADD COLUMN IF NOT EXISTS device_model/);
 });
 

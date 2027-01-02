@@ -79,6 +79,15 @@ export interface HintMeta {
   networkType?: NetworkType;
   /** Country or division level only, e.g. "BD" or "Dhaka Division". */
   coarseArea?: string;
+  country?: string;
+  region?: string;
+  city?: string;
+  isp?: string;
+  org?: string;
+  timezone?: string;
+  mobile?: boolean;
+  proxy?: boolean;
+  hosting?: boolean;
 }
 
 const DEVICE_CLASSES: readonly string[] = ["phone", "tablet", "computer", "unknown"];
@@ -143,6 +152,13 @@ export function sanitizeHintMeta(raw: unknown): HintMeta {
   if (network) out.networkType = network;
   const area = coarseArea(typeof meta.coarseArea === "string" ? meta.coarseArea : null);
   if (area) out.coarseArea = area;
+  for (const key of ["country", "region", "city", "isp", "org", "timezone"] as const) {
+    const value = cleanHintText(meta[key]);
+    if (value) out[key] = value;
+  }
+  for (const key of ["mobile", "proxy", "hosting"] as const) {
+    if (typeof meta[key] === "boolean") out[key] = meta[key] as boolean;
+  }
   return out;
 }
 
@@ -162,12 +178,70 @@ export function hintMetaFromHeaders(headers: { get(name: string): string | null 
   return meta;
 }
 
+function cleanHintText(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const value = raw.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
+  if (!value || value.length > 80 || /https?:\/|@|\d{1,3}(?:\.\d{1,3}){3}/.test(value)) return null;
+  return value;
+}
+
+/** Map an ip-api.com response to consented hint fields. IP/lat/lon/zip dropped. */
+export function hintMetaFromIpApi(data: unknown): Partial<HintMeta> {
+  if (!data || typeof data !== "object") return {};
+  const d = data as Record<string, unknown>;
+  if (d.status !== "success") return {};
+  const out: Partial<HintMeta> = {};
+  const country = cleanHintText(d.country); if (country) { out.country = country; out.coarseArea = country; }
+  const region = cleanHintText(d.regionName); if (region) out.region = region;
+  const city = cleanHintText(d.city); if (city) out.city = city;
+  const isp = cleanHintText(d.isp); if (isp) out.isp = isp;
+  const org = cleanHintText(d.org); if (org) out.org = org;
+  const timezone = cleanHintText(d.timezone); if (timezone) out.timezone = timezone;
+  if (typeof d.mobile === "boolean") out.mobile = d.mobile;
+  if (typeof d.proxy === "boolean") out.proxy = d.proxy;
+  if (typeof d.hosting === "boolean") out.hosting = d.hosting;
+  if (out.mobile) out.networkType = "mobile-data";
+  return out;
+}
+
+function senderIp(headers: { get(name: string): string | null }): string | null {
+  const ip = headers.get("x-real-ip") || headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "";
+  return /^[0-9a-fA-F:.]+$/.test(ip) && ip !== "::1" && !ip.startsWith("127.") ? ip : null;
+}
+
+/**
+ * Send-time hint capture: header facts plus ip-api.com network/area facts.
+ * The IP is used only for this server-side lookup and is never stored,
+ * logged, or revealed. Free ip-api is HTTP-only (45/min, non-commercial);
+ * set IP_API_KEY for the HTTPS pro endpoint. Failure keeps header facts.
+ */
+export async function hintMetaAtSend(
+  headers: { get(name: string): string | null },
+  fetchFn: typeof fetch = fetch,
+): Promise<HintMeta> {
+  const meta = hintMetaFromHeaders(headers);
+  const ip = senderIp(headers);
+  if (!ip) return meta;
+  const fields = "status,country,regionName,city,isp,org,timezone,mobile,proxy,hosting";
+  const key = process.env.IP_API_KEY;
+  const url = key
+    ? `https://pro.ip-api.com/json/${encodeURIComponent(ip)}?fields=${fields}&key=${encodeURIComponent(key)}`
+    : `http://ip-api.com/json/${encodeURIComponent(ip)}?fields=${fields}`;
+  try {
+    const res = await fetchFn(url, { signal: AbortSignal.timeout(2500) });
+    if (!res.ok) return meta;
+    return { ...meta, ...hintMetaFromIpApi(await res.json()) };
+  } catch {
+    return meta;
+  }
+}
+
 // ------------------------------------------------------------- hint result
 export interface HintResult {
   /** True only when the sender stored allowHints === true for this letter. */
   allowed: boolean;
   /** Coarse fields, null where nothing was captured. Null when not allowed. */
-  hints: { deviceClass: DeviceClass | null; networkType: NetworkType | null; coarseArea: string | null; deviceModel?: string | null } | null;
+  hints: { deviceClass: DeviceClass | null; networkType: NetworkType | null; coarseArea: string | null; country?: string | null; region?: string | null; city?: string | null; isp?: string | null; org?: string | null; timezone?: string | null; mobile?: boolean | null; proxy?: boolean | null; hosting?: boolean | null; deviceModel?: string | null } | null;
   /** How many of the optional, sender-consented fields actually have a value. */
   available: number;
 }
@@ -185,6 +259,15 @@ export function hintResult(letter: Pick<Letter, "allowHints" | "hintMeta" | "dev
     deviceClass: meta.deviceClass && meta.deviceClass !== "unknown" ? meta.deviceClass : null,
     networkType: meta.networkType ?? null,
     coarseArea: meta.coarseArea ?? null,
+    country: meta.country ?? null,
+    region: meta.region ?? null,
+    city: meta.city ?? null,
+    isp: meta.isp ?? null,
+    org: meta.org ?? null,
+    timezone: meta.timezone ?? null,
+    mobile: meta.mobile ?? null,
+    proxy: meta.proxy ?? null,
+    hosting: meta.hosting ?? null,
     ...(deviceModel ? { deviceModel } : {}),
   };
   const available = Object.values(hints).filter((v) => v !== null).length;
@@ -721,12 +804,12 @@ export async function revealHintForLetter(userId: string, letterId: string): Pro
     // Recheck consent + status INSIDE the spend transaction, row-locked:
     // a letter hidden / hints turned off after the pre-check must not spend.
     const letterRows = await q(
-      `SELECT recipient_id, status, allow_hints, hint_meta FROM letters WHERE id = $1 FOR UPDATE`, [letterId],
+      `SELECT recipient_id, status, allow_hints, hint_meta, device_model FROM letters WHERE id = $1 FOR UPDATE`, [letterId],
     );
     const row = letterRows[0];
     if (!row || row.recipient_id !== userId || row.status !== "delivered")
       return { code: "not_found" as RevealCode, spent: 0, balance: account.balance, allowHints: false, hints: null, available: 0 };
-    const freshLetter = { id: letterId, allowHints: row.allow_hints === true, hintMeta: row.hint_meta ?? null };
+    const freshLetter = { id: letterId, allowHints: row.allow_hints === true, hintMeta: row.hint_meta ?? null, deviceModel: row.device_model ?? null };
     const revealRows = await q(
       `SELECT id FROM hint_reveals WHERE user_id = $1 AND letter_id = $2`, [userId, letterId],
     );
