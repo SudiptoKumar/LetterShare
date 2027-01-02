@@ -71,6 +71,15 @@ function SendLetterIcon() {
 }
 
 
+const SALUTATIONS = [
+  ["প্রিয় তুমি,", "Dear you,"],
+  ["প্রিয় বন্ধু,", "Dear friend,"],
+  ["স্নেহের তুমি,", "Dearest you,"],
+  ["মায়ার মানুষ,", "Dear heart,"],
+  ["প্রিয়জন,", "Dear one,"],
+  ["হৃদয়ের মানুষ,", "Dear soul,"],
+] as const;
+
 const SIGN_OFFS = [
   ["ভালোবাসায়,\nবেনামী", "With love,\nAnonymous"],
   ["মায়ায়,\nতোমারই", "With affection,\nYours"],
@@ -98,6 +107,8 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
   const [to, setTo] = useState(params.get("to") || initialTo);
   const [isPublic, setIsPublic] = useState(params.get("public") === "1");
   const [subject, setSubject] = useState("");
+  const [salutation, setSalutation] = useState<string>(lang === "en" ? SALUTATIONS[0][1] : SALUTATIONS[0][0]);
+  const [customSalutation, setCustomSalutation] = useState(false);
   const [body, setBody] = useState("");
   const [themeId, setThemeId] = useState("alpana");
   const [signOff, setSignOff] = useState<string>(SIGN_OFFS[0][0]);
@@ -118,6 +129,8 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
   const startRef = useRef<number>(0);
   const prevBodyRef = useRef("");
   const prevSubjectRef = useRef("");
+  const prevSalutationRef = useRef<string>(lang === "en" ? SALUTATIONS[0][1] : SALUTATIONS[0][0]);
+  const salutationInputRef = useRef<HTMLInputElement | null>(null);
   const lastCaretRef = useRef<{ field: ReplayField; pos: number } | null>(null);
   const restoredKeyRef = useRef<string | null>(null);
   const sendRequestIdRef = useRef<string | null>(null);
@@ -133,7 +146,7 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
 
   function draftPayload() {
     return {
-      to, subject, body, theme: themeId, fontId: FONT_ID, stampId, isPublic,
+      to, subject, salutation, body, signOff, theme: themeId, fontId: FONT_ID, stampId, isPublic,
       identity: IDENTITY, replyAllowed: REPLY_ALLOWED, allowHints: ALLOW_HINTS, replayOn: REPLAY_ON,
       replayEvents: finalReplayEvents(), savedAt: new Date().toISOString(),
     };
@@ -146,8 +159,13 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
       const raw = localStorage.getItem(draftKey);
       if (raw) {
         const d = JSON.parse(raw);
-        if ((d.body || d.subject) && !body && !subject) {
+        if ((d.body || d.subject || d.salutation) && !body && !subject) {
           setSubject(d.subject || ""); setBody(d.body || "");
+          if (typeof d.salutation === "string" && d.salutation) {
+            setSalutation(d.salutation); prevSalutationRef.current = d.salutation;
+            setCustomSalutation(!SALUTATIONS.some(([bn, en]) => d.salutation === bn || d.salutation === en));
+          }
+          if (typeof d.signOff === "string" && d.signOff) setSignOff(d.signOff);
           prevBodyRef.current = d.body || ""; prevSubjectRef.current = d.subject || "";
           if (!params.get("to") && d.to) setTo(d.to);
           if (typeof d.isPublic === "boolean" && params.get("public") === null) setIsPublic(d.isPublic);
@@ -187,7 +205,7 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
     }, 600);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [to, subject, body, themeId, stampId, isPublic, receipt, lang, draftReady, draftKey]);
+  }, [to, subject, salutation, body, signOff, themeId, stampId, isPublic, receipt, lang, draftReady, draftKey]);
 
   function replayNow() {
     if (!startRef.current) startRef.current = Date.now();
@@ -216,12 +234,22 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
   }
   function finalReplayEvents() {
     const end = startRef.current ? Date.now() - startRef.current : replayDuration(eventsRef.current);
-    return ensureFinal(eventsRef.current, body, subject.trim(), end);
+    return ensureFinal(eventsRef.current, body, subject.trim(), end, salutation);
   }
   function onSubject(next: string) {
     recordField("subject", next, prevSubjectRef.current);
     prevSubjectRef.current = next;
     setSubject(next);
+  }
+  function onSalutation(next: string) {
+    // Seed the default that was already on the paper, so replay edits
+    // apply to the exact starting salutation instead of an empty field.
+    if (!eventsRef.current.some((e) => e.field === "salutation") && prevSalutationRef.current) {
+      eventsRef.current.push(...diffEvents("", prevSalutationRef.current, 0, "salutation"));
+    }
+    recordField("salutation", next, prevSalutationRef.current);
+    prevSalutationRef.current = next;
+    setSalutation(next);
   }
   function onBody(next: string) {
     recordField("body", next, prevBodyRef.current);
@@ -299,7 +327,7 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
           to: isPublic ? undefined : to.trim().replace(/^@/, ""),
           recipientUsername: isPublic ? undefined : to.trim().replace(/^@/, ""),
           isPublic, public: isPublic, visibility: isPublic ? "public" : "private",
-          subject: subject.trim(), body, signOff, theme: themeToApi(themeId), fontId: FONT_ID, font: FONT_ID, stampId,
+          subject: subject.trim(), salutation, body, signOff, theme: themeToApi(themeId), fontId: FONT_ID, font: FONT_ID, stampId,
           identity: IDENTITY, anonymous: true,
           replyAllowed: REPLY_ALLOWED, allowHints: ALLOW_HINTS, replay: REPLAY_ON, replayEnabled: REPLAY_ON,
           replayEvents: finalReplayEvents(),
@@ -324,7 +352,7 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
     try {
       await api("/api/letters", { method: "POST", body: JSON.stringify({
         draft: true, recipientUsername: isPublic ? undefined : to.trim().replace(/^@/, "") || undefined,
-        visibility: isPublic ? "public" : "private", subject: subject.trim(), body, signOff,
+        visibility: isPublic ? "public" : "private", subject: subject.trim(), salutation, body, signOff,
         theme: themeToApi(themeId), fontId: FONT_ID, font: FONT_ID, stampId,
         identity: IDENTITY, replyAllowed: REPLY_ALLOWED, allowHints: ALLOW_HINTS, replayEnabled: REPLAY_ON,
         replayEvents: finalReplayEvents(),
@@ -350,13 +378,13 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
           {shareUrl && (
             <>
               <code style={{ display: "block", background: C.canvas, border: `1px solid ${C.border}`, borderRadius: 8, padding: 12, wordBreak: "break-all", margin: "16px 0" }}>{shareUrl}</code>
-              <ShareSheet title={subject || L(lang, "একটি চিঠি", "A letter")} text={L(lang, "আপনার জন্য একটি চিঠি", "A letter for you")} url={shareUrl} lang={lang} cardText={body.slice(0, 240)} theme={theme.id} />
+              <ShareSheet title={subject || L(lang, "একটি চিঠি", "A letter")} text={L(lang, "আপনার জন্য একটি চিঠি", "A letter for you")} url={shareUrl} lang={lang} cardText={[salutation, body, signOff].filter(Boolean).join("\n\n").slice(0, 240)} theme={theme.id} />
             </>
           )}
           <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap", marginTop: 20 }}>
             {receipt.id && <Link style={btn} href={`/letters/${receipt.id}`}>{L(lang, "চিঠিটি দেখুন", "View letter")}</Link>}
             <Link style={btnGhost} href="/mailbox">{L(lang, "ডাকবাক্স", "Mailbox")}</Link>
-            <button type="button" style={btnGhost} onClick={() => { setReceipt(null); setBody(""); setSubject(""); prevBodyRef.current = ""; eventsRef.current = []; startRef.current = 0; firstWriteRef.current = 0; erasedRef.current = 0; prevSubjectRef.current = ""; lastCaretRef.current = null; }}>{L(lang, "আরেকটি লিখুন", "Write another")}</button>
+            <button type="button" style={btnGhost} onClick={() => { const first = lang === "en" ? SALUTATIONS[0][1] : SALUTATIONS[0][0]; setReceipt(null); setBody(""); setSubject(""); setSalutation(first); setCustomSalutation(false); prevBodyRef.current = ""; eventsRef.current = []; startRef.current = 0; firstWriteRef.current = 0; erasedRef.current = 0; prevSubjectRef.current = ""; prevSalutationRef.current = first; lastCaretRef.current = null; }}>{L(lang, "আরেকটি লিখুন", "Write another")}</button>
           </div>
         </div>
       </main>
@@ -446,8 +474,21 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
             onSelect={(e) => recordCaret("subject", e.currentTarget.selectionStart ?? 0)}
             maxLength={120} placeholder={L(lang, "বিষয়", "Subject")}
             aria-label={L(lang, "বিষয়", "Subject")} style={{ color: theme.accent }} />
-          <div className="compose-b-salut" style={{ fontFamily: FONT_FAMILY }}>
-            {L(lang, "প্রিয় তুমি,", "Dear you,")}
+          <input id="salutation" ref={salutationInputRef} className="compose-b-salut" value={salutation}
+            onChange={(e) => { setCustomSalutation(true); onSalutation(e.target.value); }}
+            onSelect={(e) => recordCaret("salutation", e.currentTarget.selectionStart ?? 0)}
+            maxLength={120} style={{ fontFamily: FONT_FAMILY, color: theme.ink }}
+            placeholder={L(lang, "প্রিয় তুমি,", "Dear you,")}
+            aria-label={L(lang, "সম্বোধন", "Salutation")} />
+          <div className="compose-b-signopts compose-b-salutopts" role="group" aria-label={L(lang, "সম্বোধন", "Salutation")}>
+            {SALUTATIONS.map(([bn, en]) => {
+              const value = lang === "bn" ? bn : en;
+              return (<button key={bn} type="button" aria-pressed={!customSalutation && salutation === value}
+                className={!customSalutation && salutation === value ? "is-on" : ""}
+                onClick={() => { setCustomSalutation(false); onSalutation(value); }}>{value}</button>);
+            })}
+            <button type="button" aria-pressed={customSalutation} className={customSalutation ? "is-on" : ""}
+              onClick={() => { setCustomSalutation(true); salutationInputRef.current?.focus(); salutationInputRef.current?.select(); }}>{L(lang, "নিজে লিখুন", "Write your own")}</button>
           </div>
           <textarea id="body" className="compose-b-body" value={body}
             onChange={(e) => onBody(e.target.value)}

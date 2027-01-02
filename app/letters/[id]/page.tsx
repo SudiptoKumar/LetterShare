@@ -63,7 +63,7 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
     // Playback ends on the exact letter, even for older captures.
     const hasSubject = shifted.some((e: any) => e.field === "subject");
     const endSubject = hasSubject ? (letter?.subject || "") : frameAt(shifted, Number.POSITIVE_INFINITY).subject;
-    return ensureFinal(shifted, letter?.body || "", endSubject, replayDuration(shifted));
+    return ensureFinal(shifted, letter?.body || "", endSubject, replayDuration(shifted), letter?.salutation || "");
   }, [letter]);
   const hasSubjectReplay = useMemo(() => events.some((e) => e.field === "subject"), [events]);
   const [replayFrame, setReplayFrame] = useState<ReplayFrame | null>(null);
@@ -139,7 +139,7 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
         title: letter.subject || letter.title || L(lang, "একটি চিঠি", "A letter"),
         url: shareUrl,
         // Body only: sender identity is never drawn on the card.
-        cardText: String(letter.body || ""),
+        cardText: [letter.salutation, letter.body, letter.signOff].filter(Boolean).join("\n\n"),
         theme: themeFromApi(letter.theme) as any,
         stampId: letter.stampId,
         lang,
@@ -223,6 +223,7 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
             </div>
             <LetterPaper theme={themeFromApi(letter.theme) as any}
               subject={replayFrame && hasSubjectReplay ? replayFrame.subject : (letter.subject || letter.title || "")}
+              salutation={replayFrame ? replayFrame.salutation : letter.salutation}
               body={replayFrame ? replayFrame.body : (letter.body || "")} signOff={letter.signOff}
               senderName={anonymous ? L(lang, "বেনামী", "Anonymous") : senderLabel(letter, lang)} lang={lang}
               replayCaret={replayFrame ? { field: replayFrame.field, pos: replayFrame.caret } : null} stampId={letter.stampId} />
@@ -279,7 +280,7 @@ export default function LetterPage({ params }: { params: Promise<{ id: string }>
               {!letter.isMine && letter.visibility === "private" ? <HintCard letterId={letter.id} allowHints={letter.allowHints} /> : null}
               {shareOpen && <ShareSheet title={letter.subject || L(lang, "একটি চিঠি", "A letter")} text={L(lang, "Letter Share-এ একটি চিঠি", "A letter on Letter Share")}
                 url={letter.shareToken ? `${origin}/share/${letter.shareToken}` : `${origin}/letters/${id}`} lang={lang}
-                cardText={String(letter.body || "").slice(0, 240)} theme={themeFromApi(letter.theme) as any} stampId={letter.stampId} onShared={recordShare} />}            </div>
+                cardText={[letter.salutation, letter.body, letter.signOff].filter(Boolean).join("\n\n").slice(0, 240)} theme={themeFromApi(letter.theme) as any} stampId={letter.stampId} onShared={recordShare} />}            </div>
 
             {replies.length > 0 && (
               <section style={{ marginTop: 22 }}>

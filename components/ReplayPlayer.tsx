@@ -42,7 +42,7 @@ export default function ReplayPlayer({
   function show(ms: number) {
     stateRef.current = advanceReplay(stateRef.current, eventsRef.current, ms);
     const s = stateRef.current;
-    onFrameRef.current({ body: s.body, subject: s.subject, caret: s.caret, field: s.field });
+    onFrameRef.current({ body: s.body, subject: s.subject, salutation: s.salutation, caret: s.caret, field: s.field });
     setPosMs(ms);
   }
 

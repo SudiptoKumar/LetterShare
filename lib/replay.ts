@@ -9,7 +9,7 @@
 // - caret:  the writer moved the caret to pos in field (click / arrows /
 //           selection), so playback shows the cursor where it really was
 
-export type ReplayField = "body" | "subject";
+export type ReplayField = "body" | "subject" | "salutation";
 
 export interface ReplayEvent {
   t: number;
@@ -23,6 +23,7 @@ export interface ReplayEvent {
 export interface ReplayFrame {
   body: string;
   subject: string;
+  salutation: string;
   caret: number;
   field: ReplayField;
 }
@@ -56,23 +57,23 @@ export interface ReplayState extends ReplayFrame {
 }
 
 export function emptyReplayState(): ReplayState {
-  return { body: "", subject: "", caret: 0, field: "body", index: 0, atMs: 0 };
+  return { body: "", subject: "", salutation: "", caret: 0, field: "body", index: 0, atMs: 0 };
 }
 
 function applyOne(state: ReplayState, ev: ReplayEvent): void {
-  const field: ReplayField = ev.field === "subject" ? "subject" : "body";
-  const text = field === "subject" ? state.subject : state.body;
+  const field: ReplayField = ev.field === "subject" || ev.field === "salutation" ? ev.field : "body";
+  const text = field === "subject" ? state.subject : field === "salutation" ? state.salutation : state.body;
   const fallbackPos = ev.type === "delete" ? Math.max(0, text.length - (ev.count || 1)) : text.length;
   const pos = Math.max(0, Math.min(text.length, Number.isFinite(ev.pos) ? Number(ev.pos) : fallbackPos));
   if (ev.type === "delete") {
     const count = Math.max(0, Math.min(ev.count || 1, text.length - pos));
     const next = text.slice(0, pos) + text.slice(pos + count);
-    if (field === "subject") state.subject = next; else state.body = next;
+    if (field === "subject") state.subject = next; else if (field === "salutation") state.salutation = next; else state.body = next;
     state.caret = pos;
   } else if (ev.type === "insert") {
     const inserted = ev.text || "";
     const next = text.slice(0, pos) + inserted + text.slice(pos);
-    if (field === "subject") state.subject = next; else state.body = next;
+    if (field === "subject") state.subject = next; else if (field === "salutation") state.salutation = next; else state.body = next;
     state.caret = pos + inserted.length;
   } else {
     state.caret = pos;
@@ -98,7 +99,7 @@ export function advanceReplay(state: ReplayState, events: ReplayEvent[], uptoMs:
 /** Frame at an exact timestamp, from scratch. */
 export function frameAt(events: ReplayEvent[], uptoMs: number): ReplayFrame {
   const s = advanceReplay(emptyReplayState(), events, uptoMs);
-  return { body: s.body, subject: s.subject, caret: s.caret, field: s.field };
+  return { body: s.body, subject: s.subject, salutation: s.salutation, caret: s.caret, field: s.field };
 }
 
 /**
@@ -106,15 +107,22 @@ export function frameAt(events: ReplayEvent[], uptoMs: number): ReplayFrame {
  * (restored draft without events, event cap, trimmed subject), append the
  * correcting diff at the end time instead of replaying a wrong letter.
  */
-export function ensureFinal(events: ReplayEvent[], body: string, subject: string, endMs: number): ReplayEvent[] {
-  if (!events.length && !body && !subject) return events;
+export function ensureFinal(events: ReplayEvent[], body: string, subject: string, endMs: number, salutation = ""): ReplayEvent[] {
+  if (!events.length && !body && !subject && !salutation) return events;
   const end = Math.max(endMs, replayDuration(events));
   const frame = frameAt(events, Number.POSITIVE_INFINITY);
+  const hasSalutation = events.some((e) => e.field === "salutation");
+  // The salutation is on the paper before writing starts. With no captured
+  // salutation edit, show the exact final salutation from t=0.
+  const salutationFixes = hasSalutation
+    ? diffEvents(frame.salutation, salutation, end, "salutation")
+    : salutation ? diffEvents("", salutation, 0, "salutation") : [];
   const fixes = [
     ...diffEvents(frame.subject, subject, end, "subject"),
     ...diffEvents(frame.body, body, end, "body"),
+    ...salutationFixes,
   ];
-  return fixes.length ? [...events, ...fixes] : events;
+  return fixes.length ? [...events, ...fixes].sort((a, b) => a.t - b.t) : events;
 }
 
 /** Server-side sanitising: keep order, fields and caret moves, cap sizes. */
@@ -127,7 +135,7 @@ export function normalizeReplayEvents(raw: unknown, sanitizeText: (s: string) =>
     const e = item as Record<string, unknown>;
     const t = typeof e.t === "number" && Number.isFinite(e.t) ? Math.max(0, Math.min(Math.round(e.t), 3_600_000)) : 0;
     const pos = typeof e.pos === "number" && Number.isFinite(e.pos) ? Math.max(0, Math.min(Math.floor(e.pos), REPLAY_TEXT_MAX)) : null;
-    const field: ReplayField = e.field === "subject" ? "subject" : "body";
+    const field: ReplayField = e.field === "subject" || e.field === "salutation" ? e.field : "body";
     if (e.type === "insert" && typeof e.text === "string" && e.text.length > 0) {
       const text = sanitizeText(e.text).slice(0, REPLAY_TEXT_MAX);
       if (!text || totalText + text.length > REPLAY_TOTAL_TEXT_MAX) continue;

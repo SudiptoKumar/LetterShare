@@ -103,7 +103,7 @@ export async function POST(req: Request) {
         return apiError("This mailbox is paused right now and is not receiving letters.", 403);
       if (await isBlocked(recipientId, session?.user.id ?? null, session ? null : key))
         return apiError("This letter could not be delivered.", 403);
-      if (recipient.filterEnabled && containsAbuse(`${value.subject} ${value.body}`))
+      if (recipient.filterEnabled && containsAbuse(`${value.subject} ${value.salutation ?? ""} ${value.body} ${value.signOff ?? ""}`))
         return apiError("This letter was stopped by the recipient's word filter. Please reword it kindly.", 422);
     }
   }
@@ -116,7 +116,7 @@ export async function POST(req: Request) {
     senderKey: session ? null : key,
     recipientId,
     subject: value.subject,
-    body: value.body, signOff: value.signOff,
+    salutation: value.salutation, body: value.body, signOff: value.signOff,
     theme: value.theme,
     fontId: value.fontId,
     stampId: resolveStampId(value.stampId),

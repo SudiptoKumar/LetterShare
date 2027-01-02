@@ -171,6 +171,7 @@ export interface LetterInput {
   visibility: Visibility;
   recipientUsername: string | null;
   subject: string;
+  salutation: string | null;
   body: string;
   signOff: string | null;
   theme: LetterTheme;
@@ -223,6 +224,7 @@ export function validateLetterInput(
       visibility,
       recipientUsername,
       subject,
+      salutation: stripHtml(raw.salutation).slice(0, 120) || null,
       body,
       signOff: stripHtml(raw.signOff).slice(0, 120) || null,
       theme,
@@ -235,7 +237,7 @@ export function validateLetterInput(
       // Playback must end on the exact stored subject/body, even if capture
       // missed an edit or the stored text was trimmed.
       replayEvents: replayEnabled
-        ? ensureFinal(capturedReplay, body, subject, replayDuration(capturedReplay))
+        ? ensureFinal(capturedReplay, body, subject, replayDuration(capturedReplay), stripHtml(raw.salutation).slice(0, 120))
         : [],
       tags,
       draft,
@@ -268,6 +270,7 @@ export function redactLetterForRecipient(letter: Letter, opts: RedactOptions = {
     id: letter.id,
     visibility: letter.visibility,
     subject: letter.subject,
+    salutation: letter.salutation ?? null,
     body: letter.body,
     signOff: letter.signOff ?? null,
     theme: letter.theme,

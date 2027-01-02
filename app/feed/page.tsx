@@ -141,7 +141,7 @@ function FeedCard({ letter, lang, signedIn, meUsername }: { letter: AnyRec; lang
 
       <Link href={`/letters/${letter.id}`} className="feed-letter-link" aria-label={letter.subject || "Letter"}>
         <LetterPaper theme={letter.theme || "classic"} lang={lang as "bn" | "en"} compact
-          subject={letter.subject} body={letter.body} signOff={letter.signOff} stampId={letter.stampId} />
+          subject={letter.subject} salutation={letter.salutation} body={letter.body} signOff={letter.signOff} stampId={letter.stampId} />
       </Link>
 
       <div className="feed-summary" aria-label={L(lang, "চিঠির হিসাব", "Letter activity")}>
@@ -175,7 +175,7 @@ function FeedCard({ letter, lang, signedIn, meUsername }: { letter: AnyRec; lang
 
       {shareOpen && (
         <ShareSheet title={letter.subject || "Letter Share"} text={L(lang, "Letter Share-এ একটি চিঠি", "A letter on Letter Share")}
-          url={url} lang={lang as "bn" | "en"} cardText={(letter.body || "").slice(0, 240)} theme={letter.theme || "classic"} stampId={letter.stampId} onShared={recordShare} />
+          url={url} lang={lang as "bn" | "en"} cardText={[letter.salutation, letter.body, letter.signOff].filter(Boolean).join("\n\n").slice(0, 240)} theme={letter.theme || "classic"} stampId={letter.stampId} onShared={recordShare} />
       )}
 
       {notice && <p role="status" style={{ marginTop: 10, fontWeight: 600 }}>{notice}</p>}

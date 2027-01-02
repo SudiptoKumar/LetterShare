@@ -7,6 +7,7 @@ import { JuteThreadDivider, RegisteredLabel, RubberDateStamp } from "./Postcard"
 type LetterPaperProps = {
   theme: ThemeId | LetterTheme;
   subject?: string;
+  salutation?: string | null;
   body?: string;
   /** Shown as sign-off only when provided. Never invent a sender. */
   senderName?: string;
@@ -18,7 +19,7 @@ type LetterPaperProps = {
   /** Blinking cursor after the body text (writing replay). */
   replayCursor?: boolean;
   /** Exact replay caret: field + character position inside that field. */
-  replayCaret?: { field: "body" | "subject"; pos: number } | null;
+  replayCaret?: { field: "body" | "subject" | "salutation"; pos: number } | null;
   stampId?: string | null;
   /** Optional additional stamps, kept in a tidy row at the same postal corner. */
   stampIds?: string[];
@@ -194,7 +195,7 @@ const INLAND_LINES =
 const TORN_CLIP =
   "polygon(1% 0.5%, 12% 0%, 30% 0.6%, 52% 0%, 74% 0.7%, 92% 0.1%, 99.4% 1.2%, 99.8% 18%, 99.2% 42%, 99.9% 66%, 99.3% 88%, 98.8% 99.2%, 84% 99.7%, 60% 99.2%, 38% 99.8%, 16% 99.3%, 1.2% 99.6%, 0.3% 86%, 0.8% 60%, 0.2% 34%, 0.7% 12%)";
 
-function withCaret(text: string, caret: { field: "body" | "subject"; pos: number } | null, field: "body" | "subject") {
+function withCaret(text: string, caret: { field: "body" | "subject" | "salutation"; pos: number } | null, field: "body" | "subject" | "salutation") {
   if (!caret || caret.field !== field) return text;
   const pos = Math.max(0, Math.min(text.length, caret.pos));
   return (<>{text.slice(0, pos)}<span className="replay-cursor" aria-hidden="true" />{text.slice(pos)}</>);
@@ -203,6 +204,7 @@ function withCaret(text: string, caret: { field: "body" | "subject"; pos: number
 export function LetterPaper({
   theme: themeProp,
   subject,
+  salutation,
   body,
   senderName,
   signOff,
@@ -271,6 +273,12 @@ export function LetterPaper({
         <h3 className={`letter-subject ${fontClass}`} style={{ color: theme.accent, paddingRight: stamps.length ? stampReserve : undefined, minHeight: stamps.length ? stampSize : undefined }}>
           {withCaret(subject || "", replayCaret, "subject")}
         </h3>
+      ) : null}
+
+      {salutation || replayCaret?.field === "salutation" ? (
+        <p className={`letter-salutation ${fontClass}`} style={stamps.length && !subject ? { paddingRight: stampReserve } : undefined}>
+          {withCaret(salutation || "", replayCaret, "salutation")}
+        </p>
       ) : null}
 
       {body || replayCursor || replayCaret ? (
