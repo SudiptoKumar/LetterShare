@@ -3459,6 +3459,13 @@ body{background-image:url("/doodle-wallpaper.svg");background-size:420px 420px;b
 .compose-b-random{width:50px;height:50px;padding:0;border-radius:50%;flex:0 0 auto;border:0;background:#a5232c;color:#fff8e9;display:grid;place-items:center;box-shadow:0 8px 18px rgba(165,35,44,.32);cursor:pointer;transition:transform .2s}
 .compose-b-random:active{transform:scale(.9) rotate(-8deg)}
 .compose-b-close{width:50px;height:50px;padding:0;border-radius:50%;flex:0 0 auto;border:1.5px solid #e0cda6;background:#fffdf7;color:#6b4a2f;display:grid;place-items:center;cursor:pointer}
+.compose-b-added{margin:0 0 16px;background:#f3e2c8;border:1.5px dashed #c98a3d;border-radius:16px;padding:12px}
+.compose-b-added h3{font-family:"Hind Siliguri",sans-serif;font-size:16px;margin:0 0 10px;color:#2b2118}
+.compose-b-addedrow{display:flex;gap:12px;min-height:92px;align-items:flex-start}
+.compose-b-addedstamp{position:relative;display:block}
+.compose-b-addedstamp img{width:72px;height:92px;object-fit:contain;display:block;background:#fffdf7;border-radius:8px;padding:4px}
+.compose-b-addedremove{position:absolute;top:-10px;right:-10px;width:30px;height:30px;padding:0;border-radius:50%;border:2px solid #fff;background:#9e1b32;color:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.compose-b-addedremove:active{transform:scale(.9)}
 .compose-b-stampgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .compose-b-stampcard{border:1.5px solid #e4d3ac;border-radius:14px;background:#fffdf7;padding:9px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;animation:composeBStampPop .38s cubic-bezier(.22,1.4,.36,1) both}
 .compose-b-stampcard img{width:100%;height:104px;object-fit:contain;display:block}
