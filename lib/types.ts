@@ -74,7 +74,7 @@ export interface ReplayEvent {
   /** Caret position in the field when the event happened. */
   pos?: number;
   /** Which field was edited. Missing means body (older letters). */
-  field?: "body" | "subject";
+  field?: "body" | "subject" | "salutation";
 }
 
 export interface Letter {
@@ -89,6 +89,7 @@ export interface Letter {
   senderKey: string | null;
   recipientId: string | null;
   subject: string;
+  salutation?: string | null;
   /** Plain text only. HTML is stripped on write. */
   body: string;
   signOff?: string | null;
@@ -252,6 +253,7 @@ export interface Draft {
   recipientUsername: string | null;
   visibility: Visibility;
   subject: string;
+  salutation?: string | null;
   body: string;
   signOff?: string | null;
   theme: LetterTheme;

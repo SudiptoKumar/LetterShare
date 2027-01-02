@@ -3498,3 +3498,10 @@ body{background-image:url("/doodle-wallpaper.svg");background-size:420px 420px;b
 .compose-b-signopts button{flex:0 0 auto;min-height:40px;padding:7px 12px;border-radius:999px;border:1.5px solid var(--letter-border);background:transparent;color:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .compose-b-signopts button.is-on{background:var(--letter-accent);border-color:var(--letter-accent);color:#fff8e9}
 .compose-b-signcustom{width:100%;margin-top:8px;border:1.5px dashed var(--letter-border);border-radius:12px;background:transparent;padding:10px 12px;font-size:19px;text-align:end;outline:0;resize:none}
+
+/* Editable salutation: same handwriting scale on compose and receiver. */
+.compose-b-salut{width:100%;border:0;background:transparent;outline:0;padding:0;color:inherit}
+.compose-b-salut::placeholder{opacity:.45}
+.compose-b-salutopts{padding-top:8px}
+.letter-salutation{font-size:clamp(20px,3vw,24px);font-weight:700;line-height:1.5;margin:14px 0 6px;white-space:pre-wrap;overflow-wrap:break-word}
+.letter-paper-compact .letter-salutation{font-size:19px;margin:10px 0 4px}
