@@ -105,6 +105,9 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
   const [stampId, setStampId] = useState("random");
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sheetSet, setSheetSet] = useState<string[]>([]);
+  // Karn stamp flow: the stamp on the paper is a default. The first pick
+  // in the sheet REPLACES it; later picks add, up to 3.
+  const [replacePending, setReplacePending] = useState(true);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [receipt, setReceipt] = useState<any>(null);
@@ -235,10 +238,27 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
     setSheetSet((prev) => randomStamps(prev));
   }
   function pickStamp(id: string) {
+    if (replacePending) {
+      // First select replaces the default stamp on the paper.
+      setReplacePending(false);
+      setStampId(id);
+      return;
+    }
     const next = selectedIds.includes(id)
       ? selectedIds.filter((x) => x !== id)
       : [...selectedIds, id].slice(0, 3);
-    setStampId(next.length ? next.join(",") : "random");
+    if (next.length) { setStampId(next.join(",")); return; }
+    // Never leave the paper stampless: a fresh default takes its place,
+    // and the next pick replaces that default again.
+    setReplacePending(true);
+    setStampId(randomStamps([id], 1)[0]);
+  }
+  function removeStamp(id: string) {
+    setReplacePending(false);
+    const next = selectedIds.filter((x) => x !== id);
+    if (next.length) { setStampId(next.join(",")); return; }
+    setReplacePending(true);
+    setStampId(randomStamps([id], 1)[0]);
   }
 
   async function send(e: React.FormEvent) {
@@ -478,6 +498,25 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
                 aria-label={L(lang, "বন্ধ", "Close")} title={L(lang, "বন্ধ", "Close")}>
                 <Icon><path d="M18 6 6 18M6 6l12 12" /></Icon>
               </button>
+            </div>
+            <div className="compose-b-added">
+              <h3>{L(lang, "বাছাই করা ডাকটিকিট", "Chosen stamps")} ({bnDigits(selectedIds.length)}/{bnDigits(3)})</h3>
+              <div className="compose-b-addedrow">
+                {selectedIds.map((id) => {
+                  const s = getStamp(id);
+                  if (!s) return null;
+                  return (
+                    <span key={id} className="compose-b-addedstamp">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={s.image} alt={s.nameBn} loading="lazy" decoding="async" />
+                      <button type="button" className="compose-b-addedremove" onClick={() => removeStamp(id)}
+                        aria-label={L(lang, "সরান", "Remove")} title={L(lang, "সরান", "Remove")}>
+                        <Icon size={15}><path d="M18 6 6 18M6 6l12 12" /></Icon>
+                      </button>
+                    </span>
+                  );
+                })}
+              </div>
             </div>
             <div className="compose-b-stampgrid">
               {sheetSet.map((id, i) => {
