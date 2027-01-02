@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   adRewardToken, applyAdReward, coarseArea, coarseDevice, coarseNetwork,
   createHintRateLimiter, emptyHintState, grantSignupCredits, hintConfig,
-  hintEntitlement, hintMetaFromHeaders, hintMetaFromIpApi, hintResult, historyFor, planReveal, sanitizeHintMeta,
+  hintEntitlement, hintMetaFromHeaders, hintMetaFromIpApi, hintResult, historyFor, openedFrom, phonePlatform, planReveal, sanitizeClientHintSignals, sanitizeHintMeta,
   spendForHint, verifyAdRewardToken,
 } from "../lib/hints.ts";
 
@@ -88,7 +88,9 @@ test("hintMetaFromHeaders captures coarse send-time facts only", () => {
     ["x-forwarded-for", "203.0.113.7"],
   ]);
   const meta = hintMetaFromHeaders({ get: (n) => headers.get(n) ?? null });
-  assert.deepEqual(meta, { deviceClass: "phone", networkType: "mobile-data", coarseArea: "BD" });
+  assert.equal(meta.deviceClass, "phone"); assert.equal(meta.networkType, "mobile-data");
+  assert.equal(meta.coarseArea, "BD"); assert.equal(meta.phonePlatform, "android");
+  assert.equal(meta.openedFrom, "browser"); assert.ok(Number.isFinite(Date.parse(meta.sentAt)));
   assert.ok(!JSON.stringify(meta).includes("203.0.113.7"));
 });
 
@@ -270,11 +272,12 @@ test("rate limiter fixed window", () => {
 });
 
 test("ip-api mapping keeps network/area, drops IP and coordinates", () => {
-  const meta = hintMetaFromIpApi({ status: "success", country: "Bangladesh", regionName: "Dhaka Division", city: "Dhaka", isp: "Example ISP", org: "Example Org", timezone: "Asia/Dhaka", mobile: true, proxy: false, hosting: false, query: "203.0.113.7", lat: 23.8, lon: 90.4, zip: "1212" });
+  const meta = hintMetaFromIpApi({ status: "success", country: "Bangladesh", regionName: "Dhaka Division", district: "Dhaka District", city: "Dhaka", isp: "Example ISP", org: "Example Org", timezone: "Asia/Dhaka", mobile: true, proxy: false, hosting: false, query: "203.0.113.7", lat: 23.8, lon: 90.4, zip: "1212" });
   assert.equal(meta.city, "Dhaka"); assert.equal(meta.isp, "Example ISP");
   assert.equal(meta.networkType, "mobile-data"); assert.equal(meta.mobile, true);
   assert.ok(!JSON.stringify(meta).includes("203.0.113.7"));
   assert.ok(!("lat" in meta) && !("lon" in meta) && !("zip" in meta));
+  assert.equal(meta.district, "Dhaka District"); assert.equal(meta.postcode, "1212");
 });
 
 test("30-day free unlimited: entitlement boundary and no credit spend", () => {
@@ -290,4 +293,19 @@ test("30-day free unlimited: entitlement boundary and no credit spend", () => {
   assert.equal(state.ledger.filter((e) => e.kind === "hint_spend").length, 0);
   const old = spendForHint(state, { userId: "new-user", letter: { ...allowedLetter, id: "letter-2" }, config: cfg(), accountCreatedAt: created }, "2027-02-01T00:00:00.000Z", ids);
   assert.equal(old.plan, "insufficient");
+});
+
+test("browser signals: platform, opened-from, battery, screen, writing sanitized", () => {
+  assert.equal(phonePlatform("Mozilla iPhone Mobile"), "iphone");
+  assert.equal(phonePlatform("Mozilla Android Mobile"), "android");
+  assert.equal(openedFrom("Mozilla FBAN/FB4A", null), "facebook");
+  assert.equal(openedFrom("Mozilla Instagram 300", null), "instagram");
+  assert.equal(openedFrom("Mozilla Chrome", "https://www.facebook.com/"), "facebook");
+  assert.equal(openedFrom("Mozilla Chrome", null), "browser");
+  const clean = sanitizeClientHintSignals({ networkType: "wifi", batteryPercent: 15, batteryCharging: true, screenMode: "dark", writingSeconds: 300, erasedCount: 3, referrer: "https://l.instagram.com/", ip: "1.2.3.4", lat: 1 });
+  assert.deepEqual(clean, { networkType: "wifi", openedFrom: "instagram", batteryPercent: 15, batteryCharging: true, screenMode: "dark", writingSeconds: 300, erasedCount: 3 });
+  assert.deepEqual(sanitizeClientHintSignals({ batteryPercent: 999, screenMode: "blue", writingSeconds: -5 }), { batteryPercent: 100, writingSeconds: 0 });
+  const r = hintResult({ allowHints: true, hintMeta: { ...clean, phonePlatform: "android", sentAt: NOW, district: "Dhaka", postcode: "1212" } });
+  assert.equal(r.hints.batteryPercent, 15); assert.equal(r.hints.erasedCount, 3);
+  assert.equal(r.hints.postcode, "1212"); assert.equal(r.hints.openedFrom, "instagram");
 });

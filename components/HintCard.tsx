@@ -23,6 +23,10 @@ import { JuteThreadDivider, toBengaliNumerals } from "./Postcard";
 
 interface HintValues {
   deviceClass: string | null;
+  phonePlatform?: string | null; openedFrom?: string | null; sentAt?: string | null;
+  batteryPercent?: number | null; batteryCharging?: boolean | null; screenMode?: string | null;
+  writingSeconds?: number | null; erasedCount?: number | null;
+  district?: string | null; postcode?: string | null;
   networkType: string | null;
   coarseArea: string | null;
   country?: string | null;
@@ -30,7 +34,6 @@ interface HintValues {
   city?: string | null;
   isp?: string | null;
   org?: string | null;
-  timezone?: string | null;
   mobile?: boolean | null;
   proxy?: boolean | null;
   hosting?: boolean | null;
@@ -296,8 +299,33 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
           {freeUnlimited && freeUntilLabel ? <p className="small" style={{ margin: 0 }}><strong>{L(`ফ্রি আনলিমিটেড ইঙ্গিত ${freeUntilLabel} পর্যন্ত।`, `Free unlimited hints until ${freeUntilLabel}.`)}</strong></p> : null}
           <HintRow icon={<Smartphone size={18} aria-hidden="true" />}
             label={L("ডিভাইস", "Device")}
-            value={revealed.deviceModel || deviceLabel(revealed.deviceClass)}
+            value={revealed.deviceModel || (revealed.phonePlatform === "iphone" ? "iPhone" : revealed.phonePlatform === "android" ? "Android" : deviceLabel(revealed.deviceClass))}
             missing={L("জানা নেই", "Not available")} />
+          {!revealed.deviceModel && <p className="small muted" style={{ margin: 0 }}>{L("এই চিঠিতে ফোনের মডেল সংরক্ষিত নেই, তাই শুধু ফোনের ধরন দেখা যাচ্ছে। নতুন চিঠিতে মডেল ধরা হবে।", "No phone model was stored for this letter, so only the phone type is shown. New letters capture the model.")}</p>}
+          {revealed.phonePlatform && <HintRow icon={<Smartphone size={18} aria-hidden="true" />}
+            label={L("ফোন", "Phone")}
+            value={revealed.phonePlatform === "iphone" ? "iPhone" : "Android"}
+            missing={L("জানা নেই", "Not available")} />}
+          {revealed.openedFrom && <HintRow icon={<Smartphone size={18} aria-hidden="true" />}
+            label={L("খুলেছেন", "Opened from")}
+            value={revealed.openedFrom === "facebook" ? "Facebook" : revealed.openedFrom === "instagram" ? "Instagram" : L("ব্রাউজার", "Browser")}
+            missing={L("জানা নেই", "Not available")} />}
+          {revealed.sentAt && <HintRow icon={<History size={18} aria-hidden="true" />}
+            label={L("পাঠানো", "Sent at")}
+            value={new Date(revealed.sentAt).toLocaleString(lang === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}
+            missing={L("জানা নেই", "Not available")} />}
+          {revealed.batteryPercent != null && <HintRow icon={<Smartphone size={18} aria-hidden="true" />}
+            label={L("ব্যাটারি", "Battery")}
+            value={L(`পাঠানোর সময় ${toBengaliNumerals(revealed.batteryPercent)}%${revealed.batteryCharging ? " (চার্জ হচ্ছে)" : ""}`, `Sent with ${revealed.batteryPercent}% battery${revealed.batteryCharging ? " (charging)" : ""}`)}
+            missing={L("জানা নেই", "Not available")} />}
+          {revealed.screenMode && <HintRow icon={<Smartphone size={18} aria-hidden="true" />}
+            label={L("স্ক্রিন", "Screen")}
+            value={revealed.screenMode === "dark" ? L("ডার্ক মোড", "Dark mode") : L("লাইট মোড", "Light mode")}
+            missing={L("জানা নেই", "Not available")} />}
+          {revealed.writingSeconds != null && <HintRow icon={<History size={18} aria-hidden="true" />}
+            label={L("লেখা", "Writing")}
+            value={L(`${toBengaliNumerals(Math.max(1, Math.round(revealed.writingSeconds / 60)))} মিনিট, ${toBengaliNumerals(revealed.erasedCount ?? 0)} বার মুছেছেন`, `Took ${Math.max(1, Math.round(revealed.writingSeconds / 60))} min, erased ${revealed.erasedCount ?? 0} times`)}
+            missing={L("জানা নেই", "Not available")} />}
           <HintRow icon={<Wifi size={18} aria-hidden="true" />}
             label={L("নেটওয়ার্ক", "Network")}
             value={[networkLabel(revealed.networkType),
@@ -314,11 +342,8 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
             value={revealed.org} missing={L("জানা নেই", "Not available")} />}
           <HintRow icon={<MapPin size={18} aria-hidden="true" />}
             label={L("এলাকা", "Area")}
-            value={[revealed.city, revealed.region, revealed.country || areaLabel(revealed.coarseArea)].filter(Boolean).join(", ") || null}
+            value={[revealed.city, revealed.district, revealed.postcode, revealed.region, revealed.country || areaLabel(revealed.coarseArea)].filter(Boolean).join(", ") || null}
             missing={L("জানা নেই", "Not available")} />
-          {revealed.timezone && <HintRow icon={<MapPin size={18} aria-hidden="true" />}
-            label={L("সময় অঞ্চল", "Timezone")}
-            value={revealed.timezone} missing={L("জানা নেই", "Not available")} />}
           <p className="small muted" style={{ margin: 0 }}>
             {freeUnlimited ? L("ফ্রি আনলিমিটেড সময়ে সব নতুন চিঠির ইঙ্গিত দেখা যাবে।", "During your free unlimited period, hints for all new letters are included.") : L("এই চিঠি আবার দেখতে আর ক্রেডিট লাগবে না।", "Viewing this letter again costs nothing.")}
           </p>
@@ -327,10 +352,10 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
         <div className="stack stack-3">
           <p className="small muted" style={{ margin: 0 }}>
             {freeUnlimited
-              ? L(`অ্যাকাউন্ট খোলার প্রথম ৩০ দিন ফ্রি আনলিমিটেড ইঙ্গিত${freeUntilLabel ? `, ${freeUntilLabel} পর্যন্ত` : ""}। ডিভাইসের মডেল, নেটওয়ার্ক, ISP, সংস্থা, শহর, অঞ্চল, দেশ ও সময় অঞ্চল জানা যাবে।`,
-                  `Free unlimited hints for your first 30 days${freeUntilLabel ? `, until ${freeUntilLabel}` : ""}. See device model, network, ISP, organisation, city, region, country and timezone.`)
-              : L(`প্রেরক ইঙ্গিতের অনুমতি দিয়েছেন। ${cost} ক্রেডিটে ডিভাইসের মডেল, নেটওয়ার্ক, ISP, সংস্থা, শহর, অঞ্চল, দেশ ও সময় অঞ্চল জানা যাবে।`,
-                  `The sender allowed hints. For ${cost} credit you can see device model, network, ISP, organisation, city, region, country and timezone.`)}
+              ? L(`অ্যাকাউন্ট খোলার প্রথম ৩০ দিন ফ্রি আনলিমিটেড ইঙ্গিত${freeUntilLabel ? `, ${freeUntilLabel} পর্যন্ত` : ""}। ফোন, নেটওয়ার্ক, কোথা থেকে খুলেছেন, পাঠানোর সময়, ব্যাটারি, স্ক্রিন মোড, লেখার সময় ও মোছা, জেলা, শহর, পোস্টকোড, ISP জানা যাবে।`,
+                  `Free unlimited hints for your first 30 days${freeUntilLabel ? `, until ${freeUntilLabel}` : ""}. See phone, network, opened-from, sent time, battery, screen mode, writing time and erases, district, city, postcode, ISP.`)
+              : L(`প্রেরক ইঙ্গিতের অনুমতি দিয়েছেন। ${cost} ক্রেডিটে ফোন, নেটওয়ার্ক, কোথা থেকে খুলেছেন, পাঠানোর সময়, ব্যাটারি, স্ক্রিন মোড, লেখার সময় ও মোছা, জেলা, শহর, পোস্টকোড, ISP জানা যাবে।`,
+                  `The sender allowed hints. For ${cost} credit you can see phone, network, opened-from, sent time, battery, screen mode, writing time and erases, district, city, postcode, ISP.`)}
           </p>
           {confirming ? (
             <div className="stack stack-2" role="group" aria-label={L("নিশ্চিত করুন", "Confirm")}>

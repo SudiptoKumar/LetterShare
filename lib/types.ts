@@ -60,19 +60,21 @@ export interface PublicProfile {
 }
 
 /**
- * One recorded writing-replay event. `t` is milliseconds since writing
- * started. Replay is opt-in per letter; the sender is told before sending
- * that deleted text is part of the replay.
+ * One recorded writing-replay event. `t` is milliseconds since the first
+ * recorded change. Replay is opt-in per letter; the sender is told before
+ * sending that deleted text is part of the replay. See lib/replay.ts.
  */
 export interface ReplayEvent {
   t: number;
-  type: "insert" | "delete";
+  type: "insert" | "delete" | "caret";
   /** Inserted text (insert events). */
   text?: string;
   /** Characters removed (delete events). */
   count?: number;
-  /** Caret position in the body when the event happened. */
+  /** Caret position in the field when the event happened. */
   pos?: number;
+  /** Which field was edited. Missing means body (older letters). */
+  field?: "body" | "subject";
 }
 
 export interface Letter {
@@ -97,7 +99,7 @@ export interface Letter {
   identity: Identity;
   replyAllowed: boolean;
   allowHints?: boolean;
-  hintMeta?: { deviceClass?: string; networkType?: string; coarseArea?: string; country?: string; region?: string; city?: string; isp?: string; org?: string; timezone?: string; mobile?: boolean; proxy?: boolean; hosting?: boolean } | null;
+  hintMeta?: { deviceClass?: string; phonePlatform?: string; openedFrom?: string; sentAt?: string; batteryPercent?: number; batteryCharging?: boolean; screenMode?: string; writingSeconds?: number; erasedCount?: number; networkType?: string; coarseArea?: string; country?: string; region?: string; district?: string; city?: string; postcode?: string; isp?: string; org?: string; timezone?: string; mobile?: boolean; proxy?: boolean; hosting?: boolean } | null;
   /** Sanitized model label captured only when the sender allows hints. */
   deviceModel?: string | null;
   replayEnabled: boolean;

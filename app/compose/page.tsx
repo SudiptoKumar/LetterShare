@@ -10,8 +10,11 @@ import { useLang } from "@/lib/i18n";
 import { api, btn, btnGhost, card, chip, input, label, wrap, C, L, ErrorBox, Toggle, PageHead, useMe, themeToApi } from "@/components/screens/ui";
 import { canonicalOrigin } from "@/lib/site";
 import { normalizeDeviceModel } from "@/lib/device-models";
-
-interface ReplayEvent { t: number; type: "insert" | "delete"; text?: string; count?: number; pos?: number }
+import ReplayPlayer from "@/components/ReplayPlayer";
+import {
+  diffEvents, ensureFinal, replayDuration,
+  type ReplayEvent, type ReplayField, type ReplayFrame,
+} from "@/lib/replay";
 const FONTS = [
   { id: "galada", name: "Galada", family: "'Galada','Noto Serif Bengali',cursive" },
   { id: "caveat", name: "Caveat", family: "'Caveat','Galada',cursive" },
@@ -24,21 +27,6 @@ const FONTS = [
 // unknown.
 function draftKeyFor(owner: string) { return `lettershare-draft:${owner}`; }
 function prefsKeyFor(owner: string) { return `lettershare-compose-prefs:${owner}`; }
-
-// Record the smallest changed range at its real caret position. This keeps
-// Bangla IME edits, cursor edits and deletions replayable without dumping the
-// complete body at the last second.
-function diffEvents(prev: string, next: string, t: number): ReplayEvent[] {
-  let start = 0;
-  while (start < prev.length && start < next.length && prev[start] === next[start]) start++;
-  let prevEnd = prev.length;
-  let nextEnd = next.length;
-  while (prevEnd > start && nextEnd > start && prev[prevEnd - 1] === next[nextEnd - 1]) { prevEnd--; nextEnd--; }
-  const out: ReplayEvent[] = [];
-  if (prevEnd > start) out.push({ t, type: "delete", pos: start, count: prevEnd - start });
-  if (nextEnd > start) out.push({ t, type: "insert", pos: start, text: next.slice(start, nextEnd) });
-  return out;
-}
 
 function Composer({ initialTo = "" }: { initialTo?: string }) {
   const { lang } = useLang();
@@ -60,10 +48,17 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
   const [receipt, setReceipt] = useState<any>(null);
   const [draftSaved, setDraftSaved] = useState("");
   const eventsRef = useRef<ReplayEvent[]>([]);
+  const firstWriteRef = useRef<number>(0);
+  const erasedRef = useRef<number>(0);
+  // Replay clock starts at the first recorded change, never at page load,
+  // so idle time before writing does not inflate the replay duration.
   const startRef = useRef<number>(0);
   const prevBodyRef = useRef("");
+  const prevSubjectRef = useRef("");
+  const lastCaretRef = useRef<{ field: ReplayField; pos: number } | null>(null);
+  const [previewEvents, setPreviewEvents] = useState<ReplayEvent[]>([]);
+  const [previewFrame, setPreviewFrame] = useState<ReplayFrame | null>(null);
   const composingRef = useRef(false);
-  const compositionBeforeRef = useRef("");
   const restoredKeyRef = useRef<string | null>(null);
   // One idempotency key per send attempt: a retry after a network drop
   // returns the same letter from the server instead of posting twice.
@@ -85,13 +80,12 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
     if (state === "in") api("/api/preferences", { method: "PUT", body: JSON.stringify(next) }).catch(() => { /* device copy kept */ });
   }
   function draftPayload() {
-    return { to, subject, body, theme, fontId, stampId, font: fontId, isPublic, identity, replyAllowed, allowHints, replayOn, replayEvents: replayOn ? eventsRef.current.slice(-2000) : [], savedAt: new Date().toISOString() };
+    return { to, subject, body, theme, fontId, stampId, font: fontId, isPublic, identity, replyAllowed, allowHints, replayOn, replayEvents: finalReplayEvents(), savedAt: new Date().toISOString() };
   }
 
   useEffect(() => {
     if (!owner || !draftKey || restoredKeyRef.current === draftKey) return;
     restoredKeyRef.current = draftKey;
-    startRef.current = Date.now();
     try {
       // Saved consent choices first (hint consent + replay), then the draft
       // itself overrides them, because the draft is the newer decision.
@@ -105,7 +99,7 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
       if (raw) {
         const d = JSON.parse(raw);
         if ((d.body || d.subject) && !body && !subject) {
-          setSubject(d.subject || ""); setBody(d.body || ""); prevBodyRef.current = d.body || "";
+          setSubject(d.subject || ""); setBody(d.body || ""); prevBodyRef.current = d.body || ""; prevSubjectRef.current = d.subject || "";
           if (!params.get("to") && d.to) setTo(d.to);
           if (typeof d.isPublic === "boolean" && params.get("public") === null) setIsPublic(d.isPublic);
           if (d.theme) setTheme(d.theme);
@@ -117,6 +111,12 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
           if (typeof d.allowHints === "boolean") setAllowHints(d.allowHints);
           if (typeof d.replayOn === "boolean") setReplayOn(d.replayOn);
           eventsRef.current = d.replayOn === false ? [] : (Array.isArray(d.replayEvents) ? d.replayEvents : []);
+          // Continue the restored timeline where it left off instead of
+          // restarting at zero and mixing old and new events.
+          if (eventsRef.current.length) {
+            startRef.current = Date.now() - replayDuration(eventsRef.current);
+            firstWriteRef.current = startRef.current;
+          }
           setDraftSaved(L(lang, "আগের খসড়া ফিরিয়ে আনা হয়েছে।", "Your earlier draft was restored."));
         }
       }
@@ -157,27 +157,54 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [to, subject, body, theme, fontId, stampId, isPublic, identity, replyAllowed, allowHints, replayOn, receipt, lang, draftReady, draftKey]);
 
-  function recordBody(next: string, previous = prevBodyRef.current) {
+  function replayNow() {
     if (!startRef.current) startRef.current = Date.now();
-    if (replayOn && eventsRef.current.length < 5000 && previous !== next) {
-      eventsRef.current.push(...diffEvents(previous, next, Date.now() - startRef.current));
+    if (!firstWriteRef.current) firstWriteRef.current = startRef.current;
+    return Date.now() - startRef.current;
+  }
+  function recordField(field: ReplayField, next: string, previous: string) {
+    if (previous === next) return;
+    const diffs = diffEvents(previous, next, 0, field);
+    erasedRef.current += diffs.filter((e) => e.type === "delete").reduce((n, e) => n + (e.count || 0), 0);
+    if (replayOn && eventsRef.current.length < 20000) {
+      const t = replayNow();
+      eventsRef.current.push(...diffEvents(previous, next, t, field));
+      const last = eventsRef.current[eventsRef.current.length - 1];
+      lastCaretRef.current = { field, pos: (last.pos || 0) + (last.type === "insert" ? (last.text || "").length : 0) };
+    } else if (!firstWriteRef.current) {
+      firstWriteRef.current = Date.now();
     }
+  }
+  function recordCaret(field: ReplayField, pos: number) {
+    if (!replayOn || !startRef.current) return;
+    const last = lastCaretRef.current;
+    if (last && last.field === field && last.pos === pos) return;
+    lastCaretRef.current = { field, pos };
+    if (eventsRef.current.length < 20000) {
+      eventsRef.current.push({ t: Date.now() - startRef.current, type: "caret", field, pos });
+    }
+  }
+  function finalReplayEvents() {
+    if (!replayOn) return [];
+    const end = startRef.current ? Date.now() - startRef.current : replayDuration(eventsRef.current);
+    return ensureFinal(eventsRef.current, body, subject.trim(), end);
+  }
+  function onSubject(next: string) {
+    recordField("subject", next, prevSubjectRef.current);
+    prevSubjectRef.current = next;
+    setSubject(next);
+  }
+  function onBody(next: string) {
+    // Record every change, including Bangla IME interim values, at the
+    // moment it happens: playback then matches the writing exactly.
+    recordField("body", next, prevBodyRef.current);
     prevBodyRef.current = next;
     setBody(next);
   }
-  function onBody(next: string) {
-    // React may emit interim onChange values while a Bangla IME is composing.
-    // Keep those values visible, then record one final composition event.
-    if (composingRef.current) { prevBodyRef.current = next; setBody(next); return; }
-    recordBody(next);
-  }
-  function onCompositionStart() {
-    composingRef.current = true;
-    compositionBeforeRef.current = prevBodyRef.current;
-  }
+  function onCompositionStart() { composingRef.current = true; }
   function onCompositionEnd(e: React.CompositionEvent<HTMLTextAreaElement>) {
     composingRef.current = false;
-    recordBody(e.currentTarget.value, compositionBeforeRef.current);
+    onBody(e.currentTarget.value);
   }
 
   async function send(e: React.FormEvent) {
@@ -187,10 +214,25 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
     if (identity === "visible" && state !== "in") { setError(L(lang, "নাম দেখিয়ে পাঠাতে সাইন ইন করতে হবে, যাতে কেউ অন্যের নাম ভান করতে না পারে। বেনামীভাবে অ্যাকাউন্ট ছাড়াই পাঠানো যায়।", "Visible identity needs sign-in, so nobody can fake another person's name. Anonymous sending works without an account.")); return; }
     setBusy(true);
     let deviceModel: string | null = null;
+    let hintSignals: Record<string, unknown> | null = null;
     if (allowHints && typeof navigator !== "undefined") {
+      const conn = (navigator as any).connection;
+      let batteryPercent: number | undefined; let batteryCharging: boolean | undefined;
+      try {
+        const battery = await (navigator as any).getBattery?.();
+        if (battery) { batteryPercent = Math.round(battery.level * 100); batteryCharging = !!battery.charging; }
+      } catch { /* battery unavailable */ }
+      hintSignals = {
+        networkType: conn?.type || undefined,
+        referrer: document.referrer || undefined,
+        batteryPercent, batteryCharging,
+        screenMode: window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light",
+        writingSeconds: firstWriteRef.current ? Math.round((Date.now() - firstWriteRef.current) / 1000) : 0,
+        erasedCount: erasedRef.current,
+      };
       try {
         const uaData = (navigator as any).userAgentData;
-        const high = uaData?.getHighEntropyValues ? await uaData.getHighEntropyValues(["model"]) : null;
+        const high = uaData?.getHighEntropyValues ? await uaData.getHighEntropyValues(["model", "platform", "platformVersion"]) : null;
         deviceModel = normalizeDeviceModel(high?.model, navigator.userAgent);
       } catch { deviceModel = normalizeDeviceModel(null, navigator.userAgent); }
     }
@@ -205,8 +247,8 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
           subject: subject.trim(), body, theme: themeToApi(theme), fontId, font: fontId, stampId,
           identity, anonymous: identity === "anonymous",
           replyAllowed, allowHints, replay: replayOn, replayEnabled: replayOn,
-          replayEvents: replayOn ? eventsRef.current : [],
-          deviceModel,
+          replayEvents: finalReplayEvents(),
+          deviceModel, hintSignals,
           clientRequestId: sendRequestIdRef.current,
           lang,
         }),
@@ -229,7 +271,7 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
         draft: true, recipientUsername: isPublic ? undefined : to.trim().replace(/^@/, "") || undefined,
         visibility: isPublic ? "public" : "private", subject: subject.trim(), body,
         theme: themeToApi(theme), fontId, font: fontId, stampId, identity, replyAllowed, allowHints, replayEnabled: replayOn,
-        replayEvents: replayOn ? eventsRef.current : [],
+        replayEvents: finalReplayEvents(),
       }) });
       setDraftSaved(L(lang, "খসড়া ডাকবাক্সে সংরক্ষিত হয়েছে।", "Draft saved to your mailbox."));
     } catch (err: any) { setError(err.message); } finally { setBusy(false); }
@@ -252,7 +294,7 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
             {receipt.receiptToken ? <> {L(lang, "রসিদ কোড (উত্তর দেখতে রাখুন)", "Receipt code (keep it to read replies)")}: <strong style={{ wordBreak: "break-all" }}>{receipt.receiptToken}</strong></> : null}
           </p>
           {!isPublic && <p style={{ color: C.muted, lineHeight: 1.7 }}>{allowHints
-            ? L(lang, "ইঙ্গিত চালু আছে: প্রাপক অ্যাকাউন্ট খোলার প্রথম ৩০ দিন ফ্রি আনলিমিটেড, পরে ১ ক্রেডিট দিয়ে ডিভাইসের মডেল, নেটওয়ার্কের ধরন, মোবাইল/প্রক্সি/হোস্টিং, ISP, সংস্থা, শহর, অঞ্চল, দেশ ও সময় অঞ্চল জানতে পারবেন।", "Hints are on: the receiver may unlock free and unlimited during their first 30 days, then with 1 credit, device model, network type, mobile/proxy/hosting, ISP, organisation, city, region, country and timezone.")
+            ? L(lang, "ইঙ্গিত চালু আছে: প্রাপক ফোন, নেটওয়ার্ক, কোথা থেকে খুলেছেন, পাঠানোর সময়, ব্যাটারি, স্ক্রিন মোড, লেখার সময় ও মোছা, জেলা, শহর, পোস্টকোড, ISP জানতে পারবেন।", "Hints are on: the receiver may unlock phone, network, opened-from, sent time, battery, screen mode, writing time and erases, district, city, postcode, ISP.")
             : L(lang, "ইঙ্গিত বন্ধ আছে: প্রাপক কোনো ইঙ্গিত পাবেন না।", "Hints are off: the receiver cannot unlock any hint for this letter.")}</p>}
           {shareUrl && (
             <>
@@ -263,7 +305,7 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
           <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap", marginTop: 20 }}>
             {receipt.id && <Link style={btn} href={`/letters/${receipt.id}`}>{L(lang, "চিঠিটি দেখুন", "View letter")}</Link>}
             <Link style={btnGhost} href="/mailbox">{L(lang, "ডাকবাক্স", "Mailbox")}</Link>
-            <button type="button" style={btnGhost} onClick={() => { setReceipt(null); setBody(""); setSubject(""); prevBodyRef.current = ""; eventsRef.current = []; startRef.current = Date.now(); }}>{L(lang, "আরেকটি লিখুন", "Write another")}</button>
+            <button type="button" style={btnGhost} onClick={() => { setReceipt(null); setBody(""); setSubject(""); prevBodyRef.current = ""; eventsRef.current = []; startRef.current = 0; firstWriteRef.current = 0; erasedRef.current = 0; prevSubjectRef.current = ""; lastCaretRef.current = null; setPreviewEvents([]); setPreviewFrame(null); }}>{L(lang, "আরেকটি লিখুন", "Write another")}</button>
           </div>
         </div>
       </main>
@@ -281,10 +323,10 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
         </>
       )}
       <label style={label} htmlFor="subject">{L(lang, "বিষয়", "Subject")}</label>
-      <input id="subject" style={input} value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={120} />
+      <input id="subject" style={input} value={subject} onChange={(e) => onSubject(e.target.value)} onSelect={(e) => recordCaret("subject", e.currentTarget.selectionStart ?? 0)} maxLength={120} />
       <label style={label} htmlFor="body">{L(lang, "আপনার চিঠি", "Your letter")} *</label>
       <div className="compose-letter-field" style={{ position: "relative", minWidth: 0 }}>
-        <textarea id="body" className="compose-letter-textarea" value={body} onChange={(e) => onBody(e.target.value)} onCompositionStart={onCompositionStart} onCompositionEnd={onCompositionEnd} rows={12} maxLength={6000}
+        <textarea id="body" className="compose-letter-textarea" value={body} onChange={(e) => onBody(e.target.value)} onCompositionStart={onCompositionStart} onCompositionEnd={onCompositionEnd} onSelect={(e) => recordCaret("body", e.currentTarget.selectionStart ?? 0)} rows={12} maxLength={6000}
           style={{ ...input, display: "block", width: "100%", boxSizing: "border-box", minHeight: 260, lineHeight: 1.8, fontFamily, fontSize: 19, resize: "vertical", padding: "18px 18px 44px", borderRadius: 12, backgroundColor: "#FFFCF2", backgroundImage: "repeating-linear-gradient(to bottom, transparent 0, transparent 33px, rgba(166,58,46,.14) 33px, rgba(166,58,46,.14) 34px)", backgroundPosition: "0 18px", boxShadow: "inset 0 1px 0 rgba(255,255,255,.9), inset 0 0 0 1px rgba(201,177,131,.25), 0 10px 24px rgba(90,58,28,.08)" }}
           placeholder={L(lang, "প্রিয়…", "Dear…")} />
         <span className="compose-letter-counter" aria-live="polite" style={{ position: "absolute", right: 12, bottom: 10, pointerEvents: "none", background: "rgba(255,252,242,.92)", border: `1px solid ${C.border}`, borderRadius: 999, padding: "2px 9px", color: C.muted, fontSize: 12.5, lineHeight: 1.5 }}>{body.length} / 6000</span>
@@ -309,8 +351,20 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
             )}
           </fieldset>
           <div className="compose-toggle-row"><Toggle checked={replyAllowed} onChange={setReplyAllowed} labelText={L(lang, "উত্তর দেওয়ার অনুমতি", "Allow a reply")} hint={L(lang, "প্রাপক চাইলে উত্তর দিতে পারবেন।", "The recipient can reply if they choose.")} /></div>
-          <div className="compose-toggle-row"><Toggle checked={allowHints} onChange={(v) => { setAllowHints(v); persistPrefs({ allowHints: v }); }} labelText={L(lang, "ডিভাইস ইঙ্গিত", "Device hints")} hint={L(lang, "চালু থাকলে প্রাপক অ্যাকাউন্ট খোলার প্রথম ৩০ দিন ফ্রি আনলিমিটেড, পরে ১ ক্রেডিটে ডিভাইসের মডেল, নেটওয়ার্কের ধরন, মোবাইল/প্রক্সি/হোস্টিং, ISP, সংস্থা, শহর, অঞ্চল, দেশ ও সময় অঞ্চল জানতে পারবেন।", "When on, the receiver may unlock free and unlimited during their first 30 days, then with 1 credit, device model, network type, mobile/proxy/hosting, ISP, organisation, city, region, country and timezone.")} /></div>
-          <div className="compose-toggle-row"><Toggle checked={replayOn} onChange={(v) => { setReplayOn(v); persistPrefs({ replayOn: v }); if (!v) eventsRef.current = []; startRef.current = Date.now(); }}
+          <div className="compose-toggle-row"><Toggle checked={allowHints} onChange={(v) => { setAllowHints(v); persistPrefs({ allowHints: v }); }} labelText={L(lang, "ডিভাইস ইঙ্গিত", "Device hints")} hint={L(lang, "চালু থাকলে প্রাপক অ্যাকাউন্ট খোলার প্রথম ৩০ দিন ফ্রি আনলিমিটেড, পরে ১ ক্রেডিটে ফোনের মডেল ও ধরন (Android/iPhone), WiFi বা মোবাইল ডেটা, কোথা থেকে খুলেছেন (ব্রাউজার/Facebook/Instagram), পাঠানোর সময়, ব্যাটারি, ডার্ক/লাইট মোড, লিখতে কত সময় ও কতবার মুছেছেন, আর জেলা, শহর, পোস্টকোড, অঞ্চল, দেশ, ISP, সংস্থা জানতে পারবেন।", "When on, the receiver may unlock free and unlimited during their first 30 days, then with 1 credit: phone model and type (Android/iPhone), WiFi or mobile data, opened from (browser/Facebook/Instagram), sent time, battery, dark/light mode, writing time and erases, plus district, city, postcode, region, country, ISP, organisation.")} /></div>
+          <div className="compose-toggle-row"><Toggle checked={replayOn} onChange={(v) => {
+              setReplayOn(v); persistPrefs({ replayOn: v });
+              if (!v) { eventsRef.current = []; startRef.current = 0; lastCaretRef.current = null; }
+              else if (!eventsRef.current.length && (body || subject)) {
+                // Seed the existing text so playback starts from the letter
+                // as it is now, then records every later edit exactly.
+                startRef.current = Date.now();
+                eventsRef.current = [
+                  ...diffEvents("", subject, 0, "subject"),
+                  ...diffEvents("", body, 0, "body"),
+                ];
+              }
+            }}
             labelText={L(lang, "লেখার রিপ্লে", "Writing replay")} hint={L(lang, "প্রাপক লেখাটি তৈরি হতে দেখতে পারবেন।", "Let the recipient watch the letter being written.")} /></div>
           <p style={{ ...label, marginTop: 8 }}>{L(lang, "কাগজের থিম", "Paper theme")}</p>
           <TemplatePicker value={theme} onChange={setTheme} lang={lang} />
@@ -340,8 +394,24 @@ function Composer({ initialTo = "" }: { initialTo?: string }) {
       <p style={{ fontWeight: 600, margin: "0 0 10px" }}>{L(lang, "প্রাপক যেমন দেখবেন", "As the recipient will see it")}</p>
       <div className="ls-font-preview compose-preview-card" style={{ fontFamily }}>
         <style>{`.ls-font-preview .letter-subject,.ls-font-preview .letter-body,.ls-font-preview .letter-signoff{font-family:${fontFamily} !important}`}</style>
-        <LetterPaper theme={theme} subject={subject} body={body || L(lang, "এখানে আপনার চিঠি দেখা যাবে…", "Your letter will appear here…")} senderName={senderName} lang={lang} stampId={stampId === "random" ? undefined : stampId} />
+        <LetterPaper theme={theme} subject={previewFrame ? previewFrame.subject : subject}
+          body={previewFrame ? previewFrame.body : (body || L(lang, "এখানে আপনার চিঠি দেখা যাবে…", "Your letter will appear here…"))}
+          senderName={senderName} lang={lang} stampId={stampId === "random" ? undefined : stampId}
+          replayCaret={previewFrame ? { field: previewFrame.field, pos: previewFrame.caret } : null} />
       </div>
+      {replayOn && (body || subject) && (
+        <div style={{ marginTop: 14 }}>
+          <button type="button" style={{ ...btnGhost, width: "100%" }}
+            onClick={() => { setPreviewFrame(null); setPreviewEvents(finalReplayEvents()); }}>
+            {L(lang, "রিপ্লে প্রিভিউ দেখুন", "Preview the writing replay")}
+          </button>
+          {previewEvents.length > 0 && (
+            <ReplayPlayer events={previewEvents} lang={lang} onFrame={setPreviewFrame}
+              title={L(lang, "রিপ্লে প্রিভিউ", "Replay preview")}
+              subText={L(lang, "প্রাপক ঠিক এভাবেই দেখবেন", "Exactly as the recipient will see it")} />
+          )}
+        </div>
+      )}
     </div>
   );
 

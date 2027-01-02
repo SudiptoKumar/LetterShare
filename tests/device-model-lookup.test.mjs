@@ -12,3 +12,10 @@ test("dataset conversion and unknown fallback", async () => {
   assert.equal(await resolveDeviceModelName("XYZ9", fetchFn), "Acme Phone Nine");
   assert.equal(await resolveDeviceModelName("UNKNOWN9", fetchFn), "UNKNOWN9");
 });
+
+test("UA parsing captures real model, reduced UA stays honest", () => {
+  assert.equal(normalizeDeviceModel(null, "Mozilla/5.0 (Linux; Android 13; M2012K11AG Build/TKQ1) Mobile Safari"), "POCO F3");
+  assert.equal(normalizeDeviceModel(null, "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) Mobile Safari"), "Pixel 8 Pro");
+  assert.equal(normalizeDeviceModel(null, "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit Mobile Safari"), null);
+  assert.equal(normalizeDeviceModel("SM-S928B"), "Samsung Galaxy S24 Ultra");
+});

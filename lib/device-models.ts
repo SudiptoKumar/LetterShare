@@ -45,7 +45,10 @@ function cleanModel(raw: unknown): string | null {
 export function normalizeDeviceModel(raw: unknown, userAgent?: string | null): string | null {
   const direct = cleanModel(raw);
   const ua = typeof userAgent === "string" ? userAgent : "";
-  const candidates = [direct, ...(ua.match(/(?:SM-[A-Z0-9-]+|[0-9]{4}[A-Z]{2,5}G|CPH\d{4}|(?:LE|NE)\d{4,5}|Pixel \d+)/g) ?? [])];
+  const paren = ua.match(/\(([^)]*)\)/)?.[1] ?? "";
+  const uaTokens = paren.split(";").map((t) => t.trim().replace(/\s+Build\/.*$/i, ""))
+    .filter((t) => t && !/^(Linux|Android.*|wv|K|U|en[-_].*|Mobile|AppleWebKit.*)$/i.test(t));
+  const candidates = [direct, ...(ua.match(/(?:SM-[A-Z0-9-]+|[0-9]{4}[A-Z]{2,5}G|CPH\d{4}|(?:LE|NE)\d{4,5}|Pixel \d+(?: Pro|a| XL)?)/g) ?? []), ...uaTokens];
   for (const candidate of candidates) {
     if (!candidate) continue;
     const mapped = MODEL_NAMES[candidate.toUpperCase()] ?? MODEL_NAMES[candidate] ?? candidate;

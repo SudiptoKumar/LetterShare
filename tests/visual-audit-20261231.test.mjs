@@ -25,7 +25,7 @@ test("karn phone fix: balanced lang pill, perfect nav circle, footer brand",()=>
 });
 test("share icon grid + og avatar clear of stamp",()=>{
   const css=read("app/globals.css");
-  assert.match(css,/\.share-icon-grid\{display:grid;grid-template-columns:repeat\(5/);
+  assert.match(css,/\.share-icon-grid\{display:grid;grid-template-columns:repeat\(4/);
   assert.doesNotMatch(read("components/ShareSheet.tsx"),/share-icon-label|storyCardHint/);
   assert.match(read("components/ShareSheet.tsx"),/aria-label=\{label\}/);
   const sheet=read("components/ShareSheet.tsx");

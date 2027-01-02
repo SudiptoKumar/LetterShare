@@ -25,7 +25,7 @@ test("latest: device model hint is sanitized and consent-gated", () => {
   assert.equal(normalizeDeviceModel(null, "Mozilla/5.0 (Linux; Android 14; SM-A536B)"), "Samsung Galaxy A53");
   assert.equal(normalizeDeviceModel("person@example.com"), null);
   assert.match(read("app/api/letters/route.ts"), /deviceModel: value\.allowHints \? await resolveDeviceModelName/);
-  assert.match(read("app/compose/page.tsx"), /device model/);
+  assert.match(read("app/compose/page.tsx"), /phone model and type/);
   assert.match(read("db/migrations/007_device_model.sql"), /ADD COLUMN IF NOT EXISTS device_model/);
 });
 
@@ -38,8 +38,10 @@ test("latest: replay events keep caret position", () => {
       { t: 3, type: "insert", pos: 1, text: "a" },
     ],
   }).value;
-  assert.deepEqual(value.replayEvents.map((e) => e.pos), [0, 1, 1]);
-  assert.match(read("app/letters/[id]/page.tsx"), /Number\.isFinite\(ev\.pos\)/);
+  assert.deepEqual(value.replayEvents.slice(0, 3).map((e) => e.pos), [0, 1, 1]);
+  // Playback ends on the exact stored body, even if capture drifted.
+  assert.match(read("components/ReplayPlayer.tsx"), /advanceReplay/);
+  assert.match(read("lib/replay.ts"), /ensureFinal/);
 });
 
 test("latest: profile routes and preserved production fixes", () => {
