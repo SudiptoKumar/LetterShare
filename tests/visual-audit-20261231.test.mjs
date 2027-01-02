@@ -70,10 +70,12 @@ test("bengali doodle wallpaper all pages light/dark",()=>{
   assert.match(css,/body\{background-image:url\("\/doodle-wallpaper\.svg"\)/);
   assert.match(css,/\[data-theme="dark"\] body\{background-image:url\("\/doodle-wallpaper-dark\.svg"\)\}/);
   const light=read("public/doodle-wallpaper.svg");
-  assert.match(light,/opacity="0\.11"/);
-  // WhatsApp-like high density: 64 motifs + 64 fillers per tile, varied size/rotation/flip, no empty gaps
-  assert.ok((light.match(/<g transform=/g)||[]).length>=64);
-  assert.match(light,/rotate\(-28 /); assert.match(light,/rotate\(90 /); assert.match(light,/scale\(-/);
+  assert.match(light,/opacity="0\.10"/);
+  // WhatsApp-like clean density: one motif per 80px grid cell, clear gaps, no overlap/fillers
+  assert.equal((light.match(/<g transform=/g)||[]).length,36);
+  for(const center of [40,120,200,280,360,440]) assert.match(light,new RegExp(`translate\\(${center} 40\\)`));
+  assert.match(light,/rotate\(-12\)/); assert.match(light,/rotate\(14\)/); assert.match(light,/scale\(-/);
+  assert.doesNotMatch(light,/rotate\((?:90|180|270|-28)\)/);
   assert.match(css,/background-size:420px 420px/);
 });
 test("footer compact: many varied doodles, brand one line",()=>{
@@ -90,7 +92,7 @@ test("footer equal brand size + full doodle background",()=>{
   assert.match(css,/\.app-footer\{background-color:var\(--footer-bg\);background-image:linear-gradient\(rgba\(60,24,16,\.38\),rgba\(60,24,16,\.38\)\),url\("\/footer-doodle-wallpaper\.svg"\)/);
   const svg=read("public/footer-doodle-wallpaper.svg");
   assert.match(svg,/stroke="#f3e2c2"/);
-  assert.ok((svg.match(/<g transform=/g)||[]).length>=64);
+  assert.equal((svg.match(/<g transform=/g)||[]).length,36);
   assert.match(svg,/scale\(-/);
   assert.doesNotMatch(read("components/AppShell.tsx"),/footer-doodles/);
 });
