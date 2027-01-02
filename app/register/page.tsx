@@ -13,7 +13,7 @@ import { api, btn, btnGhost, input, label, C, L, ErrorBox } from "@/components/s
 import { UsernameField, type UsernameState } from "@/components/UsernameField";
 
 export default function RegisterPage() {
-  const { lang } = useLang();
+  const { lang, t } = useLang();
   const router = useRouter();
   const [form, setForm] = useState({ username: "", displayName: "", email: "", password: "" });
   const [error, setError] = useState("");
@@ -83,8 +83,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <AuthShell title={L(lang, "আপনার ডাকবাক্স খুলুন", "Claim your mailbox")}
-      >
+    <AuthShell title={L(lang, "আপনার ডাকবাক্স খুলুন", "Claim your mailbox")} feeling={t("brand.footerLine")}>
       <FirebaseSetupNotice />
       <div className="stable-message-slot">{error && <ErrorBox message={error} />}</div>
       <form onSubmit={submit} className="stable-auth-form">

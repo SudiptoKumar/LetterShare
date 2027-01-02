@@ -14,7 +14,7 @@ import { api, btn, btnGhost, input, label, C, L, ErrorBox } from "@/components/s
 type Mode = "password" | "link" | "reset";
 
 function SignInForm() {
-  const { lang } = useLang();
+  const { lang, t } = useLang();
   const router = useRouter();
   const params = useSearchParams();
   const initialMode = params.get("mode");
@@ -108,8 +108,7 @@ function SignInForm() {
   };
 
   return (
-    <AuthShell title={L(lang, titles[mode][0], titles[mode][1])}
-      >
+    <AuthShell title={L(lang, titles[mode][0], titles[mode][1])} feeling={mode === "password" ? t("signin.subtitle") : t("brand.footerLine")}>
       <FirebaseSetupNotice />
       <div className="stable-message-slot">{error && <ErrorBox message={error} />}</div>
       {notice && <p role="status" style={{ color: C.secondary, fontWeight: 600, lineHeight: 1.6 }}>{notice}</p>}

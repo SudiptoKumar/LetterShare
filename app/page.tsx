@@ -16,7 +16,9 @@ export default function HomePage() {
     <>
       <section className="container hero" aria-labelledby="hero-title">
         <Image className="heritage-alpona-one" src="/alpona-1.svg" alt="" width={360} height={360} aria-hidden="true" />
+        <p className="hero-eyebrow" style={{ position: "relative", zIndex: 1, margin: "0 0 6px", color: "var(--primary)", fontFamily: "var(--font-galada)", fontSize: 19, lineHeight: 1.5 }}>{t("home.eyebrow")}</p>
         <h1 id="hero-title" className="hero-title">{t("home.headline")}</h1>
+        <p className="hero-support" style={{ position: "relative", zIndex: 1, margin: "10px auto 0", maxWidth: 520, color: "var(--muted)", fontSize: 16, lineHeight: 1.7 }}>{t("home.support")}</p>
         <div className="hero-postcard">
           <span className="hero-postmark"><Postmark size={88} /></span>
           <Envelope lang={lang} recipientName={lang === "bn" ? "তোমার জন্য" : "For you"} subject={lang === "bn" ? "প্রিয় তুমি," : "Dear you,"} body={lang === "bn" ? "কিছু অনুভূতি মুখে বলা যায় না।\nতাই আজ এই চিঠি।" : "Some feelings are never said aloud.\nSo today, this letter."} />
