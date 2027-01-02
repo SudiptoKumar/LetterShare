@@ -308,7 +308,7 @@ export function HintCard({ letterId, allowHints, onWatchAd }: HintCardProps) {
             missing={L("জানা নেই", "Not available")} />}
           {revealed.openedFrom && <HintRow icon={<Smartphone size={18} aria-hidden="true" />}
             label={L("খুলেছেন", "Opened from")}
-            value={revealed.openedFrom === "facebook" ? "Facebook" : revealed.openedFrom === "instagram" ? "Instagram" : L("ব্রাউজার", "Browser")}
+            value={({ whatsapp: "WhatsApp", facebook: "Facebook", instagram: "Instagram", messenger: "Messenger", threads: "Threads", telegram: "Telegram", x: "X", reddit: "Reddit", tiktok: "TikTok", snapchat: "Snapchat", linkedin: "LinkedIn", pinterest: "Pinterest", youtube: "YouTube", discord: "Discord" } as Record<string, string>)[revealed.openedFrom] ?? L("ব্রাউজার", "Browser")}
             missing={L("জানা নেই", "Not available")} />}
           {revealed.sentAt && <HintRow icon={<History size={18} aria-hidden="true" />}
             label={L("পাঠানো", "Sent at")}
